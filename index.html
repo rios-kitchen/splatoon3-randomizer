@@ -92,6 +92,9 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .switch input:checked::after{left:18px}
 .limits{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:13px;color:var(--muted)}
 .limits label{display:flex;align-items:center;gap:6px}
+.limits select{padding:4px 8px}
+.bp-custom{display:none;flex-wrap:wrap;gap:8px 14px}
+.bp-custom.show{display:inline-flex}
 .bp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .bp-grid.off{opacity:.45;pointer-events:none}
 .bp-box{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;border-top:3px solid var(--tc)}
@@ -248,7 +251,15 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
       <h2>Ban &amp; Pick</h2>
       <label class="switch"><span id="bpOnText">已关闭</span><input type="checkbox" id="bpOn" onchange="toggleBP(this.checked)"></label>
     </div>
-    <p class="hint">两队互相指定：<b>Ban</b> = 对方一定抽不到，<b>Pick</b> = 对方一定会抽到（随机分给对方未锁定的队员）。在「全部重抽 / 只换武器 / 只换任务」时生效。</p>
+    <div class="limits">
+      <span>规则</span>
+      <div class="seg" id="bpModeSeg"></div>
+      <span id="bpCustom" class="bp-custom">
+        <label>Ban 作用于 <select id="bpBanTo" onchange="setCustomRule()"><option value="self">本队</option><option value="opp">对方</option><option value="both">两队</option></select></label>
+        <label>Pick 作用于 <select id="bpPickTo" onchange="setCustomRule()"><option value="self">本队</option><option value="opp">对方</option></select></label>
+      </span>
+    </div>
+    <p class="hint" id="bpHint"></p>
     <div class="limits">
       <span>每队上限</span>
       <label>武器 Ban <input type="number" min="0" max="10" data-lim="wb"></label>
@@ -476,6 +487,12 @@ function openModal(id) { $(id).classList.add('show'); }
 const KINDS = ['wb', 'wp', 'tb', 'tp'];
 const LIM_MAX = {wb: 10, wp: 4, tb: 10, tp: 4};
 const emptyBP = () => ({wb: [], wp: [], tb: [], tp: []});
+/* Ban/Pick 规则：ban 作用于 self(本队) / opp(对方) / both(两队)，pick 作用于 self / opp */
+const BP_MODES = {
+  m1: {label: '模式一', ban: 'self', pick: 'opp', desc: '<b>Ban</b> = 本队一定抽不到，<b>Pick</b> = 对方一定会抽到。'},
+  m2: {label: '模式二', ban: 'both', pick: 'self', desc: '<b>Ban</b> = 两队都抽不到，<b>Pick</b> = 本队一定会抽到。'},
+  custom: {label: '自定义'}
+};
 
 let TASKS = (() => { const a = store.get('tasks', null); return Array.isArray(a) && a.length ? a.map(String) : DEFAULT_TASKS.slice(); })();
 
@@ -486,10 +503,13 @@ const cfg = (() => {
     count: [2,3,4,5,6,7,8].includes(d.count) ? d.count : 8,
     poolMode: ['all', 'default', 'custom'].includes(d.poolMode) ? d.poolMode : 'default',
     custom: Array.isArray(d.custom) ? [...new Set(d.custom.filter(okId))] : DEFAULT_POOL.slice(),
-    bp: {on: false, lim: {wb: 1, wp: 1, tb: 1, tp: 1}, A: emptyBP(), B: emptyBP()}
+    bp: {on: false, mode: 'm1', rule: {ban: 'opp', pick: 'opp'}, lim: {wb: 1, wp: 1, tb: 1, tp: 1}, A: emptyBP(), B: emptyBP()}
   };
   const bp = d.bp || {};
   c.bp.on = !!bp.on;
+  if (BP_MODES[bp.mode]) c.bp.mode = bp.mode;
+  if (bp.rule && ['self', 'opp', 'both'].includes(bp.rule.ban)) c.bp.rule.ban = bp.rule.ban;
+  if (bp.rule && ['self', 'opp'].includes(bp.rule.pick)) c.bp.rule.pick = bp.rule.pick;
   for (const k of KINDS) {
     const v = bp.lim && bp.lim[k];
     if (Number.isInteger(v)) c.bp.lim[k] = Math.max(0, Math.min(LIM_MAX[k], v));
@@ -506,7 +526,7 @@ let players = (() => {
   const ps = store.get('players', null);
   if (!Array.isArray(ps) || ps.length !== cfg.count) return [];
   const ok = ps.every((p) => p && Number.isInteger(p.weapon) && p.weapon >= 1 && p.weapon <= WEAPONS.length && typeof p.task === 'string');
-  return ok ? ps.map((p) => ({weapon: p.weapon, task: p.task, locked: !!p.locked, wPick: !!p.wPick, tPick: !!p.tPick})) : [];
+  return ok ? ps.map((p) => ({weapon: p.weapon, task: p.task, locked: !!p.locked, wPick: ['A', 'B'].includes(p.wPick) ? p.wPick : false, tPick: ['A', 'B'].includes(p.tPick) ? p.tPick : false})) : [];
 })();
 
 function saveCfg() { store.set('cfg', cfg); }
@@ -606,9 +626,40 @@ const KIND_INFO = {
   tb: {label: '禁用任务', cls: 'ban', k: 'Ban', what: '任务'},
   tp: {label: '指定任务', cls: 'pick', k: 'Pick', what: '任务'}
 };
-const conflictKind = (k) => ({wb: 'wp', wp: 'wb', tb: 'tp', tp: 'tb'}[k]);
+const TARGET_NAME = {self: '本队', opp: '对方', both: '两队'};
+const rule = () => (cfg.bp.mode === 'custom' ? cfg.bp.rule : BP_MODES[cfg.bp.mode]);
+/* 设置方 S 的 Ban 作用于哪些队 / Pick 作用于哪个队 */
+const banTeams = (S) => ({self: [S], opp: [opp(S)], both: [S, opp(S)]}[rule().ban]);
+const pickTeam = (S) => (rule().pick === 'self' ? S : opp(S));
+const teamsText = (arr) => (arr.length === 2 ? 'A、B 两队' : `${arr[0]} 队`);
+/* 作用于队 P 的 Ban 集合 / Pick 列表（[{x, src}]） */
+function bansFor(P, kind) {
+  const s = new Set();
+  if (cfg.bp.on) for (const S of ['A', 'B']) if (banTeams(S).includes(P)) cfg.bp[S][kind + 'b'].forEach((x) => s.add(x));
+  return s;
+}
+function picksFor(P, kind) {
+  const out = [], seen = new Set();
+  if (cfg.bp.on) for (const S of ['A', 'B']) if (pickTeam(S) === P) cfg.bp[S][kind + 'p'].forEach((x) => { if (!seen.has(x)) { seen.add(x); out.push({x, src: S}); } });
+  return out;
+}
+/* S 想把 v 加进 k 列表时，与已有设置冲突的说明（同一队既被 Ban 又被 Pick 同一项） */
+function conflictOf(S, k, v) {
+  const kind = k[0];
+  if (k[1] === 'b') {
+    const hit = banTeams(S);
+    for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'p'].includes(v) && hit.includes(pickTeam(S2))) return `已被 ${S2} 队 Pick`;
+  } else {
+    const P = pickTeam(S);
+    for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'b'].includes(v) && banTeams(S2).includes(P)) return `已被 ${S2} 队 Ban`;
+  }
+  return '';
+}
+const pickTag = (src, T) => (src === T ? '本队 Pick' : `${src} 队指定`);
 
 function toggleBP(on) { cfg.bp.on = on; saveCfg(); renderBP(); }
+function setBPMode(m) { cfg.bp.mode = m; saveCfg(); renderBP(); }
+function setCustomRule() { cfg.bp.rule = {ban: $('bpBanTo').value, pick: $('bpPickTo').value}; saveCfg(); renderBP(); }
 function setLimit(k, v) {
   v = Math.max(0, Math.min(LIM_MAX[k], parseInt(v, 10) || 0));
   cfg.bp.lim[k] = v;
@@ -620,23 +671,30 @@ function removeBP(T, k, idx) { cfg.bp[T][k].splice(idx, 1); saveCfg(); renderBP(
 function renderBP() {
   $('bpOn').checked = cfg.bp.on;
   $('bpOnText').textContent = cfg.bp.on ? '已启用' : '已关闭';
+  $('bpModeSeg').innerHTML = Object.entries(BP_MODES).map(([m, v]) => `<button type="button" class="${cfg.bp.mode === m ? 'on' : ''}" onclick="setBPMode('${m}')">${v.label}</button>`).join('');
+  $('bpCustom').classList.toggle('show', cfg.bp.mode === 'custom');
+  $('bpBanTo').value = cfg.bp.rule.ban; $('bpPickTo').value = cfg.bp.rule.pick;
+  const r = rule();
+  $('bpHint').innerHTML = (cfg.bp.mode === 'custom'
+    ? `<b>Ban</b> = ${TARGET_NAME[r.ban]}一定抽不到，<b>Pick</b> = ${TARGET_NAME[r.pick]}一定会抽到。`
+    : BP_MODES[cfg.bp.mode].desc) + ' Pick 会随机分给目标队伍里未锁定的队员；在「全部重抽 / 只换武器 / 只换任务」时生效。';
   document.querySelectorAll('[data-lim]').forEach((el) => { el.value = cfg.bp.lim[el.dataset.lim]; });
   $('bpGrid').classList.toggle('off', !cfg.bp.on);
   $('bpGrid').innerHTML = ['A', 'B'].map((T) => {
-    const O = opp(T);
     const rows = KINDS.map((k) => {
       const info = KIND_INFO[k], list = cfg.bp[T][k], lim = cfg.bp.lim[k];
       if (lim === 0) return '';
+      const target = k[1] === 'b' ? teamsText(banTeams(T)) : `${pickTeam(T)} 队`;
       const chips = list.map((x, i) => k[0] === 'w'
         ? `<span class="chip ${info.cls}">${iconHTML(x, 'sm')}<span>${esc(W(x).n)}</span><button type="button" title="移除" onclick="removeBP('${T}','${k}',${i})">✕</button></span>`
         : `<span class="chip t ${info.cls}" title="${esc(x)}"><span>${esc(x)}</span><button type="button" title="移除" onclick="removeBP('${T}','${k}',${i})">✕</button></span>`).join('');
       return `<div class="bp-row">
-        <div class="bp-label"><span class="k ${info.cls}">${info.k}</span> ${info.what}<small>${list.length} / ${lim}</small></div>
+        <div class="bp-label"><span class="k ${info.cls}">${info.k}</span> ${info.what}<small>→ ${target}</small><small>${list.length} / ${lim}</small></div>
         <div class="chips">${chips}<button class="add-chip" type="button" ${list.length >= lim ? 'disabled' : ''} onclick="openPicker('${T}','${k}')">＋ 选择</button></div>
       </div>`;
     }).join('');
     return `<div class="bp-box" style="--tc:var(--team-${T.toLowerCase()})">
-      <h3>${T} 队设置 <small>作用于 ${O} 队（${teamRange(O)}）</small></h3>
+      <h3>${T} 队的 Ban &amp; Pick <small>${teamRange(T)}</small></h3>
       ${rows || '<p class="hint">上限都为 0</p>'}
     </div>`;
   }).join('');
@@ -647,7 +705,8 @@ let picker = null;
 function openPicker(T, k) {
   picker = {T, k};
   const info = KIND_INFO[k];
-  $('pickerTitle').textContent = `${T} 队 → ${opp(T)} 队 · ${info.label}`;
+  const target = k[1] === 'b' ? teamsText(banTeams(T)) : `${pickTeam(T)} 队`;
+  $('pickerTitle').textContent = `${T} 队 · ${info.label}（作用于 ${target}）`;
   $('pickerSearch').value = '';
   $('pickerPoolWrap').style.display = k[0] === 'w' ? '' : 'none';
   renderPicker(); openModal('pickerModal');
@@ -657,7 +716,6 @@ function renderPicker() {
   if (!picker) return;
   const {T, k} = picker;
   const list = cfg.bp[T][k], lim = cfg.bp.lim[k];
-  const blocked = new Set(cfg.bp[T][conflictKind(k)]);
   const q = $('pickerSearch').value.trim().toLowerCase();
   const sel = new Set(list);
   const full = list.length >= lim;
@@ -665,15 +723,15 @@ function renderPicker() {
   if (k[0] === 'w') {
     const pool = $('pickerPoolOnly').checked ? poolIds() : ALL_IDS;
     html = pool.filter((id) => !q || W(id).n.toLowerCase().includes(q)).map((id) => {
-      const dis = blocked.has(id) || (full && !sel.has(id));
-      const note = blocked.has(id) ? `<small>已在${KIND_INFO[conflictKind(k)].label}</small>` : `<small>${esc(CATS[W(id).t])}</small>`;
-      return `<div class="pitem ${sel.has(id) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${id})">${iconHTML(id, 'md')}<span class="pt">${esc(W(id).n)}</span>${note}</div>`;
+      const why = sel.has(id) ? '' : conflictOf(T, k, id);
+      const dis = !!why || (full && !sel.has(id));
+      return `<div class="pitem ${sel.has(id) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${id})">${iconHTML(id, 'md')}<span class="pt">${esc(W(id).n)}</span><small>${why || esc(CATS[W(id).t])}</small></div>`;
     }).join('');
   } else {
     html = TASKS.map((t, i) => ({t, i})).filter(({t}) => !q || t.toLowerCase().includes(q)).map(({t, i}) => {
-      const dis = blocked.has(t) || (full && !sel.has(t));
-      const note = blocked.has(t) ? `<small>已在${KIND_INFO[conflictKind(k)].label}</small>` : '';
-      return `<div class="pitem ${sel.has(t) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${i})"><span class="tnum">${pad2(i + 1)}</span><span class="pt">${esc(t)}</span>${note}</div>`;
+      const why = sel.has(t) ? '' : conflictOf(T, k, t);
+      const dis = !!why || (full && !sel.has(t));
+      return `<div class="pitem ${sel.has(t) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${i})"><span class="tnum">${pad2(i + 1)}</span><span class="pt">${esc(t)}</span>${why ? `<small>${why}</small>` : ''}</div>`;
     }).join('');
   }
   $('pickerList').innerHTML = html || '<div class="empty show">没有匹配项</div>';
@@ -686,7 +744,8 @@ function pickToggle(v) {
   const i = list.indexOf(v);
   if (i >= 0) list.splice(i, 1);
   else {
-    if (cfg.bp[T][conflictKind(k)].includes(v)) return;
+    const why = conflictOf(T, k, v);
+    if (why) { toast(why + '，不能同时设置'); return; }
     if (list.length >= cfg.bp.lim[k]) { toast(`最多 ${cfg.bp.lim[k]} 个，可在上限里调整`); return; }
     list.push(v);
   }
@@ -712,20 +771,20 @@ function assign(kind, idxs) {
   idxs.forEach((i) => { players[i][pk] = false; });
   if (cfg.bp.on) {
     for (const T of ['A', 'B']) {
-      const picks = cfg.bp[opp(T)][kind + 'p'];
+      const picks = picksFor(T, kind);
       if (!picks.length) continue;
       const members = players.map((_, i) => i).filter((i) => teamOf(i, n) === T);
       const have = new Set(members.filter((i) => !fill.has(i)).map((i) => players[i][key]));
-      const todo = shuffle(picks.filter((x) => !have.has(x))).sort((a, b) => used.has(a) - used.has(b));
+      const todo = shuffle(picks.filter((p) => !have.has(p.x))).sort((a, b) => used.has(a.x) - used.has(b.x));
       const slots = shuffle(members.filter((i) => fill.has(i)));
-      todo.forEach((x, j) => {
-        if (j < slots.length) { const i = slots[j]; players[i][key] = x; players[i][pk] = true; used.add(x); fill.delete(i); }
+      todo.forEach(({x, src}, j) => {
+        if (j < slots.length) { const i = slots[j]; players[i][key] = x; players[i][pk] = src; used.add(x); fill.delete(i); }
         else info.dropped++;
       });
     }
   }
   for (const i of shuffle([...fill])) {
-    const ban = new Set(cfg.bp.on ? cfg.bp[opp(teamOf(i, n))][kind + 'b'] : []);
+    const ban = bansFor(teamOf(i, n), kind);
     let pool = base.filter((x) => !ban.has(x));
     if (!pool.length) { pool = base; info.banFallback = true; }
     let cand = pool.filter((x) => !used.has(x));
@@ -739,7 +798,7 @@ function report(infos) {
   const msgs = [];
   for (const [kind, inf] of infos) {
     const what = kind === 'w' ? '武器' : '任务';
-    if (inf.dropped) msgs.push(`有 ${inf.dropped} 个指定${what}因对方人数不足未分配`);
+    if (inf.dropped) msgs.push(`有 ${inf.dropped} 个指定${what}因目标队伍人数不足未分配`);
     if (inf.banFallback) msgs.push(`${what}全被 Ban，已忽略 Ban`);
     if (inf.dup) msgs.push(`可用${what}少于人数，出现重复`);
   }
@@ -774,7 +833,7 @@ function rerollOne(i, kind) {
   if (kind === 'w' ? !canDrawWeapons() : !canDrawTasks()) return;
   const key = kind === 'w' ? 'weapon' : 'task';
   const base = kind === 'w' ? poolIds() : TASKS.slice();
-  const ban = new Set(cfg.bp.on ? cfg.bp[opp(teamOf(i))][kind + 'b'] : []);
+  const ban = bansFor(teamOf(i), kind);
   const others = new Set(players.filter((_, j) => j !== i).map((p) => p[key]));
   let pool = base.filter((x) => !ban.has(x)); if (!pool.length) pool = base;
   let cand = pool.filter((x) => !others.has(x) && x !== players[i][key]);
@@ -804,11 +863,11 @@ function playerCard(p, i) {
     </div>
     <div class="pc-weapon">
       ${iconHTML(p.weapon)}
-      <div class="pc-winfo"><span class="pc-label">武器${p.wPick ? `<span class="tag pick">${opp(T)} 队指定</span>` : ''}</span><div class="pc-wname">${esc(w.n)}</div></div>
+      <div class="pc-winfo"><span class="pc-label">武器${p.wPick ? `<span class="tag pick">${pickTag(p.wPick, T)}</span>` : ''}</span><div class="pc-wname">${esc(w.n)}</div></div>
       <button class="icon-btn" type="button" title="只重抽武器" onclick="rerollOne(${i},'w')">↻</button>
     </div>
     <div class="pc-task">
-      <div class="pc-task-head"><span class="pc-label">个人任务${p.tPick ? `<span class="tag pick">${opp(T)} 队指定</span>` : ''}</span>
+      <div class="pc-task-head"><span class="pc-label">个人任务${p.tPick ? `<span class="tag pick">${pickTag(p.tPick, T)}</span>` : ''}</span>
         <button class="icon-btn" type="button" title="只重抽任务" onclick="rerollOne(${i},'t')">↻</button></div>
       <p>${esc(p.task)}</p>
     </div>
@@ -900,8 +959,10 @@ function bpSummary() {
   const out = [];
   for (const T of ['A', 'B']) for (const k of KINDS) {
     const l = cfg.bp[T][k]; if (!l.length) continue;
-    out.push(`${T}→${opp(T)} ${KIND_INFO[k].label}：` + l.map((x) => (k[0] === 'w' ? W(x).n : x)).join('、'));
+    const target = k[1] === 'b' ? teamsText(banTeams(T)) : `${pickTeam(T)} 队`;
+    out.push(`${T} 队 ${KIND_INFO[k].k} ${KIND_INFO[k].what}（→ ${target}）：` + l.map((x) => (k[0] === 'w' ? W(x).n : x)).join('、'));
   }
+  if (out.length) { const r = rule(); out.unshift(`规则：${BP_MODES[cfg.bp.mode].label}（Ban → ${TARGET_NAME[r.ban]}，Pick → ${TARGET_NAME[r.pick]}）`); }
   return out;
 }
 async function drawResult() {
@@ -953,7 +1014,7 @@ async function drawResult() {
       ctx.drawImage(img, w.c * 64, w.r * 64, 64, 64, x + PAD + 4, cy, ICON, ICON);
       const tx = x + PAD + 4 + ICON + 16;
       ctx.fillStyle = C.faint; ctx.font = `400 12px ${FONT}`; ctx.fillText('武器', tx, cy + 26);
-      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `600 12px ${FONT}`; ctx.fillText(`${opp(T)} 队指定`, tx + 34, cy + 26); }
+      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `600 12px ${FONT}`; ctx.fillText(pickTag(p.wPick, T), tx + 34, cy + 26); }
       ctx.fillStyle = C.text; ctx.font = `800 21px ${FONT}`;
       const wl = wrap(ctx, w.n, colW - (tx - x) - PAD);
       wl.slice(0, 2).forEach((l, k) => ctx.fillText(l, tx, cy + 52 + k * 24));
@@ -961,7 +1022,7 @@ async function drawResult() {
       const th = 14 + 10 + m.lines.length * 25 + 12;
       ctx.fillStyle = C.taskBg; rr(ctx, x + PAD + 4, cy, colW - PAD * 2 - 4, th, 9); ctx.fill();
       ctx.fillStyle = C.faint; ctx.font = `400 12px ${FONT}`; ctx.fillText('个人任务', x + PAD + 16, cy + 20);
-      if (p.tPick) { ctx.fillStyle = C.pick; ctx.font = `600 12px ${FONT}`; ctx.fillText(`${opp(T)} 队指定`, x + PAD + 70, cy + 20); }
+      if (p.tPick) { ctx.fillStyle = C.pick; ctx.font = `600 12px ${FONT}`; ctx.fillText(pickTag(p.tPick, T), x + PAD + 70, cy + 20); }
       ctx.fillStyle = C.text; ctx.font = `400 16px ${FONT}`;
       m.lines.forEach((l, k) => ctx.fillText(l, x + PAD + 16, cy + 46 + k * 25));
       y += m.h + 12;
@@ -1011,7 +1072,7 @@ function resultText() {
     out.push('', `【${T} 队】`);
     players.forEach((p, i) => {
       if (teamOf(i, n) !== T) return;
-      out.push(`P${i + 1}  武器：${W(p.weapon).n}${p.wPick ? '（指定）' : ''}`, `    任务：${p.task}${p.tPick ? '（指定）' : ''}`);
+      out.push(`P${i + 1}  武器：${W(p.weapon).n}${p.wPick ? `（${pickTag(p.wPick, T)}）` : ''}`, `    任务：${p.task}${p.tPick ? `（${pickTag(p.tPick, T)}）` : ''}`);
     });
   }
   const bp = bpSummary();
