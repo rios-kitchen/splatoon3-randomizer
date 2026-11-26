@@ -1,0 +1,1122 @@
+[
+ {
+  "id": 1,
+  "name": "广域标记枪",
+  "col": 0,
+  "row": 0,
+  "image": "weapons/001_广域标记枪.png"
+ },
+ {
+  "id": 2,
+  "name": "广域标记枪 新型",
+  "col": 1,
+  "row": 0,
+  "image": "weapons/002_广域标记枪_新型.png"
+ },
+ {
+  "id": 3,
+  "name": "新叶射击枪",
+  "col": 2,
+  "row": 0,
+  "image": "weapons/003_新叶射击枪.png"
+ },
+ {
+  "id": 4,
+  "name": "枫叶射击枪",
+  "col": 3,
+  "row": 0,
+  "image": "weapons/004_枫叶射击枪.png"
+ },
+ {
+  "id": 5,
+  "name": "窄域标记枪",
+  "col": 4,
+  "row": 0,
+  "image": "weapons/005_窄域标记枪.png"
+ },
+ {
+  "id": 6,
+  "name": "窄域标记枪 新型",
+  "col": 5,
+  "row": 0,
+  "image": "weapons/006_窄域标记枪_新型.png"
+ },
+ {
+  "id": 7,
+  "name": "窄域标记枪GECK",
+  "col": 6,
+  "row": 0,
+  "image": "weapons/007_窄域标记枪GECK.png"
+ },
+ {
+  "id": 8,
+  "name": "专业模型枪MG",
+  "col": 7,
+  "row": 0,
+  "image": "weapons/008_专业模型枪MG.png"
+ },
+ {
+  "id": 9,
+  "name": "专业模型枪RG",
+  "col": 8,
+  "row": 0,
+  "image": "weapons/009_专业模型枪RG.png"
+ },
+ {
+  "id": 10,
+  "name": "专业模型枪 彩",
+  "col": 9,
+  "row": 0,
+  "image": "weapons/010_专业模型枪_彩.png"
+ },
+ {
+  "id": 11,
+  "name": "斯普拉射击枪",
+  "col": 10,
+  "row": 0,
+  "image": "weapons/011_斯普拉射击枪.png"
+ },
+ {
+  "id": 12,
+  "name": "斯普拉射击枪 联名",
+  "col": 11,
+  "row": 0,
+  "image": "weapons/012_斯普拉射击枪_联名.png"
+ },
+ {
+  "id": 13,
+  "name": "斯普拉射击枪 煌",
+  "col": 12,
+  "row": 0,
+  "image": "weapons/013_斯普拉射击枪_煌.png"
+ },
+ {
+  "id": 14,
+  "name": ".52加仑",
+  "col": 13,
+  "row": 0,
+  "image": "weapons/014_.52加仑.png"
+ },
+ {
+  "id": 15,
+  "name": ".52加仑 装饰",
+  "col": 14,
+  "row": 0,
+  "image": "weapons/015_.52加仑_装饰.png"
+ },
+ {
+  "id": 16,
+  "name": "N-ZAP85",
+  "col": 15,
+  "row": 0,
+  "image": "weapons/016_N-ZAP85.png"
+ },
+ {
+  "id": 17,
+  "name": "N-ZAP89",
+  "col": 0,
+  "row": 1,
+  "image": "weapons/017_N-ZAP89.png"
+ },
+ {
+  "id": 18,
+  "name": "顶尖射击枪",
+  "col": 1,
+  "row": 1,
+  "image": "weapons/018_顶尖射击枪.png"
+ },
+ {
+  "id": 19,
+  "name": "顶尖射击枪 联名",
+  "col": 2,
+  "row": 1,
+  "image": "weapons/019_顶尖射击枪_联名.png"
+ },
+ {
+  "id": 20,
+  "name": "顶尖射击枪FRZN",
+  "col": 3,
+  "row": 1,
+  "image": "weapons/020_顶尖射击枪FRZN.png"
+ },
+ {
+  "id": 21,
+  "name": ".96加仑",
+  "col": 4,
+  "row": 1,
+  "image": "weapons/021_.96加仑.png"
+ },
+ {
+  "id": 22,
+  "name": ".96加仑 装饰",
+  "col": 5,
+  "row": 1,
+  "image": "weapons/022_.96加仑_装饰.png"
+ },
+ {
+  "id": 23,
+  "name": ".96加仑 爪",
+  "col": 6,
+  "row": 1,
+  "image": "weapons/023_.96加仑_爪.png"
+ },
+ {
+  "id": 24,
+  "name": "喷射清洁枪",
+  "col": 7,
+  "row": 1,
+  "image": "weapons/024_喷射清洁枪.png"
+ },
+ {
+  "id": 25,
+  "name": "喷射清洁枪 改装",
+  "col": 8,
+  "row": 1,
+  "image": "weapons/025_喷射清洁枪_改装.png"
+ },
+ {
+  "id": 26,
+  "name": "喷射清洁枪COBR",
+  "col": 9,
+  "row": 1,
+  "image": "weapons/026_喷射清洁枪COBR.png"
+ },
+ {
+  "id": 27,
+  "name": "太空射击枪",
+  "col": 10,
+  "row": 1,
+  "image": "weapons/027_太空射击枪.png"
+ },
+ {
+  "id": 28,
+  "name": "太空射击枪 联名",
+  "col": 11,
+  "row": 1,
+  "image": "weapons/028_太空射击枪_联名.png"
+ },
+ {
+  "id": 29,
+  "name": "新星爆破枪",
+  "col": 12,
+  "row": 1,
+  "image": "weapons/029_新星爆破枪.png"
+ },
+ {
+  "id": 30,
+  "name": "新星爆破枪 新型",
+  "col": 13,
+  "row": 1,
+  "image": "weapons/030_新星爆破枪_新型.png"
+ },
+ {
+  "id": 31,
+  "name": "火热爆破枪",
+  "col": 14,
+  "row": 1,
+  "image": "weapons/031_火热爆破枪.png"
+ },
+ {
+  "id": 32,
+  "name": "火热爆破枪 改装",
+  "col": 15,
+  "row": 1,
+  "image": "weapons/032_火热爆破枪_改装.png"
+ },
+ {
+  "id": 33,
+  "name": "火热爆破枪 艳",
+  "col": 0,
+  "row": 2,
+  "image": "weapons/033_火热爆破枪_艳.png"
+ },
+ {
+  "id": 34,
+  "name": "远距爆破枪",
+  "col": 1,
+  "row": 2,
+  "image": "weapons/034_远距爆破枪.png"
+ },
+ {
+  "id": 35,
+  "name": "远距爆破枪 改装",
+  "col": 2,
+  "row": 2,
+  "image": "weapons/035_远距爆破枪_改装.png"
+ },
+ {
+  "id": 36,
+  "name": "冲涂爆破枪",
+  "col": 3,
+  "row": 2,
+  "image": "weapons/036_冲涂爆破枪.png"
+ },
+ {
+  "id": 37,
+  "name": "冲涂爆破枪 新型",
+  "col": 4,
+  "row": 2,
+  "image": "weapons/037_冲涂爆破枪_新型.png"
+ },
+ {
+  "id": 38,
+  "name": "快速爆破枪",
+  "col": 5,
+  "row": 2,
+  "image": "weapons/038_快速爆破枪.png"
+ },
+ {
+  "id": 39,
+  "name": "快速爆破枪 装饰",
+  "col": 6,
+  "row": 2,
+  "image": "weapons/039_快速爆破枪_装饰.png"
+ },
+ {
+  "id": 40,
+  "name": "快速爆破枪 精英",
+  "col": 7,
+  "row": 2,
+  "image": "weapons/040_快速爆破枪_精英.png"
+ },
+ {
+  "id": 41,
+  "name": "快速爆破枪 精英装饰",
+  "col": 8,
+  "row": 2,
+  "image": "weapons/041_快速爆破枪_精英装饰.png"
+ },
+ {
+  "id": 42,
+  "name": "快速爆破枪 精英WNTR",
+  "col": 9,
+  "row": 2,
+  "image": "weapons/042_快速爆破枪_精英WNTR.png"
+ },
+ {
+  "id": 43,
+  "name": "S-BLAST92",
+  "col": 10,
+  "row": 2,
+  "image": "weapons/043_S-BLAST92.png"
+ },
+ {
+  "id": 44,
+  "name": "S-BLAST91",
+  "col": 11,
+  "row": 2,
+  "image": "weapons/044_S-BLAST91.png"
+ },
+ {
+  "id": 45,
+  "name": "L3卷管枪",
+  "col": 12,
+  "row": 2,
+  "image": "weapons/045_L3卷管枪.png"
+ },
+ {
+  "id": 46,
+  "name": "L3卷管枪D",
+  "col": 13,
+  "row": 2,
+  "image": "weapons/046_L3卷管枪D.png"
+ },
+ {
+  "id": 47,
+  "name": "L3卷管枪 箔",
+  "col": 14,
+  "row": 2,
+  "image": "weapons/047_L3卷管枪_箔.png"
+ },
+ {
+  "id": 48,
+  "name": "H3卷管枪",
+  "col": 15,
+  "row": 2,
+  "image": "weapons/048_H3卷管枪.png"
+ },
+ {
+  "id": 49,
+  "name": "H3卷管枪D",
+  "col": 0,
+  "row": 3,
+  "image": "weapons/049_H3卷管枪D.png"
+ },
+ {
+  "id": 50,
+  "name": "H3卷管枪SNAK",
+  "col": 1,
+  "row": 3,
+  "image": "weapons/050_H3卷管枪SNAK.png"
+ },
+ {
+  "id": 51,
+  "name": "开瓶喷泉枪",
+  "col": 2,
+  "row": 3,
+  "image": "weapons/051_开瓶喷泉枪.png"
+ },
+ {
+  "id": 52,
+  "name": "开瓶喷泉枪 金属箔",
+  "col": 3,
+  "row": 3,
+  "image": "weapons/052_开瓶喷泉枪_金属箔.png"
+ },
+ {
+  "id": 53,
+  "name": "碳纤维滚筒",
+  "col": 4,
+  "row": 3,
+  "image": "weapons/053_碳纤维滚筒.png"
+ },
+ {
+  "id": 54,
+  "name": "碳纤维滚筒 装饰",
+  "col": 5,
+  "row": 3,
+  "image": "weapons/054_碳纤维滚筒_装饰.png"
+ },
+ {
+  "id": 55,
+  "name": "碳纤维滚筒ANGL",
+  "col": 6,
+  "row": 3,
+  "image": "weapons/055_碳纤维滚筒ANGL.png"
+ },
+ {
+  "id": 56,
+  "name": "斯普拉滚筒",
+  "col": 7,
+  "row": 3,
+  "image": "weapons/056_斯普拉滚筒.png"
+ },
+ {
+  "id": 57,
+  "name": "斯普拉滚筒 联名",
+  "col": 8,
+  "row": 3,
+  "image": "weapons/057_斯普拉滚筒_联名.png"
+ },
+ {
+  "id": 58,
+  "name": "电动马达滚筒",
+  "col": 9,
+  "row": 3,
+  "image": "weapons/058_电动马达滚筒.png"
+ },
+ {
+  "id": 59,
+  "name": "电动马达滚筒 高磁波",
+  "col": 10,
+  "row": 3,
+  "image": "weapons/059_电动马达滚筒_高磁波.png"
+ },
+ {
+  "id": 60,
+  "name": "电动马达滚筒 冥",
+  "col": 11,
+  "row": 3,
+  "image": "weapons/060_电动马达滚筒_冥.png"
+ },
+ {
+  "id": 61,
+  "name": "可变式滚筒",
+  "col": 12,
+  "row": 3,
+  "image": "weapons/061_可变式滚筒.png"
+ },
+ {
+  "id": 62,
+  "name": "可变式滚筒 金属箔",
+  "col": 13,
+  "row": 3,
+  "image": "weapons/062_可变式滚筒_金属箔.png"
+ },
+ {
+  "id": 63,
+  "name": "宽滚筒",
+  "col": 14,
+  "row": 3,
+  "image": "weapons/063_宽滚筒.png"
+ },
+ {
+  "id": 64,
+  "name": "宽滚筒 联名",
+  "col": 15,
+  "row": 3,
+  "image": "weapons/064_宽滚筒_联名.png"
+ },
+ {
+  "id": 65,
+  "name": "宽滚筒 惑",
+  "col": 0,
+  "row": 4,
+  "image": "weapons/065_宽滚筒_惑.png"
+ },
+ {
+  "id": 66,
+  "name": "巴勃罗",
+  "col": 1,
+  "row": 4,
+  "image": "weapons/066_巴勃罗.png"
+ },
+ {
+  "id": 67,
+  "name": "巴勃罗·新艺术",
+  "col": 2,
+  "row": 4,
+  "image": "weapons/067_巴勃罗·新艺术.png"
+ },
+ {
+  "id": 68,
+  "name": "北斋",
+  "col": 3,
+  "row": 4,
+  "image": "weapons/068_北斋.png"
+ },
+ {
+  "id": 69,
+  "name": "北斋·新艺术",
+  "col": 4,
+  "row": 4,
+  "image": "weapons/069_北斋·新艺术.png"
+ },
+ {
+  "id": 70,
+  "name": "北斋 慧",
+  "col": 5,
+  "row": 4,
+  "image": "weapons/070_北斋_慧.png"
+ },
+ {
+  "id": 71,
+  "name": "文森",
+  "col": 6,
+  "row": 4,
+  "image": "weapons/071_文森.png"
+ },
+ {
+  "id": 72,
+  "name": "文森·新艺术",
+  "col": 7,
+  "row": 4,
+  "image": "weapons/072_文森·新艺术.png"
+ },
+ {
+  "id": 73,
+  "name": "文森BRNZ",
+  "col": 8,
+  "row": 4,
+  "image": "weapons/073_文森BRNZ.png"
+ },
+ {
+  "id": 74,
+  "name": "鱿快洁α",
+  "col": 9,
+  "row": 4,
+  "image": "weapons/074_鱿快洁α.png"
+ },
+ {
+  "id": 75,
+  "name": "鱿快洁β",
+  "col": 10,
+  "row": 4,
+  "image": "weapons/075_鱿快洁β.png"
+ },
+ {
+  "id": 76,
+  "name": "斯普拉蓄力狙击枪",
+  "col": 11,
+  "row": 4,
+  "image": "weapons/076_斯普拉蓄力狙击枪.png"
+ },
+ {
+  "id": 77,
+  "name": "斯普拉蓄力狙击枪 联名",
+  "col": 12,
+  "row": 4,
+  "image": "weapons/077_斯普拉蓄力狙击枪_联名.png"
+ },
+ {
+  "id": 78,
+  "name": "斯普拉蓄力狙击枪FRST",
+  "col": 13,
+  "row": 4,
+  "image": "weapons/078_斯普拉蓄力狙击枪FRST.png"
+ },
+ {
+  "id": 79,
+  "name": "斯普拉准星枪",
+  "col": 14,
+  "row": 4,
+  "image": "weapons/079_斯普拉准星枪.png"
+ },
+ {
+  "id": 80,
+  "name": "斯普拉准星枪 联名",
+  "col": 15,
+  "row": 4,
+  "image": "weapons/080_斯普拉准星枪_联名.png"
+ },
+ {
+  "id": 81,
+  "name": "斯普拉准星枪FRST",
+  "col": 0,
+  "row": 5,
+  "image": "weapons/081_斯普拉准星枪FRST.png"
+ },
+ {
+  "id": 82,
+  "name": "公升4K",
+  "col": 1,
+  "row": 5,
+  "image": "weapons/082_公升4K.png"
+ },
+ {
+  "id": 83,
+  "name": "公升4K 改装",
+  "col": 2,
+  "row": 5,
+  "image": "weapons/083_公升4K_改装.png"
+ },
+ {
+  "id": 84,
+  "name": "4K准星枪",
+  "col": 3,
+  "row": 5,
+  "image": "weapons/084_4K准星枪.png"
+ },
+ {
+  "id": 85,
+  "name": "4K准星枪 改装",
+  "col": 4,
+  "row": 5,
+  "image": "weapons/085_4K准星枪_改装.png"
+ },
+ {
+  "id": 86,
+  "name": "14式竹筒枪·甲",
+  "col": 5,
+  "row": 5,
+  "image": "weapons/086_14式竹筒枪·甲.png"
+ },
+ {
+  "id": 87,
+  "name": "14式竹筒枪·乙",
+  "col": 6,
+  "row": 5,
+  "image": "weapons/087_14式竹筒枪·乙.png"
+ },
+ {
+  "id": 88,
+  "name": "高压油管枪",
+  "col": 7,
+  "row": 5,
+  "image": "weapons/088_高压油管枪.png"
+ },
+ {
+  "id": 89,
+  "name": "高压油管枪 改装",
+  "col": 8,
+  "row": 5,
+  "image": "weapons/089_高压油管枪_改装.png"
+ },
+ {
+  "id": 90,
+  "name": "R-PEN/5H",
+  "col": 9,
+  "row": 5,
+  "image": "weapons/090_R-PEN_5H.png"
+ },
+ {
+  "id": 91,
+  "name": "R-PEN/5B",
+  "col": 10,
+  "row": 5,
+  "image": "weapons/091_R-PEN_5B.png"
+ },
+ {
+  "id": 92,
+  "name": "飞溅泼桶",
+  "col": 11,
+  "row": 5,
+  "image": "weapons/092_飞溅泼桶.png"
+ },
+ {
+  "id": 93,
+  "name": "飞溅泼桶 装饰",
+  "col": 12,
+  "row": 5,
+  "image": "weapons/093_飞溅泼桶_装饰.png"
+ },
+ {
+  "id": 94,
+  "name": "洗笔桶",
+  "col": 13,
+  "row": 5,
+  "image": "weapons/094_洗笔桶.png"
+ },
+ {
+  "id": 95,
+  "name": "洗笔桶·新艺术",
+  "col": 14,
+  "row": 5,
+  "image": "weapons/095_洗笔桶·新艺术.png"
+ },
+ {
+  "id": 96,
+  "name": "洗笔桶ASH",
+  "col": 15,
+  "row": 5,
+  "image": "weapons/096_洗笔桶ASH.png"
+ },
+ {
+  "id": 97,
+  "name": "回旋泼桶",
+  "col": 0,
+  "row": 6,
+  "image": "weapons/097_回旋泼桶.png"
+ },
+ {
+  "id": 98,
+  "name": "回旋泼桶 新型",
+  "col": 1,
+  "row": 6,
+  "image": "weapons/098_回旋泼桶_新型.png"
+ },
+ {
+  "id": 99,
+  "name": "满溢泡澡泼桶",
+  "col": 2,
+  "row": 6,
+  "image": "weapons/099_满溢泡澡泼桶.png"
+ },
+ {
+  "id": 100,
+  "name": "满溢泡澡泼桶 装饰",
+  "col": 3,
+  "row": 6,
+  "image": "weapons/100_满溢泡澡泼桶_装饰.png"
+ },
+ {
+  "id": 101,
+  "name": "爆炸泼桶",
+  "col": 4,
+  "row": 6,
+  "image": "weapons/101_爆炸泼桶.png"
+ },
+ {
+  "id": 102,
+  "name": "爆炸泼桶 改装",
+  "col": 5,
+  "row": 6,
+  "image": "weapons/102_爆炸泼桶_改装.png"
+ },
+ {
+  "id": 103,
+  "name": "墨瀑淋",
+  "col": 6,
+  "row": 6,
+  "image": "weapons/103_墨瀑淋.png"
+ },
+ {
+  "id": 104,
+  "name": "墨瀑淋D",
+  "col": 7,
+  "row": 6,
+  "image": "weapons/104_墨瀑淋D.png"
+ },
+ {
+  "id": 105,
+  "name": "墨瀑淋 角",
+  "col": 8,
+  "row": 6,
+  "image": "weapons/105_墨瀑淋_角.png"
+ },
+ {
+  "id": 106,
+  "name": "斯普拉旋转枪",
+  "col": 9,
+  "row": 6,
+  "image": "weapons/106_斯普拉旋转枪.png"
+ },
+ {
+  "id": 107,
+  "name": "斯普拉旋转枪 联名",
+  "col": 10,
+  "row": 6,
+  "image": "weapons/107_斯普拉旋转枪_联名.png"
+ },
+ {
+  "id": 108,
+  "name": "斯普拉旋转枪PYTN",
+  "col": 11,
+  "row": 6,
+  "image": "weapons/108_斯普拉旋转枪PYTN.png"
+ },
+ {
+  "id": 109,
+  "name": "桶装旋转枪",
+  "col": 12,
+  "row": 6,
+  "image": "weapons/109_桶装旋转枪.png"
+ },
+ {
+  "id": 110,
+  "name": "桶装旋转枪 装饰",
+  "col": 13,
+  "row": 6,
+  "image": "weapons/110_桶装旋转枪_装饰.png"
+ },
+ {
+  "id": 111,
+  "name": "消防栓旋转枪",
+  "col": 14,
+  "row": 6,
+  "image": "weapons/111_消防栓旋转枪.png"
+ },
+ {
+  "id": 112,
+  "name": "消防栓旋转枪 改装",
+  "col": 15,
+  "row": 6,
+  "image": "weapons/112_消防栓旋转枪_改装.png"
+ },
+ {
+  "id": 113,
+  "name": "消防栓旋转枪 压",
+  "col": 0,
+  "row": 7,
+  "image": "weapons/113_消防栓旋转枪_压.png"
+ },
+ {
+  "id": 114,
+  "name": "圆珠笔",
+  "col": 1,
+  "row": 7,
+  "image": "weapons/114_圆珠笔.png"
+ },
+ {
+  "id": 115,
+  "name": "圆珠笔·新艺术",
+  "col": 2,
+  "row": 7,
+  "image": "weapons/115_圆珠笔·新艺术.png"
+ },
+ {
+  "id": 116,
+  "name": "鹦鹉螺号47",
+  "col": 3,
+  "row": 7,
+  "image": "weapons/116_鹦鹉螺号47.png"
+ },
+ {
+  "id": 117,
+  "name": "鹦鹉螺号79",
+  "col": 4,
+  "row": 7,
+  "image": "weapons/117_鹦鹉螺号79.png"
+ },
+ {
+  "id": 118,
+  "name": "审查者",
+  "col": 5,
+  "row": 7,
+  "image": "weapons/118_审查者.png"
+ },
+ {
+  "id": 119,
+  "name": "审查者·新艺术",
+  "col": 6,
+  "row": 7,
+  "image": "weapons/119_审查者·新艺术.png"
+ },
+ {
+  "id": 120,
+  "name": "溅镀枪",
+  "col": 7,
+  "row": 7,
+  "image": "weapons/120_溅镀枪.png"
+ },
+ {
+  "id": 121,
+  "name": "溅镀枪·新艺术",
+  "col": 8,
+  "row": 7,
+  "image": "weapons/121_溅镀枪·新艺术.png"
+ },
+ {
+  "id": 122,
+  "name": "溅镀枪OWL",
+  "col": 9,
+  "row": 7,
+  "image": "weapons/122_溅镀枪OWL.png"
+ },
+ {
+  "id": 123,
+  "name": "斯普拉机动枪",
+  "col": 10,
+  "row": 7,
+  "image": "weapons/123_斯普拉机动枪.png"
+ },
+ {
+  "id": 124,
+  "name": "斯普拉机动枪 联名",
+  "col": 11,
+  "row": 7,
+  "image": "weapons/124_斯普拉机动枪_联名.png"
+ },
+ {
+  "id": 125,
+  "name": "斯普拉机动枪 耀",
+  "col": 12,
+  "row": 7,
+  "image": "weapons/125_斯普拉机动枪_耀.png"
+ },
+ {
+  "id": 126,
+  "name": "开尔文525",
+  "col": 13,
+  "row": 7,
+  "image": "weapons/126_开尔文525.png"
+ },
+ {
+  "id": 127,
+  "name": "开尔文525 装饰",
+  "col": 14,
+  "row": 7,
+  "image": "weapons/127_开尔文525_装饰.png"
+ },
+ {
+  "id": 128,
+  "name": "双重清洁枪",
+  "col": 15,
+  "row": 7,
+  "image": "weapons/128_双重清洁枪.png"
+ },
+ {
+  "id": 129,
+  "name": "双重清洁枪 改装",
+  "col": 0,
+  "row": 8,
+  "image": "weapons/129_双重清洁枪_改装.png"
+ },
+ {
+  "id": 130,
+  "name": "双重清洁枪 蹄",
+  "col": 1,
+  "row": 8,
+  "image": "weapons/130_双重清洁枪_蹄.png"
+ },
+ {
+  "id": 131,
+  "name": "四重弹跳手枪 黑",
+  "col": 2,
+  "row": 8,
+  "image": "weapons/131_四重弹跳手枪_黑.png"
+ },
+ {
+  "id": 132,
+  "name": "四重弹跳手枪 白",
+  "col": 3,
+  "row": 8,
+  "image": "weapons/132_四重弹跳手枪_白.png"
+ },
+ {
+  "id": 133,
+  "name": "灭熄FF",
+  "col": 4,
+  "row": 8,
+  "image": "weapons/133_灭熄FF.png"
+ },
+ {
+  "id": 134,
+  "name": "灭熄FF 改装",
+  "col": 5,
+  "row": 8,
+  "image": "weapons/134_灭熄FF_改装.png"
+ },
+ {
+  "id": 135,
+  "name": "遮阳防空伞",
+  "col": 6,
+  "row": 8,
+  "image": "weapons/135_遮阳防空伞.png"
+ },
+ {
+  "id": 136,
+  "name": "遮阳防空伞 姐妹",
+  "col": 7,
+  "row": 8,
+  "image": "weapons/136_遮阳防空伞_姐妹.png"
+ },
+ {
+  "id": 137,
+  "name": "露营防空伞",
+  "col": 8,
+  "row": 8,
+  "image": "weapons/137_露营防空伞.png"
+ },
+ {
+  "id": 138,
+  "name": "露营防空伞 姐妹",
+  "col": 9,
+  "row": 8,
+  "image": "weapons/138_露营防空伞_姐妹.png"
+ },
+ {
+  "id": 139,
+  "name": "露营防空伞CREM",
+  "col": 10,
+  "row": 8,
+  "image": "weapons/139_露营防空伞CREM.png"
+ },
+ {
+  "id": 140,
+  "name": "特工配件",
+  "col": 11,
+  "row": 8,
+  "image": "weapons/140_特工配件.png"
+ },
+ {
+  "id": 141,
+  "name": "特工配件 姐妹",
+  "col": 12,
+  "row": 8,
+  "image": "weapons/141_特工配件_姐妹.png"
+ },
+ {
+  "id": 142,
+  "name": "特工配件 缭",
+  "col": 13,
+  "row": 8,
+  "image": "weapons/142_特工配件_缭.png"
+ },
+ {
+  "id": 143,
+  "name": "24式可替换伞·甲",
+  "col": 14,
+  "row": 8,
+  "image": "weapons/143_24式可替换伞·甲.png"
+ },
+ {
+  "id": 144,
+  "name": "24式可替换伞·乙",
+  "col": 15,
+  "row": 8,
+  "image": "weapons/144_24式可替换伞·乙.png"
+ },
+ {
+  "id": 145,
+  "name": "三发猎鱼弓",
+  "col": 0,
+  "row": 9,
+  "image": "weapons/145_三发猎鱼弓.png"
+ },
+ {
+  "id": 146,
+  "name": "三发猎鱼弓 联名",
+  "col": 1,
+  "row": 9,
+  "image": "weapons/146_三发猎鱼弓_联名.png"
+ },
+ {
+  "id": 147,
+  "name": "三发猎鱼弓 灯",
+  "col": 2,
+  "row": 9,
+  "image": "weapons/147_三发猎鱼弓_灯.png"
+ },
+ {
+  "id": 148,
+  "name": "LACT-450",
+  "col": 3,
+  "row": 9,
+  "image": "weapons/148_LACT-450.png"
+ },
+ {
+  "id": 149,
+  "name": "LACT-450 装饰",
+  "col": 4,
+  "row": 9,
+  "image": "weapons/149_LACT-450_装饰.png"
+ },
+ {
+  "id": 150,
+  "name": "LACT-450MILK",
+  "col": 5,
+  "row": 9,
+  "image": "weapons/150_LACT-450MILK.png"
+ },
+ {
+  "id": 151,
+  "name": "邦普V",
+  "col": 6,
+  "row": 9,
+  "image": "weapons/151_邦普V.png"
+ },
+ {
+  "id": 152,
+  "name": "邦普V 改装",
+  "col": 7,
+  "row": 9,
+  "image": "weapons/152_邦普V_改装.png"
+ },
+ {
+  "id": 153,
+  "name": "工作刮水刀",
+  "col": 8,
+  "row": 9,
+  "image": "weapons/153_工作刮水刀.png"
+ },
+ {
+  "id": 154,
+  "name": "工作刮水刀·新艺术",
+  "col": 9,
+  "row": 9,
+  "image": "weapons/154_工作刮水刀·新艺术.png"
+ },
+ {
+  "id": 155,
+  "name": "工作刮水刀 封",
+  "col": 10,
+  "row": 9,
+  "image": "weapons/155_工作刮水刀_封.png"
+ },
+ {
+  "id": 156,
+  "name": "雨刷刮水刀",
+  "col": 11,
+  "row": 9,
+  "image": "weapons/156_雨刷刮水刀.png"
+ },
+ {
+  "id": 157,
+  "name": "雨刷刮水刀 装饰",
+  "col": 12,
+  "row": 9,
+  "image": "weapons/157_雨刷刮水刀_装饰.png"
+ },
+ {
+  "id": 158,
+  "name": "雨刷刮水刀RUST",
+  "col": 13,
+  "row": 9,
+  "image": "weapons/158_雨刷刮水刀RUST.png"
+ },
+ {
+  "id": 159,
+  "name": "巨齿刮水刀 薄荷",
+  "col": 14,
+  "row": 9,
+  "image": "weapons/159_巨齿刮水刀_薄荷.png"
+ },
+ {
+  "id": 160,
+  "name": "巨齿刮水刀 墨黑",
+  "col": 15,
+  "row": 9,
+  "image": "weapons/160_巨齿刮水刀_墨黑.png"
+ }
+]

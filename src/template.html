@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斯普拉遁3 私房抽签</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff5fa2' d='M16 1.5C12 4.6 7.6 8.6 3.6 13.4c-.5.6-.1 1.4.7 1.4H9c0 3.2.2 6.2.8 8.7h12.4c.6-2.5.8-5.5.8-8.7h4.7c.8 0 1.2-.8.7-1.4C24.4 8.6 20 4.6 16 1.5z'/%3E%3Cg fill='%23ff5fa2'%3E%3Crect x='10' y='21' width='2.6' height='9' rx='1.3'/%3E%3Crect x='13.5' y='21' width='2.4' height='7.6' rx='1.2'/%3E%3Crect x='16.1' y='21' width='2.4' height='7.6' rx='1.2'/%3E%3Crect x='19.4' y='21' width='2.6' height='9' rx='1.3'/%3E%3C/g%3E%3Crect x='9.3' y='14.6' width='13.4' height='5.6' rx='2.8' fill='%231c1f24'/%3E%3Ccircle cx='13.1' cy='17.4' r='1.9' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.4' r='1.9' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f5f7;--surface:#fff;--surface-2:#f0f2f5;--line:#e2e5ea;--line-2:#d3d8df;
+  --text:#1c1f24;--muted:#6b7280;--faint:#9aa1ab;
+  --accent:#3b5bdb;--accent-soft:rgba(59,91,219,.10);
+  --team-a:#e8590c;--team-a-soft:rgba(232,89,12,.10);
+  --team-b:#1c7ed6;--team-b-soft:rgba(28,126,214,.10);
+  --ban:#c92a2a;--ban-soft:rgba(201,42,42,.09);
+  --pick:#2b8a3e;--pick-soft:rgba(43,138,62,.10);
+  --tile:#2a2f37;--btn-primary-bg:#1c1f24;--btn-primary-fg:#fff;
+  --shadow:0 1px 2px rgba(16,24,40,.05);
+  --sprite:url("__SPRITE__");
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#111317;--surface:#1a1d22;--surface-2:#22262c;--line:#2b3037;--line-2:#3a4048;
+    --text:#e7e9ec;--muted:#9aa1ab;--faint:#6b727c;
+    --accent:#748ffc;--accent-soft:rgba(116,143,252,.14);
+    --team-a:#ff8a4c;--team-a-soft:rgba(255,138,76,.13);
+    --team-b:#4dabf7;--team-b-soft:rgba(77,171,247,.13);
+    --ban:#ff6b6b;--ban-soft:rgba(255,107,107,.12);
+    --pick:#51cf66;--pick-soft:rgba(81,207,102,.12);
+    --tile:#2a2f37;--btn-primary-bg:#e7e9ec;--btn-primary-fg:#111317;
+    --shadow:none;color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;justify-content:space-between;height:52px;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--text);font-weight:700;white-space:nowrap}
+.logo{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#2a2f37}
+.logo svg{width:24px;height:24px;display:block}
+.top nav{display:flex;gap:2px}
+.top nav a{padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px}
+.top nav a:hover{background:var(--surface-2);color:var(--text)}
+/* sections */
+section{padding:28px 0 8px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h2{font-size:17px;margin:0}
+h3{font-size:14px;margin:0}
+.sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.field{display:flex;align-items:center;gap:8px}
+.field>span{color:var(--muted);font-size:13px;white-space:nowrap}
+.hint{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+select,input[type=text],input[type=search],input[type=number],textarea{background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:6px 10px;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input[type=number]{width:58px;padding:5px 6px;text-align:center}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-size:13.5px;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--btn-primary-bg);color:var(--btn-primary-fg);border-color:var(--btn-primary-bg)}
+.btn.primary:hover{opacity:.88}
+.btn.ghost{border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text)}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.icon-btn{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;border:1px solid transparent;background:none;cursor:pointer;color:var(--muted);font-size:14px;flex:none}
+.icon-btn:hover{background:var(--surface-2);color:var(--text)}
+.icon-btn.on{color:var(--accent);background:var(--accent-soft)}
+/* segmented */
+.seg{display:inline-flex;background:var(--surface-2);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:7px;cursor:pointer;color:var(--muted);font-size:13px;white-space:nowrap}
+.seg button b{font-weight:600;margin-left:4px;color:var(--faint)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg button.on b{color:var(--accent)}
+/* weapon icon */
+.wicon{--s:48px;width:var(--s);height:var(--s);flex:none;border-radius:10px;background-color:var(--tile);background-image:var(--sprite);background-repeat:no-repeat;background-size:calc(var(--s)*16) calc(var(--s)*10);background-position:calc(var(--c)*var(--s)*-1) calc(var(--r)*var(--s)*-1)}
+.wicon.sm{--s:28px;border-radius:6px}
+.wicon.md{--s:40px;border-radius:8px}
+/* ban & pick */
+.bp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--muted);user-select:none}
+.switch input{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:20px;background:var(--line-2);position:relative;cursor:pointer;transition:background .15s;margin:0}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{left:18px}
+.limits{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:12px;font-size:13px;color:var(--muted)}
+.limits label{display:flex;align-items:center;gap:6px}
+.bp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.bp-grid.off{opacity:.45;pointer-events:none}
+.bp-box{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;border-top:3px solid var(--tc)}
+.bp-box h3{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.bp-box h3 small{font-weight:400;color:var(--muted);font-size:12px}
+.bp-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+.bp-row:first-of-type{border-top:0}
+.bp-label{flex:none;width:76px;font-size:12.5px;padding-top:4px}
+.bp-label .k{font-weight:700}
+.bp-label .ban{color:var(--ban)}.bp-label .pick{color:var(--pick)}
+.bp-label small{display:block;color:var(--faint);font-size:11.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 4px 3px 4px;border-radius:8px;font-size:12.5px;background:var(--surface-2);border:1px solid var(--line)}
+.chip.t{padding-left:9px}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.ban{background:var(--ban-soft);border-color:transparent}
+.chip.pick{background:var(--pick-soft);border-color:transparent}
+.chip button{border:0;background:none;cursor:pointer;color:var(--muted);padding:0 4px;font-size:13px;line-height:1}
+.chip button:hover{color:var(--text)}
+.add-chip{border:1px dashed var(--line-2);background:none;border-radius:8px;padding:3px 10px;font-size:12.5px;color:var(--muted);cursor:pointer;height:28px}
+.add-chip:hover{color:var(--text);border-color:var(--muted)}
+.add-chip:disabled{opacity:.4;cursor:not-allowed}
+/* players */
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+.team-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.team-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:2px 2px 0}
+.team-title i{width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.team-title small{color:var(--muted);font-weight:400;font-size:12px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--tc);border-radius:12px;padding:12px;box-shadow:var(--shadow)}
+.pcard.locked{background:color-mix(in srgb,var(--surface) 92%,var(--accent))}
+.pc-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pc-num{font-weight:800;font-size:13px;color:var(--tc)}
+.pc-name{color:var(--muted);font-size:12.5px;flex:1}
+.pc-weapon{display:flex;align-items:center;gap:12px}
+.pc-winfo{flex:1;min-width:0}
+.pc-label{display:block;font-size:11.5px;color:var(--faint)}
+.pc-wname{font-weight:700;font-size:15px;word-break:break-word}
+.pc-task{margin-top:10px;padding:9px 10px;border-radius:9px;background:var(--surface-2)}
+.pc-task-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pc-task p{margin:2px 0 0;font-size:13.5px;line-height:1.6;word-break:break-word}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:5px;line-height:18px;vertical-align:1px;margin-left:4px}
+.tag.pick{color:var(--pick);background:var(--pick-soft)}
+.empty{display:none;padding:40px 0;text-align:center;color:var(--muted);font-size:13.5px}
+.empty.show{display:block}
+/* weapon gallery */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toolbar input[type=search]{flex:1;min-width:180px;max-width:320px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cats button{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:3px 12px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.cats button.on{border-color:var(--text);color:var(--text);font-weight:600}
+.bulk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:13px}
+.bulk .count{color:var(--muted);margin-right:auto}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;margin-top:14px}
+.wcard{position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;user-select:none;transition:border-color .12s,background .12s}
+.wcard:hover{border-color:var(--line-2)}
+.wcard.on{border-color:var(--accent);background:color-mix(in srgb,var(--surface) 94%,var(--accent))}
+.wcard.dim .wicon{opacity:.4}
+.wcard.dim .wc-name{color:var(--muted)}
+.wcard input{position:absolute;opacity:0;pointer-events:none}
+.wc-text{min-width:0;flex:1}
+.wc-index{display:block;font-size:10.5px;color:var(--faint);letter-spacing:.04em}
+.wc-name{font-size:13px;font-weight:600;line-height:1.35;word-break:break-word}
+.check{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:12px;color:transparent}
+.wcard.on .check{background:var(--accent);border-color:var(--accent);color:#fff}
+/* tasks */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-top:14px}
+.tcard{display:flex;gap:10px;align-items:flex-start;padding:10px 10px 10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.tnum{flex:none;font-size:12px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:1px;min-width:20px}
+.tcard p{margin:0;flex:1;font-size:13.5px;line-height:1.6;word-break:break-word}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,12,16,.45)}
+.modal.show{display:flex}
+.modal-card{width:min(640px,100%);max-height:90vh;display:flex;flex-direction:column;background:var(--surface);border-radius:14px;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal-card.wide{width:min(860px,100%)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.modal-body{padding:14px 16px;overflow:auto;flex:1}
+.modal-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line)}
+.modal-body img{display:block;max-width:100%;max-height:62vh;margin:0 auto;border-radius:8px;border:1px solid var(--line)}
+.plist{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.pitem{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.pitem:hover{background:var(--surface-2)}
+.pitem.on{border-color:var(--accent);background:var(--accent-soft)}
+.pitem.dis{opacity:.4;cursor:not-allowed}
+.pitem .pt{flex:1;font-size:13.5px;line-height:1.5}
+.pitem small{color:var(--faint);font-size:11.5px}
+.admin-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.admin-row .tnum{padding:0}
+.admin-row input{flex:1;min-width:0}
+.admin-batch{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.admin-batch textarea{width:100%;min-height:96px;resize:vertical}
+/* misc */
+footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--btn-primary-bg);color:var(--btn-primary-fg);padding:9px 16px;border-radius:9px;font-size:13px;transition:opacity .2s,transform .2s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toTop{position:fixed;right:18px;bottom:22px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;z-index:15;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#toTop.show{opacity:1;pointer-events:auto}
+@media (max-width:760px){
+  .teams,.bp-grid{grid-template-columns:1fr}
+  .top nav a{padding:6px 8px}
+  .brand b{display:none}
+  .bp-label{width:58px}
+  .bp-box h3{flex-wrap:wrap}
+  .tgrid{grid-template-columns:1fr}
+  .wgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .wcard .wicon{--s:40px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="squid" viewBox="0 0 32 32">
+    <path fill="#ff5fa2" d="M16 1.5C12 4.6 7.6 8.6 3.6 13.4c-.5.6-.1 1.4.7 1.4H9c0 3.2.2 6.2.8 8.7h12.4c.6-2.5.8-5.5.8-8.7h4.7c.8 0 1.2-.8.7-1.4C24.4 8.6 20 4.6 16 1.5z"/>
+    <g fill="#ff5fa2"><rect x="10" y="21" width="2.6" height="9" rx="1.3"/><rect x="13.5" y="21" width="2.4" height="7.6" rx="1.2"/><rect x="16.1" y="21" width="2.4" height="7.6" rx="1.2"/><rect x="19.4" y="21" width="2.6" height="9" rx="1.3"/></g>
+    <rect x="9.3" y="14.6" width="13.4" height="5.6" rx="2.8" fill="#1c1f24"/>
+    <circle cx="13.1" cy="17.4" r="1.9" fill="#fff"/><circle cx="18.9" cy="17.4" r="1.9" fill="#fff"/>
+    <circle cx="13.5" cy="17.6" r=".9" fill="#1c1f24"/><circle cx="19.3" cy="17.6" r=".9" fill="#1c1f24"/>
+  </symbol>
+</defs></svg>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="#draw"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#squid"/></svg></span><b>斯普拉遁3 私房抽签</b></a>
+  <nav><a href="#draw">抽签</a><a href="#weapons">武器池</a><a href="#tasks">任务库</a></nav>
+</div></header>
+
+<main class="wrap">
+<!-- ============ 抽签 ============ -->
+<section id="draw">
+  <div class="sec-head">
+    <div><h1>私房随机抽签</h1><p class="sub" id="stats"></p></div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <label class="field"><span>人数</span>
+        <select id="playerSelect" onchange="changePlayers()">
+          <option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option><option value="5">5 人</option>
+          <option value="6">6 人</option><option value="7">7 人</option><option value="8" selected>8 人</option>
+        </select>
+      </label>
+      <div class="field"><span>武器池</span><div class="seg" data-seg></div></div>
+    </div>
+    <div class="btns">
+      <button class="btn primary" type="button" onclick="rerollAll()">🎲 全部重抽</button>
+      <button class="btn" type="button" onclick="rerollKind('w')">只换武器</button>
+      <button class="btn" type="button" onclick="rerollKind('t')">只换任务</button>
+      <button class="btn" type="button" onclick="openResult()">生成结果图</button>
+      <button class="btn ghost" type="button" onclick="clearCards()">清空</button>
+    </div>
+  </div>
+
+  <div class="teams" id="playerArea"></div>
+  <div class="empty" id="playerEmpty">还没有抽签，点击「全部重抽」开始</div>
+  <div class="panel" style="margin-top:14px">
+    <div class="bp-head">
+      <h2>Ban &amp; Pick</h2>
+      <label class="switch"><span id="bpOnText">已关闭</span><input type="checkbox" id="bpOn" onchange="toggleBP(this.checked)"></label>
+    </div>
+    <p class="hint">两队互相指定：<b>Ban</b> = 对方一定抽不到，<b>Pick</b> = 对方一定会抽到（随机分给对方未锁定的队员）。在「全部重抽 / 只换武器 / 只换任务」时生效。</p>
+    <div class="limits">
+      <span>每队上限</span>
+      <label>武器 Ban <input type="number" min="0" max="10" data-lim="wb"></label>
+      <label>武器 Pick <input type="number" min="0" max="4" data-lim="wp"></label>
+      <label>任务 Ban <input type="number" min="0" max="10" data-lim="tb"></label>
+      <label>任务 Pick <input type="number" min="0" max="4" data-lim="tp"></label>
+    </div>
+    <div class="bp-grid" id="bpGrid"></div>
+  </div>
+
+</section>
+
+<!-- ============ 武器池 ============ -->
+<section id="weapons">
+  <div class="sec-head">
+    <div><h2>武器池</h2><p class="sub">选择抽签用的武器范围。在「全部武器」或「默认武器池」下改动勾选，会自动转为自定义。</p></div>
+  </div>
+  <div class="panel">
+    <div class="toolbar">
+      <div class="seg" data-seg></div>
+      <input type="search" id="weaponSearch" placeholder="搜索武器名" oninput="renderWeapons()">
+      <label class="switch"><input type="checkbox" id="onlySel" onchange="renderWeapons()"><span>只看已选</span></label>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="bulk">
+      <span class="count" id="weaponCount"></span>
+      <button class="btn sm" type="button" onclick="bulkSelect(true)">勾选当前列表</button>
+      <button class="btn sm" type="button" onclick="bulkSelect(false)">取消当前列表</button>
+      <button class="btn sm" type="button" onclick="customFromDefault()">自定义 = 默认武器池</button>
+      <button class="btn sm ghost" type="button" onclick="clearCustom()">清空自定义</button>
+    </div>
+    <div class="wgrid" id="weaponGrid"></div>
+    <div class="empty" id="weaponEmpty">没有匹配的武器</div>
+  </div>
+</section>
+
+<!-- ============ 任务库 ============ -->
+<section id="tasks">
+  <div class="sec-head">
+    <div><h2>任务库</h2><p class="sub">点击 📋 复制单条任务。修改只保存在当前浏览器。</p></div>
+    <button class="btn" type="button" onclick="openAdmin()">✏️ 管理任务池</button>
+  </div>
+  <div class="panel">
+    <div class="toolbar">
+      <input type="search" id="taskSearch" placeholder="搜索任务" oninput="renderTasks()">
+      <span class="sub" id="taskCount" style="margin:0"></span>
+    </div>
+    <div class="tgrid" id="taskGrid"></div>
+    <div class="empty" id="taskEmpty">没有匹配的任务</div>
+  </div>
+</section>
+</main>
+
+<footer>斯普拉遁3 私房抽签 · 单文件离线可用 · 数据仅保存在本机浏览器</footer>
+
+<!-- 选择器（Ban/Pick） -->
+<div class="modal" id="pickerModal" onclick="if(event.target===this)closeModal('pickerModal')">
+  <div class="modal-card">
+    <div class="modal-head"><h3 id="pickerTitle"></h3><button class="icon-btn" type="button" onclick="closeModal('pickerModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="toolbar">
+        <input type="search" id="pickerSearch" placeholder="搜索" oninput="renderPicker()">
+        <label class="switch" id="pickerPoolWrap"><input type="checkbox" id="pickerPoolOnly" checked onchange="renderPicker()"><span>只显示当前武器池</span></label>
+      </div>
+      <div class="plist" id="pickerList"></div>
+    </div>
+    <div class="modal-foot"><span class="sub" id="pickerCount" style="margin:0 auto 0 0;align-self:center"></span><button class="btn primary" type="button" onclick="closeModal('pickerModal')">完成</button></div>
+  </div>
+</div>
+
+<!-- 任务池管理 -->
+<div class="modal" id="adminModal">
+  <div class="modal-card wide">
+    <div class="modal-head"><h3>管理任务池 <small class="sub" id="adminCount"></small></h3><button class="icon-btn" type="button" onclick="closeModal('adminModal')">✕</button></div>
+    <div class="modal-body">
+      <div id="adminRows"></div>
+      <button class="btn sm" type="button" onclick="addTaskRow()">＋ 添加一条</button>
+      <div class="admin-batch">
+        <h3>批量导入</h3>
+        <p class="hint">每行一条，行首的编号（如「01.」「1、」）会自动去掉。</p>
+        <textarea id="batchInput" placeholder="每行一条任务"></textarea>
+        <div class="btns" style="margin-top:8px">
+          <button class="btn sm" type="button" onclick="importBatch(false)">追加导入</button>
+          <button class="btn sm" type="button" onclick="importBatch(true)">替换为导入内容</button>
+          <button class="btn sm ghost" type="button" onclick="$('batchInput').value=''">清空输入框</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" type="button" style="margin-right:auto" onclick="resetDefaultTasks()">恢复默认任务</button>
+      <button class="btn" type="button" onclick="copyAllTasks()">复制全部</button>
+      <button class="btn" type="button" onclick="closeModal('adminModal')">取消</button>
+      <button class="btn primary" type="button" onclick="saveAdmin()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结果图 -->
+<div class="modal" id="resultModal" onclick="if(event.target===this)closeModal('resultModal')">
+  <div class="modal-card wide">
+    <div class="modal-head"><h3>抽签结果图</h3><button class="icon-btn" type="button" onclick="closeModal('resultModal')">✕</button></div>
+    <div class="modal-body"><img id="resultImg" alt="抽签结果图"></div>
+    <div class="modal-foot">
+      <button class="btn" type="button" onclick="copyResultText()">复制文字</button>
+      <button class="btn" type="button" onclick="copyResultImage()">复制图片</button>
+      <button class="btn primary" type="button" onclick="downloadResult()">下载 PNG</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<button id="toTop" type="button" title="回到顶部" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+/* ================= 数据 =================
+   WEAPONS: n=武器名, c/r=雪碧图列/行, t=类别下标
+   DEFAULT_TASKS / DEFAULT_POOL 可在 src/ 中修改后用 build.py 重新生成 */
+const WEAPONS = /*__WEAPONS__*/[];
+const CATS = /*__CATS__*/[];
+const DEFAULT_POOL_NAMES = /*__POOL__*/[];
+const DEFAULT_TASKS = /*__TASKS__*/[];
+
+/* ================= 工具 ================= */
+const $ = (id) => document.getElementById(id);
+const ESC = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
+const pad2 = (n) => String(n).padStart(2, '0');
+const pad3 = (n) => String(n).padStart(3, '0');
+const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+const W = (id) => WEAPONS[id - 1];
+const ALL_IDS = WEAPONS.map((_, i) => i + 1);
+const DEFAULT_POOL = DEFAULT_POOL_NAMES.map((n) => WEAPONS.findIndex((w) => w.n === n) + 1).filter((x) => x > 0);
+const iconHTML = (id, cls = '') => { const w = W(id); return `<span class="wicon ${cls}" role="img" aria-label="${esc(w.n)}" style="--c:${w.c};--r:${w.r}"></span>`; };
+
+const LS = 'spl3-pp-randomizer:';
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(LS + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(LS + k); } catch (e) {} }
+};
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function copyText(text, okMsg = '已复制') {
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); toast(ok ? okMsg : '复制失败，请手动选择复制');
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback);
+  else fallback();
+}
+function closeModal(id) { $(id).classList.remove('show'); }
+function openModal(id) { $(id).classList.add('show'); }
+
+/* ================= 状态 ================= */
+const KINDS = ['wb', 'wp', 'tb', 'tp'];
+const LIM_MAX = {wb: 10, wp: 4, tb: 10, tp: 4};
+const emptyBP = () => ({wb: [], wp: [], tb: [], tp: []});
+
+let TASKS = (() => { const a = store.get('tasks', null); return Array.isArray(a) && a.length ? a.map(String) : DEFAULT_TASKS.slice(); })();
+
+const cfg = (() => {
+  const d = store.get('cfg', {}) || {};
+  const okId = (x) => Number.isInteger(x) && x >= 1 && x <= WEAPONS.length;
+  const c = {
+    count: [2,3,4,5,6,7,8].includes(d.count) ? d.count : 8,
+    poolMode: ['all', 'default', 'custom'].includes(d.poolMode) ? d.poolMode : 'default',
+    custom: Array.isArray(d.custom) ? [...new Set(d.custom.filter(okId))] : DEFAULT_POOL.slice(),
+    bp: {on: false, lim: {wb: 1, wp: 1, tb: 1, tp: 1}, A: emptyBP(), B: emptyBP()}
+  };
+  const bp = d.bp || {};
+  c.bp.on = !!bp.on;
+  for (const k of KINDS) {
+    const v = bp.lim && bp.lim[k];
+    if (Number.isInteger(v)) c.bp.lim[k] = Math.max(0, Math.min(LIM_MAX[k], v));
+  }
+  for (const T of ['A', 'B']) for (const k of KINDS) {
+    const src = bp[T] && Array.isArray(bp[T][k]) ? bp[T][k] : [];
+    c.bp[T][k] = (k[0] === 'w' ? src.filter(okId) : src.filter((s) => typeof s === 'string')).slice(0, c.bp.lim[k]);
+  }
+  return c;
+})();
+pruneBPTasks();
+
+let players = (() => {
+  const ps = store.get('players', null);
+  if (!Array.isArray(ps) || ps.length !== cfg.count) return [];
+  const ok = ps.every((p) => p && Number.isInteger(p.weapon) && p.weapon >= 1 && p.weapon <= WEAPONS.length && typeof p.task === 'string');
+  return ok ? ps.map((p) => ({weapon: p.weapon, task: p.task, locked: !!p.locked, wPick: !!p.wPick, tPick: !!p.tPick})) : [];
+})();
+
+function saveCfg() { store.set('cfg', cfg); }
+function savePlayers() { if (players.length) store.set('players', players); else store.del('players'); }
+function pruneBPTasks() {
+  const set = new Set(TASKS);
+  for (const T of ['A', 'B']) for (const k of ['tb', 'tp']) cfg.bp[T][k] = cfg.bp[T][k].filter((t) => set.has(t));
+}
+
+/* ================= 武器池 ================= */
+function poolIds(mode = cfg.poolMode) {
+  if (mode === 'all') return ALL_IDS.slice();
+  if (mode === 'default') return DEFAULT_POOL.slice();
+  return cfg.custom.slice().sort((a, b) => a - b);
+}
+function setPoolMode(mode) {
+  cfg.poolMode = mode; saveCfg(); renderAll();
+}
+function ensureCustom() {
+  if (cfg.poolMode !== 'custom') {
+    cfg.custom = poolIds(); cfg.poolMode = 'custom';
+    toast('已切换为自定义武器池');
+  }
+}
+function toggleWeapon(id) {
+  ensureCustom();
+  const s = new Set(cfg.custom);
+  s.has(id) ? s.delete(id) : s.add(id);
+  cfg.custom = [...s]; saveCfg(); renderAll();
+}
+function bulkSelect(on) {
+  const ids = filteredWeapons().map((w) => w.id);
+  if (!ids.length) return;
+  ensureCustom();
+  const s = new Set(cfg.custom);
+  ids.forEach((id) => on ? s.add(id) : s.delete(id));
+  cfg.custom = [...s]; saveCfg(); renderAll();
+}
+function customFromDefault() { cfg.custom = DEFAULT_POOL.slice(); cfg.poolMode = 'custom'; saveCfg(); renderAll(); toast('自定义武器池已设为默认列表'); }
+function clearCustom() { cfg.custom = []; cfg.poolMode = 'custom'; saveCfg(); renderAll(); toast('自定义武器池已清空'); }
+
+function renderSeg() {
+  const modes = [['all', '全部武器', WEAPONS.length], ['default', '默认武器池', DEFAULT_POOL.length], ['custom', '自定义', cfg.custom.length]];
+  document.querySelectorAll('[data-seg]').forEach((el) => {
+    el.innerHTML = modes.map(([m, label, n]) => `<button type="button" class="${cfg.poolMode === m ? 'on' : ''}" onclick="setPoolMode('${m}')">${label}<b>${n}</b></button>`).join('');
+  });
+}
+
+let catFilter = -1;
+function renderCats() {
+  $('cats').innerHTML = [`<button type="button" class="${catFilter < 0 ? 'on' : ''}" onclick="setCat(-1)">全部类别</button>`]
+    .concat(CATS.map((c, i) => `<button type="button" class="${catFilter === i ? 'on' : ''}" onclick="setCat(${i})">${esc(c)}</button>`)).join('');
+}
+function setCat(i) { catFilter = i; renderCats(); renderWeapons(); }
+function filteredWeapons() {
+  const q = $('weaponSearch').value.trim().toLowerCase();
+  const sel = new Set(poolIds());
+  const only = $('onlySel').checked;
+  return WEAPONS.map((w, i) => ({...w, id: i + 1})).filter((w) =>
+    (catFilter < 0 || w.t === catFilter) && (!q || w.n.toLowerCase().includes(q)) && (!only || sel.has(w.id)));
+}
+function renderWeapons() {
+  const sel = new Set(poolIds());
+  const list = filteredWeapons();
+  $('weaponGrid').innerHTML = list.map((w) => {
+    const on = sel.has(w.id);
+    return `<label class="wcard ${on ? 'on' : 'dim'}" title="${esc(w.n)}">
+      <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleWeapon(${w.id})">
+      ${iconHTML(w.id)}
+      <div class="wc-text"><span class="wc-index">${pad3(w.id)} · ${esc(CATS[w.t])}</span><div class="wc-name">${esc(w.n)}</div></div>
+      <span class="check">✓</span>
+    </label>`;
+  }).join('');
+  const modeName = {all: '全部武器', default: '默认武器池', custom: '自定义'}[cfg.poolMode];
+  $('weaponCount').textContent = `当前：${modeName} · 已选 ${sel.size} / ${WEAPONS.length} 把` + (list.length !== WEAPONS.length ? ` · 显示 ${list.length} 把` : '');
+  $('weaponEmpty').classList.toggle('show', list.length === 0);
+}
+
+/* ================= 任务库 ================= */
+function renderTasks() {
+  const q = $('taskSearch').value.trim().toLowerCase();
+  const list = TASKS.map((text, i) => ({text, id: i + 1})).filter((t) => !q || t.text.toLowerCase().includes(q));
+  $('taskGrid').innerHTML = list.map((t) => `
+    <article class="tcard"><span class="tnum">${pad2(t.id)}</span><p>${esc(t.text)}</p>
+    <button class="icon-btn" type="button" title="复制这条任务" onclick="copyText(TASKS[${t.id - 1}],'已复制任务')">📋</button></article>`).join('');
+  $('taskCount').textContent = q ? `${list.length} / ${TASKS.length} 条` : `共 ${TASKS.length} 条`;
+  $('taskEmpty').classList.toggle('show', list.length === 0);
+}
+
+/* ================= 队伍 & Ban/Pick ================= */
+const teamOf = (i, n = players.length || cfg.count) => (i < Math.ceil(n / 2) ? 'A' : 'B');
+const opp = (T) => (T === 'A' ? 'B' : 'A');
+const teamRange = (T, n = cfg.count) => { const h = Math.ceil(n / 2); return T === 'A' ? (h === 1 ? 'P1' : `P1–P${h}`) : (h + 1 === n ? `P${n}` : `P${h + 1}–P${n}`); };
+const KIND_INFO = {
+  wb: {label: '禁用武器', cls: 'ban', k: 'Ban', what: '武器'},
+  wp: {label: '指定武器', cls: 'pick', k: 'Pick', what: '武器'},
+  tb: {label: '禁用任务', cls: 'ban', k: 'Ban', what: '任务'},
+  tp: {label: '指定任务', cls: 'pick', k: 'Pick', what: '任务'}
+};
+const conflictKind = (k) => ({wb: 'wp', wp: 'wb', tb: 'tp', tp: 'tb'}[k]);
+
+function toggleBP(on) { cfg.bp.on = on; saveCfg(); renderBP(); }
+function setLimit(k, v) {
+  v = Math.max(0, Math.min(LIM_MAX[k], parseInt(v, 10) || 0));
+  cfg.bp.lim[k] = v;
+  for (const T of ['A', 'B']) if (cfg.bp[T][k].length > v) cfg.bp[T][k] = cfg.bp[T][k].slice(0, v);
+  saveCfg(); renderBP();
+}
+function removeBP(T, k, idx) { cfg.bp[T][k].splice(idx, 1); saveCfg(); renderBP(); }
+
+function renderBP() {
+  $('bpOn').checked = cfg.bp.on;
+  $('bpOnText').textContent = cfg.bp.on ? '已启用' : '已关闭';
+  document.querySelectorAll('[data-lim]').forEach((el) => { el.value = cfg.bp.lim[el.dataset.lim]; });
+  $('bpGrid').classList.toggle('off', !cfg.bp.on);
+  $('bpGrid').innerHTML = ['A', 'B'].map((T) => {
+    const O = opp(T);
+    const rows = KINDS.map((k) => {
+      const info = KIND_INFO[k], list = cfg.bp[T][k], lim = cfg.bp.lim[k];
+      if (lim === 0) return '';
+      const chips = list.map((x, i) => k[0] === 'w'
+        ? `<span class="chip ${info.cls}">${iconHTML(x, 'sm')}<span>${esc(W(x).n)}</span><button type="button" title="移除" onclick="removeBP('${T}','${k}',${i})">✕</button></span>`
+        : `<span class="chip t ${info.cls}" title="${esc(x)}"><span>${esc(x)}</span><button type="button" title="移除" onclick="removeBP('${T}','${k}',${i})">✕</button></span>`).join('');
+      return `<div class="bp-row">
+        <div class="bp-label"><span class="k ${info.cls}">${info.k}</span> ${info.what}<small>${list.length} / ${lim}</small></div>
+        <div class="chips">${chips}<button class="add-chip" type="button" ${list.length >= lim ? 'disabled' : ''} onclick="openPicker('${T}','${k}')">＋ 选择</button></div>
+      </div>`;
+    }).join('');
+    return `<div class="bp-box" style="--tc:var(--team-${T.toLowerCase()})">
+      <h3>${T} 队设置 <small>作用于 ${O} 队（${teamRange(O)}）</small></h3>
+      ${rows || '<p class="hint">上限都为 0</p>'}
+    </div>`;
+  }).join('');
+}
+
+/* 选择器 */
+let picker = null;
+function openPicker(T, k) {
+  picker = {T, k};
+  const info = KIND_INFO[k];
+  $('pickerTitle').textContent = `${T} 队 → ${opp(T)} 队 · ${info.label}`;
+  $('pickerSearch').value = '';
+  $('pickerPoolWrap').style.display = k[0] === 'w' ? '' : 'none';
+  renderPicker(); openModal('pickerModal');
+  setTimeout(() => $('pickerSearch').focus(), 50);
+}
+function renderPicker() {
+  if (!picker) return;
+  const {T, k} = picker;
+  const list = cfg.bp[T][k], lim = cfg.bp.lim[k];
+  const blocked = new Set(cfg.bp[T][conflictKind(k)]);
+  const q = $('pickerSearch').value.trim().toLowerCase();
+  const sel = new Set(list);
+  const full = list.length >= lim;
+  let html;
+  if (k[0] === 'w') {
+    const pool = $('pickerPoolOnly').checked ? poolIds() : ALL_IDS;
+    html = pool.filter((id) => !q || W(id).n.toLowerCase().includes(q)).map((id) => {
+      const dis = blocked.has(id) || (full && !sel.has(id));
+      const note = blocked.has(id) ? `<small>已在${KIND_INFO[conflictKind(k)].label}</small>` : `<small>${esc(CATS[W(id).t])}</small>`;
+      return `<div class="pitem ${sel.has(id) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${id})">${iconHTML(id, 'md')}<span class="pt">${esc(W(id).n)}</span>${note}</div>`;
+    }).join('');
+  } else {
+    html = TASKS.map((t, i) => ({t, i})).filter(({t}) => !q || t.toLowerCase().includes(q)).map(({t, i}) => {
+      const dis = blocked.has(t) || (full && !sel.has(t));
+      const note = blocked.has(t) ? `<small>已在${KIND_INFO[conflictKind(k)].label}</small>` : '';
+      return `<div class="pitem ${sel.has(t) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${i})"><span class="tnum">${pad2(i + 1)}</span><span class="pt">${esc(t)}</span>${note}</div>`;
+    }).join('');
+  }
+  $('pickerList').innerHTML = html || '<div class="empty show">没有匹配项</div>';
+  $('pickerCount').textContent = `已选 ${list.length} / ${lim}`;
+}
+function pickToggle(v) {
+  const {T, k} = picker;
+  if (k[0] === 't') v = TASKS[v];
+  const list = cfg.bp[T][k];
+  const i = list.indexOf(v);
+  if (i >= 0) list.splice(i, 1);
+  else {
+    if (cfg.bp[T][conflictKind(k)].includes(v)) return;
+    if (list.length >= cfg.bp.lim[k]) { toast(`最多 ${cfg.bp.lim[k]} 个，可在上限里调整`); return; }
+    list.push(v);
+  }
+  saveCfg(); renderPicker(); renderBP();
+}
+
+/* ================= 抽签 ================= */
+function newPlayer() { return {weapon: null, task: null, locked: false, wPick: false, tPick: false}; }
+function ensurePlayers() {
+  cfg.count = +$('playerSelect').value;
+  if (players.length !== cfg.count) players = Array.from({length: cfg.count}, newPlayer);
+}
+
+/* 给 idxs 这些玩家分配武器(kind='w')或任务(kind='t')；先满足对方的 Pick，再在排除 Ban 后随机 */
+function assign(kind, idxs) {
+  const n = players.length;
+  const key = kind === 'w' ? 'weapon' : 'task';
+  const pk = kind === 'w' ? 'wPick' : 'tPick';
+  const base = kind === 'w' ? poolIds() : TASKS.slice();
+  const fill = new Set(idxs);
+  const used = new Set(players.filter((_, i) => !fill.has(i)).map((p) => p[key]));
+  const info = {dropped: 0, banFallback: false, dup: false};
+  idxs.forEach((i) => { players[i][pk] = false; });
+  if (cfg.bp.on) {
+    for (const T of ['A', 'B']) {
+      const picks = cfg.bp[opp(T)][kind + 'p'];
+      if (!picks.length) continue;
+      const members = players.map((_, i) => i).filter((i) => teamOf(i, n) === T);
+      const have = new Set(members.filter((i) => !fill.has(i)).map((i) => players[i][key]));
+      const todo = shuffle(picks.filter((x) => !have.has(x))).sort((a, b) => used.has(a) - used.has(b));
+      const slots = shuffle(members.filter((i) => fill.has(i)));
+      todo.forEach((x, j) => {
+        if (j < slots.length) { const i = slots[j]; players[i][key] = x; players[i][pk] = true; used.add(x); fill.delete(i); }
+        else info.dropped++;
+      });
+    }
+  }
+  for (const i of shuffle([...fill])) {
+    const ban = new Set(cfg.bp.on ? cfg.bp[opp(teamOf(i, n))][kind + 'b'] : []);
+    let pool = base.filter((x) => !ban.has(x));
+    if (!pool.length) { pool = base; info.banFallback = true; }
+    let cand = pool.filter((x) => !used.has(x));
+    if (!cand.length) { cand = pool; info.dup = true; }
+    const x = pickOne(cand);
+    players[i][key] = x; used.add(x);
+  }
+  return info;
+}
+function report(infos) {
+  const msgs = [];
+  for (const [kind, inf] of infos) {
+    const what = kind === 'w' ? '武器' : '任务';
+    if (inf.dropped) msgs.push(`有 ${inf.dropped} 个指定${what}因对方人数不足未分配`);
+    if (inf.banFallback) msgs.push(`${what}全被 Ban，已忽略 Ban`);
+    if (inf.dup) msgs.push(`可用${what}少于人数，出现重复`);
+  }
+  if (msgs.length) toast(msgs.join('；'));
+}
+function canDrawWeapons() {
+  if (!poolIds().length) { toast('当前武器池是空的，请先在「武器池」里勾选武器'); return false; }
+  return true;
+}
+function canDrawTasks() {
+  if (!TASKS.length) { toast('任务池是空的'); return false; }
+  return true;
+}
+function rerollAll() {
+  if (!canDrawWeapons() || !canDrawTasks()) return;
+  ensurePlayers();
+  const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
+  if (!idxs.length) { toast('所有玩家都已锁定'); return; }
+  report([['w', assign('w', idxs)], ['t', assign('t', idxs)]]);
+  renderPlayers(); savePlayers();
+}
+function rerollKind(kind) {
+  if (!players.length) { rerollAll(); return; }
+  if (kind === 'w' ? !canDrawWeapons() : !canDrawTasks()) return;
+  const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
+  if (!idxs.length) { toast('所有玩家都已锁定'); return; }
+  report([[kind, assign(kind, idxs)]]);
+  renderPlayers(); savePlayers();
+}
+function rerollOne(i, kind) {
+  if (!players[i]) return;
+  if (kind === 'w' ? !canDrawWeapons() : !canDrawTasks()) return;
+  const key = kind === 'w' ? 'weapon' : 'task';
+  const base = kind === 'w' ? poolIds() : TASKS.slice();
+  const ban = new Set(cfg.bp.on ? cfg.bp[opp(teamOf(i))][kind + 'b'] : []);
+  const others = new Set(players.filter((_, j) => j !== i).map((p) => p[key]));
+  let pool = base.filter((x) => !ban.has(x)); if (!pool.length) pool = base;
+  let cand = pool.filter((x) => !others.has(x) && x !== players[i][key]);
+  if (!cand.length) cand = pool.filter((x) => !others.has(x));
+  if (!cand.length) cand = pool;
+  players[i][key] = pickOne(cand);
+  players[i][kind === 'w' ? 'wPick' : 'tPick'] = false;
+  renderPlayers(); savePlayers();
+}
+function resetSingle(i) {
+  if (!players[i]) return;
+  players[i].locked = false;
+  rerollOne(i, 'w'); rerollOne(i, 't');
+}
+function toggleLock(i) { if (!players[i]) return; players[i].locked = !players[i].locked; renderPlayers(); savePlayers(); }
+function changePlayers() { cfg.count = +$('playerSelect').value; saveCfg(); players = []; renderBP(); rerollAll(); }
+function clearCards() { players = []; savePlayers(); renderPlayers(); }
+
+function playerCard(p, i) {
+  const T = teamOf(i);
+  const w = W(p.weapon);
+  return `<article class="pcard ${p.locked ? 'locked' : ''}" style="--tc:var(--team-${T.toLowerCase()})">
+    <div class="pc-head">
+      <span class="pc-num">P${i + 1}</span><span class="pc-name">玩家 ${i + 1}</span>
+      <button class="icon-btn ${p.locked ? 'on' : ''}" type="button" title="${p.locked ? '解锁' : '锁定：重抽时保持不变'}" onclick="toggleLock(${i})">${p.locked ? '🔒' : '🔓'}</button>
+      <button class="icon-btn" type="button" title="重置该玩家（武器 + 任务）" onclick="resetSingle(${i})">⟲</button>
+    </div>
+    <div class="pc-weapon">
+      ${iconHTML(p.weapon)}
+      <div class="pc-winfo"><span class="pc-label">武器${p.wPick ? `<span class="tag pick">${opp(T)} 队指定</span>` : ''}</span><div class="pc-wname">${esc(w.n)}</div></div>
+      <button class="icon-btn" type="button" title="只重抽武器" onclick="rerollOne(${i},'w')">↻</button>
+    </div>
+    <div class="pc-task">
+      <div class="pc-task-head"><span class="pc-label">个人任务${p.tPick ? `<span class="tag pick">${opp(T)} 队指定</span>` : ''}</span>
+        <button class="icon-btn" type="button" title="只重抽任务" onclick="rerollOne(${i},'t')">↻</button></div>
+      <p>${esc(p.task)}</p>
+    </div>
+  </article>`;
+}
+function renderPlayers() {
+  const area = $('playerArea');
+  $('playerEmpty').classList.toggle('show', !players.length);
+  if (!players.length) { area.innerHTML = ''; return; }
+  const n = players.length;
+  area.innerHTML = ['A', 'B'].map((T) => {
+    const cards = players.map((p, i) => [p, i]).filter(([, i]) => teamOf(i, n) === T).map(([p, i]) => playerCard(p, i)).join('');
+    return `<div class="team-col" style="--tc:var(--team-${T.toLowerCase()})"><div class="team-title"><i></i>${T} 队<small>${teamRange(T, n)}</small></div>${cards}</div>`;
+  }).join('');
+}
+
+function renderStats() {
+  const modeName = {all: '全部武器', default: '默认武器池', custom: '自定义武器池'}[cfg.poolMode];
+  $('stats').textContent = `图鉴 ${WEAPONS.length} 把武器 · 任务 ${TASKS.length} 条 · 当前使用${modeName}（${poolIds().length} 把）`;
+}
+function renderAll() { renderSeg(); renderStats(); renderWeapons(); renderBP(); if (picker && $('pickerModal').classList.contains('show')) renderPicker(); }
+
+/* ================= 任务池管理 ================= */
+let draft = [];
+function openAdmin() { draft = TASKS.slice(); renderAdminRows(); $('batchInput').value = ''; openModal('adminModal'); }
+function renderAdminRows() {
+  $('adminRows').innerHTML = draft.map((t, i) => `<div class="admin-row"><span class="tnum">${pad2(i + 1)}</span>
+    <input type="text" value="${esc(t)}" oninput="draft[${i}]=this.value">
+    <button class="icon-btn" type="button" title="删除" onclick="draft.splice(${i},1);renderAdminRows()">✕</button></div>`).join('');
+  $('adminCount').textContent = `${draft.length} 条`;
+}
+function addTaskRow() {
+  draft.push(''); renderAdminRows();
+  const inputs = $('adminRows').querySelectorAll('input'); const last = inputs[inputs.length - 1];
+  if (last) { last.focus(); last.scrollIntoView({block: 'nearest'}); }
+}
+function parseLines(text) { return text.split(/\r?\n/).map((l) => l.replace(/^\s*\d+\s*[.、．)]\s*/, '').trim()).filter(Boolean); }
+function importBatch(replace) {
+  const lines = parseLines($('batchInput').value);
+  if (!lines.length) { toast('输入框是空的'); return; }
+  draft = replace ? lines : draft.concat(lines);
+  renderAdminRows(); toast(`${replace ? '已替换为' : '已追加'} ${lines.length} 条（记得点保存）`);
+}
+function resetDefaultTasks() {
+  if (!confirm('恢复为默认任务池？当前修改会被覆盖（需点保存后生效）')) return;
+  draft = DEFAULT_TASKS.slice(); renderAdminRows();
+}
+function copyAllTasks() { copyText(draft.map((t) => t.trim()).filter(Boolean).join('\n'), '已复制全部任务'); }
+function saveAdmin() {
+  const list = [...new Set(draft.map((t) => t.trim()).filter(Boolean))];
+  if (!list.length) { toast('任务池不能为空'); return; }
+  TASKS = list;
+  store.set('tasks', TASKS);
+  pruneBPTasks(); saveCfg();
+  closeModal('adminModal'); renderTasks(); renderStats(); renderBP();
+  toast(`任务池已保存（${TASKS.length} 条）`);
+}
+
+/* ================= 结果图 ================= */
+let spriteImg = null, resultBlob = null, resultURL = '';
+function loadSprite() {
+  if (spriteImg) return Promise.resolve(spriteImg);
+  return new Promise((res, rej) => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--sprite').trim();
+    const m = raw.match(/url\((['"]?)(.*?)\1\)/s);
+    const img = new Image();
+    img.onload = () => { spriteImg = img; res(img); };
+    img.onerror = rej;
+    img.src = m ? m[2] : raw;
+  });
+}
+function wrap(ctx, text, maxW) {
+  const lines = []; let line = '';
+  for (const ch of String(text)) {
+    if (ctx.measureText(line + ch).width > maxW && line) { lines.push(line); line = ch; } else line += ch;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const FONT = '-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif';
+const C = {bg: '#f4f5f7', card: '#ffffff', line: '#e2e5ea', text: '#1c1f24', muted: '#6b7280', faint: '#9aa1ab', taskBg: '#f0f2f5', tile: '#2a2f37', A: '#e8590c', B: '#1c7ed6', pick: '#2b8a3e', ban: '#c92a2a'};
+function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+function bpSummary() {
+  if (!cfg.bp.on) return [];
+  const out = [];
+  for (const T of ['A', 'B']) for (const k of KINDS) {
+    const l = cfg.bp[T][k]; if (!l.length) continue;
+    out.push(`${T}→${opp(T)} ${KIND_INFO[k].label}：` + l.map((x) => (k[0] === 'w' ? W(x).n : x)).join('、'));
+  }
+  return out;
+}
+async function drawResult() {
+  const img = await loadSprite();
+  const Wd = 1200, M = 40, GAP = 16, colW = (Wd - M * 2 - GAP) / 2, PAD = 18, ICON = 72;
+  const cv = document.createElement('canvas'); const ctx = cv.getContext('2d');
+  const n = players.length;
+  ctx.font = `400 16px ${FONT}`;
+  const taskW = colW - PAD * 2 - 24;
+  const measured = players.map((p) => {
+    const lines = wrap(ctx, p.task, taskW);
+    return {lines, h: PAD + 22 + 10 + ICON + 12 + (14 + 10 + lines.length * 25 + 12) + PAD};
+  });
+  const cols = {A: [], B: []};
+  players.forEach((_, i) => cols[teamOf(i, n)].push(i));
+  const colH = (T) => 30 + cols[T].reduce((s, i) => s + measured[i].h + 12, 0);
+  const HEADER = 120;
+  ctx.font = `400 14px ${FONT}`;
+  const bpLines = bpSummary().flatMap((l) => wrap(ctx, l, Wd - M * 2 - 32));
+  const BP_H = bpLines.length ? 24 + 22 + bpLines.length * 22 + 20 + 12 : 0;
+  const H = HEADER + Math.max(colH('A'), colH('B')) + BP_H + 50;
+  const scale = 2;
+  cv.width = Wd * scale; cv.height = H * scale; ctx.scale(scale, scale);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, Wd, H);
+  // header
+  ctx.fillStyle = C.text; ctx.font = `800 32px ${FONT}`; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('斯普拉遁3 私房抽签', M, 66);
+  ctx.fillStyle = C.muted; ctx.font = `400 14px ${FONT}`;
+  const modeName = {all: '全部武器', default: '默认武器池', custom: '自定义武器池'}[cfg.poolMode];
+  ctx.fillText(`${todayStr()} · ${n} 人 · ${modeName}（${poolIds().length} 把）`, M, 94);
+  // columns
+  for (const T of ['A', 'B']) {
+    const x = T === 'A' ? M : M + colW + GAP;
+    let y = HEADER;
+    ctx.fillStyle = C[T]; ctx.beginPath(); ctx.arc(x + 5, y + 9, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = C.text; ctx.font = `700 16px ${FONT}`; ctx.fillText(`${T} 队`, x + 16, y + 15);
+    ctx.fillStyle = C.faint; ctx.font = `400 13px ${FONT}`; ctx.fillText(teamRange(T, n), x + 56, y + 15);
+    y += 30;
+    for (const i of cols[T]) {
+      const p = players[i], m = measured[i], w = W(p.weapon);
+      ctx.fillStyle = C.card; rr(ctx, x, y, colW, m.h, 12); ctx.fill();
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; rr(ctx, x + .5, y + .5, colW - 1, m.h - 1, 12); ctx.stroke();
+      ctx.save(); rr(ctx, x, y, colW, m.h, 12); ctx.clip(); ctx.fillStyle = C[T]; ctx.fillRect(x, y, 4, m.h); ctx.restore();
+      let cy = y + PAD;
+      ctx.fillStyle = C[T]; ctx.font = `800 15px ${FONT}`; ctx.fillText(`P${i + 1}`, x + PAD + 4, cy + 15);
+      ctx.fillStyle = C.muted; ctx.font = `400 13px ${FONT}`; ctx.fillText(`玩家 ${i + 1}`, x + PAD + 38, cy + 15);
+      cy += 32;
+      ctx.fillStyle = C.tile; rr(ctx, x + PAD + 4, cy, ICON, ICON, 12); ctx.fill();
+      ctx.drawImage(img, w.c * 64, w.r * 64, 64, 64, x + PAD + 4, cy, ICON, ICON);
+      const tx = x + PAD + 4 + ICON + 16;
+      ctx.fillStyle = C.faint; ctx.font = `400 12px ${FONT}`; ctx.fillText('武器', tx, cy + 26);
+      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `600 12px ${FONT}`; ctx.fillText(`${opp(T)} 队指定`, tx + 34, cy + 26); }
+      ctx.fillStyle = C.text; ctx.font = `800 21px ${FONT}`;
+      const wl = wrap(ctx, w.n, colW - (tx - x) - PAD);
+      wl.slice(0, 2).forEach((l, k) => ctx.fillText(l, tx, cy + 52 + k * 24));
+      cy += ICON + 12;
+      const th = 14 + 10 + m.lines.length * 25 + 12;
+      ctx.fillStyle = C.taskBg; rr(ctx, x + PAD + 4, cy, colW - PAD * 2 - 4, th, 9); ctx.fill();
+      ctx.fillStyle = C.faint; ctx.font = `400 12px ${FONT}`; ctx.fillText('个人任务', x + PAD + 16, cy + 20);
+      if (p.tPick) { ctx.fillStyle = C.pick; ctx.font = `600 12px ${FONT}`; ctx.fillText(`${opp(T)} 队指定`, x + PAD + 70, cy + 20); }
+      ctx.fillStyle = C.text; ctx.font = `400 16px ${FONT}`;
+      m.lines.forEach((l, k) => ctx.fillText(l, x + PAD + 16, cy + 46 + k * 25));
+      y += m.h + 12;
+    }
+  }
+  // ban/pick summary
+  let y = HEADER + Math.max(colH('A'), colH('B'));
+  if (bpLines.length) {
+    const h = BP_H - 12;
+    ctx.fillStyle = C.card; rr(ctx, M, y, Wd - M * 2, h, 12); ctx.fill();
+    ctx.strokeStyle = C.line; rr(ctx, M + .5, y + .5, Wd - M * 2 - 1, h - 1, 12); ctx.stroke();
+    ctx.fillStyle = C.text; ctx.font = `700 15px ${FONT}`; ctx.fillText('Ban & Pick', M + 16, y + 30);
+    ctx.fillStyle = C.muted; ctx.font = `400 14px ${FONT}`;
+    bpLines.forEach((l, k) => ctx.fillText(l, M + 16, y + 56 + k * 22));
+    y += BP_H;
+  }
+  ctx.fillStyle = C.faint; ctx.font = `400 12px ${FONT}`; ctx.textAlign = 'center';
+  ctx.fillText('斯普拉遁3 私房抽签 · 祝玩得开心', Wd / 2, H - 22);
+  return new Promise((res) => cv.toBlob(res, 'image/png'));
+}
+async function openResult() {
+  if (!players.length) { toast('请先抽签'); return; }
+  try {
+    resultBlob = await drawResult();
+    if (resultURL) URL.revokeObjectURL(resultURL);
+    resultURL = URL.createObjectURL(resultBlob);
+    $('resultImg').src = resultURL;
+    openModal('resultModal');
+  } catch (e) { toast('生成结果图失败'); }
+}
+function downloadResult() {
+  if (!resultURL) return;
+  const a = document.createElement('a'); a.href = resultURL; a.download = `斯普拉遁3抽签_${todayStr()}.png`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function copyResultImage() {
+  try {
+    if (!resultBlob || !navigator.clipboard || !window.ClipboardItem) throw new Error('unsupported');
+    await navigator.clipboard.write([new ClipboardItem({'image/png': resultBlob})]);
+    toast('图片已复制');
+  } catch (e) { toast('当前浏览器不支持复制图片，请下载 PNG 或长按图片保存'); }
+}
+function resultText() {
+  const n = players.length;
+  const out = [`斯普拉遁3 私房抽签 ${todayStr()}`];
+  for (const T of ['A', 'B']) {
+    out.push('', `【${T} 队】`);
+    players.forEach((p, i) => {
+      if (teamOf(i, n) !== T) return;
+      out.push(`P${i + 1}  武器：${W(p.weapon).n}${p.wPick ? '（指定）' : ''}`, `    任务：${p.task}${p.tPick ? '（指定）' : ''}`);
+    });
+  }
+  const bp = bpSummary();
+  if (bp.length) out.push('', '【Ban & Pick】', ...bp);
+  return out.join('\n');
+}
+function copyResultText() { copyText(resultText(), '结果文字已复制'); }
+
+/* ================= 启动 ================= */
+document.querySelectorAll('[data-lim]').forEach((el) => el.addEventListener('change', () => setLimit(el.dataset.lim, el.value)));
+$('playerSelect').value = cfg.count;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['pickerModal', 'resultModal', 'adminModal'].forEach(closeModal); });
+addEventListener('scroll', () => $('toTop').classList.toggle('show', scrollY > 500), {passive: true});
+renderCats(); renderAll(); renderTasks(); renderPlayers();
+</script>
+</body>
+</html>
