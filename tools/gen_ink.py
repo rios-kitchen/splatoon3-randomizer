@@ -168,26 +168,36 @@ def splat_svg(sp, size=SIZE):
             "<g mask='url(#m)'>%s</g></svg>") % (size, size, size, size, sp['s'], paths)
 
 
+def _c(cx, cy, r):
+    """圆 -> 路径（canvas 的 Path2D 和 SVG 都能用）"""
+    return 'M%s %sa%s %s 0 1 0 %s 0a%s %s 0 1 0 %s 0' % (_f(cx - r), _f(cy), _f(r), _f(r), _f(2 * r), _f(r), _f(r), _f(-2 * r))
+
+
+_SQ = ("M16 1.5C12 4.6 7.6 8.6 3.6 13.4c-.5.6-.1 1.4.7 1.4H9c0 3.2.2 6.2.8 8.7h12.4c.6-2.5.8-5.5.8-8.7h4.7"
+       "c.8 0 1.2-.8.7-1.4C24.4 8.6 20 4.6 16 1.5zM11.3 23.5v6M14.7 23.5v4.5M17.3 23.5v4.5M20.7 23.5v6")
+_OCTO = "M0 14a14 14 0 0 1 28 0v8q-3.5 4-7 0q-3.5 4-7 0q-3.5 4-7 0q-3.5 4-7 0z"
+# 涂鸦贴纸纹理（320×320 平铺，只描边）：每项 [平移x, 平移y, 旋转角度, 缩放, 线宽, 路径]
+DOODLE = [
+    [18, 20, 0, 2.2, 1.3, _SQ],
+    [210, 170, -24, 1.6, 1.8, _SQ],
+    [150, 30, 12, 1.9, 1.6, _OCTO + _c(9, 13, 3) + _c(19, 13, 3)],
+    [40, 220, -15, 1.4, 2.1, _OCTO],
+    [0, 0, 0, 1, 3, _c(262, 58, 16) + _c(266, 60, 6)],
+    [0, 0, 0, 1, 3, 'M118 140l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z'],
+    [0, 0, 0, 1, 3, 'M240 262l8 18h32l8-18-14 9-10-14-10 14z'],
+    [0, 0, 0, 1, 3, 'M20 150q10-10 20 0t20 0t20 0M260 120l14-10 6 14 14-10'],
+    [0, 0, 0, 1, 3, 'M128 270c10-14 26-14 36 0' + _c(100, 60, 4) + _c(300, 220, 3) + _c(190, 120, 3) + _c(70, 300, 4)],
+    [0, 0, 0, 1, 3, 'M95 95c8-8 20-2 18 8 6 2 6 12-2 13-2 9-14 9-16 1-9 1-11-12-3-14-4-4-2-10 3-8z'],
+]
+
+
 def doodle_svg(color):
-    """涂鸦贴纸纹理（只用描边）"""
+    """网页 CSS 背景用的涂鸦纹理（结果图在 canvas 里用同一份 DOODLE 数据直接描线）"""
     s = ("<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'>"
-         "<g fill='none' stroke='%s' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'>") % color
-    sq = ("M16 1.5C12 4.6 7.6 8.6 3.6 13.4c-.5.6-.1 1.4.7 1.4H9c0 3.2.2 6.2.8 8.7h12.4c.6-2.5.8-5.5.8-8.7h4.7"
-          "c.8 0 1.2-.8.7-1.4C24.4 8.6 20 4.6 16 1.5zM11.3 23.5v6M14.7 23.5v4.5M17.3 23.5v4.5M20.7 23.5v6")
-    s += "<path transform='translate(18 20) scale(2.2)' stroke-width='1.3' d='%s'/>" % sq
-    s += "<path transform='translate(210 170) rotate(-24) scale(1.6)' stroke-width='1.8' d='%s'/>" % sq
-    octo = "M0 14a14 14 0 0 1 28 0v8q-3.5 4-7 0q-3.5 4-7 0q-3.5 4-7 0q-3.5 4-7 0z"
-    s += "<path transform='translate(150 30) rotate(12) scale(1.9)' stroke-width='1.6' d='%s'/>" % octo
-    s += ("<g transform='translate(150 30) rotate(12) scale(1.9)' stroke-width='1.6'>"
-          "<circle cx='9' cy='13' r='3'/><circle cx='19' cy='13' r='3'/></g>")
-    s += "<path transform='translate(40 220) rotate(-15) scale(1.4)' stroke-width='2.1' d='%s'/>" % octo
-    s += "<circle cx='262' cy='58' r='16'/><circle cx='266' cy='60' r='6'/>"
-    s += "<path d='M118 140l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z'/>"
-    s += "<path d='M240 262l8 18h32l8-18-14 9-10-14-10 14z'/>"
-    s += "<path d='M20 150q10-10 20 0t20 0t20 0'/><path d='M260 120l14-10 6 14 14-10'/>"
-    s += ("<path d='M128 270c10-14 26-14 36 0'/><circle cx='100' cy='60' r='4'/><circle cx='300' cy='220' r='3'/>"
-          "<circle cx='190' cy='120' r='3'/><circle cx='70' cy='300' r='4'/>")
-    s += "<path d='M95 95c8-8 20-2 18 8 6 2 6 12-2 13-2 9-14 9-16 1-9 1-11-12-3-14-4-4-2-10 3-8z'/>"
+         "<g fill='none' stroke='%s' stroke-linecap='round' stroke-linejoin='round'>") % color
+    for tx, ty, rot, sc, w, d in DOODLE:
+        tf = 'translate(%s %s) rotate(%s) scale(%s)' % (tx, ty, rot, sc)
+        s += "<path transform='%s' stroke-width='%s' d='%s'/>" % (tf, w, d)
     return s + "</g></svg>"
 
 

@@ -79,7 +79,7 @@ ink += '  --doodle-dark:url("%s");\n' % gen_ink.data_uri(gen_ink.doodle_svg('rgb
 ink += '  --doodle-light:url("%s");\n' % gen_ink.data_uri(gen_ink.doodle_svg('rgba(0,0,0,.05)'))
 html = html.replace('/*__INK__*/\n', ink)
 html = html.replace('/*__SPLATS__*/[]', dump(splats))
-html = html.replace('/*__DOODLE__*/""', json.dumps(gen_ink.data_uri(gen_ink.doodle_svg('rgba(255,255,255,.055)'))))
+html = html.replace('/*__DOODLE__*/[]', dump(gen_ink.DOODLE))
 with io.open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8') as f:
     f.write(html)
 print('index.html: %d 把武器, %d 条任务, 默认池 %d 把, %d KB' % (len(out_w), len(tasks), len(pool), len(html.encode('utf-8')) // 1024))

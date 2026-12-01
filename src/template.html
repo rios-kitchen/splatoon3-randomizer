@@ -416,12 +416,18 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 <!-- 结果图 -->
 <div class="modal" id="resultModal" onclick="if(event.target===this)closeModal('resultModal')">
   <div class="modal-card wide">
-    <div class="modal-head"><h3>抽签结果图</h3><button class="icon-btn" type="button" onclick="closeModal('resultModal')">✕</button></div>
-    <div class="modal-body"><img id="resultImg" alt="抽签结果图"></div>
+    <div class="modal-head"><h3 id="resultTitle">抽签结果图</h3><button class="icon-btn" type="button" onclick="closeModal('resultModal')">✕</button></div>
+    <div class="modal-body">
+      <img id="resultImg" alt="抽签结果图">
+      <div id="resultTextWrap" style="display:none">
+        <p class="hint" id="resultTextHint" style="margin:0 0 8px"></p>
+        <textarea id="resultTextBox" readonly rows="14" style="width:100%;resize:vertical;font-size:13.5px;line-height:1.6"></textarea>
+      </div>
+    </div>
     <div class="modal-foot">
       <button class="btn" type="button" onclick="copyResultText()">复制文字</button>
-      <button class="btn" type="button" onclick="copyResultImage()">复制图片</button>
-      <button class="btn primary" type="button" onclick="downloadResult()">下载 PNG</button>
+      <button class="btn img-only" type="button" onclick="copyResultImage()">复制图片</button>
+      <button class="btn primary img-only" type="button" onclick="downloadResult()">下载 PNG</button>
     </div>
   </div>
 </div>
@@ -439,7 +445,8 @@ const DEFAULT_POOL_NAMES = /*__POOL__*/[];
 const DEFAULT_TASKS = /*__TASKS__*/[];
 /* 贴纸风格武器雪碧图、结果图用的涂鸦纹理（由 build.py 注入） */
 const SPRITE_URL = "__SPRITE__";
-const DOODLE_URL = /*__DOODLE__*/"";
+/* 涂鸦纹理的线条数据：[平移x, 平移y, 旋转, 缩放, 线宽, 路径]（结果图里直接描线，不用 SVG 图片） */
+const DOODLE = /*__DOODLE__*/[];
 document.documentElement.style.setProperty('--sprite', `url("${SPRITE_URL}")`);
 /* 墨汁飞溅路径（结果图用）：d=墨迹各部分，s=刮痕 */
 const SPLATS = /*__SPLATS__*/[];
@@ -472,6 +479,18 @@ let toastTimer;
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+/* 尝试复制，返回是否成功（不弹提示） */
+function tryCopy(text) {
+  const legacy = () => {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); return ok;
+  };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, legacy);
+  return Promise.resolve(legacy());
 }
 function copyText(text, okMsg = '已复制') {
   const fallback = () => {
@@ -1020,15 +1039,19 @@ function drawSplat(ctx, sp, cx, cy, size, rot, color, alpha) {
   } catch (e) { console.warn(e); }
   ctx.restore();
 }
-let doodleImg = null;
-function loadDoodle() {
-  if (doodleImg) return Promise.resolve(doodleImg);
-  return new Promise((res) => {
-    const im = new Image();
-    im.onload = () => { doodleImg = im; res(im); };
-    im.onerror = () => res(null);
-    im.src = DOODLE_URL;
-  });
+/* 涂鸦纹理平铺块：用 Path2D 直接描线。
+   注意不要把 SVG 图片画进画布——Safari 和部分手机浏览器会因此禁止导出图片 */
+let doodleTile = null;
+function getDoodleTile() {
+  if (doodleTile) return doodleTile;
+  const R = 2, c = document.createElement('canvas'); c.width = c.height = 320 * R;
+  const g = c.getContext('2d'); g.scale(R, R);
+  g.strokeStyle = 'rgba(255,255,255,.055)'; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [tx, ty, rot, sc, w, d] of DOODLE) {
+    g.save(); g.translate(tx, ty); g.rotate(rot * Math.PI / 180); g.scale(sc, sc);
+    g.lineWidth = w; g.stroke(new Path2D(d)); g.restore();
+  }
+  doodleTile = c; return c;
 }
 function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
 function bpSummary() {
@@ -1043,7 +1066,7 @@ function bpSummary() {
   return out;
 }
 async function drawResult(maxScale = 2) {
-  const [img, doodle] = await Promise.all([loadSprite(), loadDoodle()]);
+  const img = await loadSprite();
   // 结果图常在手机上看（会缩小约 3 倍），所以字和图标都要大
   const Wd = 1280, M = 90, GAP = 20, colW = (Wd - M * 2 - GAP) / 2, PAD = 22, ICON = 116, LH = 36;
   const cv = document.createElement('canvas'); const ctx = cv.getContext('2d');
@@ -1068,7 +1091,11 @@ async function drawResult(maxScale = 2) {
   cv.width = Math.round(Wd * scale); cv.height = Math.round(H * scale); ctx.scale(scale, scale);
   // 背景：深色底 + 涂鸦纹理 + 两队颜色的墨汁飞溅
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, Wd, H);
-  if (doodle) { ctx.save(); ctx.fillStyle = ctx.createPattern(doodle, 'repeat'); ctx.fillRect(0, 0, Wd, H); ctx.restore(); }
+  try {
+    const pat = ctx.createPattern(getDoodleTile(), 'repeat');
+    if (pat.setTransform) pat.setTransform(new DOMMatrix([0.5, 0, 0, 0.5, 0, 0]));
+    ctx.save(); ctx.fillStyle = pat; ctx.fillRect(0, 0, Wd, H); ctx.restore();
+  } catch (e) { console.warn(e); }
   // 墨迹：几团放大的墨从左右边缘溢进来，只露出一部分；内容区域保持纯黑
   // 左侧以 Alpha 黄为主、右侧以 Beta 紫为主，角落点缀另一队颜色
   const edge = (side, cx, cy, size, color, sp) => drawSplat(ctx, SPLATS[sp % SPLATS.length], side ? Wd - cx : cx, cy, size, Math.random() * Math.PI * 2, color, 1);
@@ -1162,7 +1189,9 @@ async function drawResult(maxScale = 2) {
   cv.width = cv.height = 0;  // 立即释放画布内存，避免连续生成时超出手机浏览器的限制
   return blob;
 }
+let lastExportError = null;
 function canvasToBlob(cv) {
+  lastExportError = null;
   return new Promise((res) => {
     try {
       if (cv.toBlob) { cv.toBlob((b) => res(b), 'image/png'); return; }
@@ -1170,7 +1199,7 @@ function canvasToBlob(cv) {
       const arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       res(new Blob([arr], {type: 'image/png'}));
-    } catch (e) { res(null); }
+    } catch (e) { lastExportError = e; console.error(e); res(null); }
   });
 }
 async function openResult() {
@@ -1179,13 +1208,41 @@ async function openResult() {
     toast('正在生成结果图…');
     let blob = await drawResult(2);
     if (!blob || !blob.size) blob = await drawResult(1);  // 失败时降到 1 倍分辨率再试
-    if (!blob || !blob.size) throw new Error('浏览器拒绝生成这么大的图片');
+    if (!blob || !blob.size) {
+      const e = lastExportError;
+      if (e && e.name === 'SecurityError') throw new Error('浏览器的安全限制禁止导出图片（' + e.name + '）');
+      throw new Error(e ? (e.name + '：' + e.message) : '浏览器没有返回图片数据');
+    }
     resultBlob = blob;
     if (resultURL) URL.revokeObjectURL(resultURL);
     resultURL = URL.createObjectURL(resultBlob);
+    showResultMode('image');
     $('resultImg').src = resultURL;
     openModal('resultModal');
-  } catch (e) { console.error(e); toast('生成结果图失败：' + ((e && e.message) || e)); }
+  } catch (e) {
+    console.error(e);
+    resultFallback((e && e.message) || String(e));
+  }
+}
+/* 结果弹窗：image = 显示结果图；text = 显示结果文字 */
+function showResultMode(mode) {
+  const img = mode === 'image';
+  $('resultTitle').textContent = img ? '抽签结果图' : '抽签结果（文字版）';
+  $('resultImg').style.display = img ? '' : 'none';
+  $('resultTextWrap').style.display = img ? 'none' : '';
+  document.querySelectorAll('#resultModal .img-only').forEach((b) => { b.style.display = img ? '' : 'none'; });
+}
+/* 生成结果图失败：自动复制结果文字，并在弹窗里显示文字版，复制不了也能手动复制 */
+async function resultFallback(reason) {
+  const text = resultText();
+  const ok = await tryCopy(text);
+  $('resultTextBox').value = text;
+  $('resultTextHint').textContent = ok
+    ? `生成结果图失败（${reason}）。已自动复制下面的结果文字，可以直接粘贴发送。`
+    : `生成结果图失败（${reason}）。浏览器不允许自动复制，请点「复制文字」或长按下面的文字手动复制。`;
+  showResultMode('text');
+  openModal('resultModal');
+  toast(ok ? '结果图生成失败，已改为复制结果文字' : '结果图生成失败，请手动复制结果文字');
 }
 function downloadResult() {
   if (!resultURL) return;
