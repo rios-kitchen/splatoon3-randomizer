@@ -18,7 +18,6 @@
   --pick:#2b8a3e;--pick-soft:rgba(43,138,62,.10);
   --tile:#dde2e8;--btn-primary-bg:#1c1f24;--btn-primary-fg:#fff;
   --shadow:0 1px 2px rgba(16,24,40,.05);
-  --sprite:url("__SPRITE__");
   /* 墨迹与涂鸦纹理（原创绘制，由 tools/gen_ink.py 生成） */
 /*__INK__*/
   --doodle:var(--doodle-light);
@@ -72,6 +71,7 @@ main,footer{position:relative;z-index:1}
 /* 通用线条图标 */
 .ico{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .icon-btn .ico{width:16px;height:16px}
+.ico circle{fill:currentColor;stroke:none}
 /* sections */
 section{padding:28px 0 8px}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -295,7 +295,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
     </div>
     <p class="hint" id="mirrorHint" style="display:none"></p>
     <div class="btns">
-      <button class="btn primary" type="button" onclick="rerollAll()">🎲 全部重抽</button>
+      <button class="btn primary" type="button" onclick="rerollAll()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="8.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="8.5" cy="15.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/></svg>全部重抽</button>
       <button class="btn" type="button" onclick="rerollKind('w')">只换武器</button>
       <button class="btn" type="button" onclick="rerollKind('t')">只换任务</button>
       <button class="btn" type="button" onclick="openResult()">生成结果图</button>
@@ -437,12 +437,18 @@ const WEAPONS = /*__WEAPONS__*/[];
 const CATS = /*__CATS__*/[];
 const DEFAULT_POOL_NAMES = /*__POOL__*/[];
 const DEFAULT_TASKS = /*__TASKS__*/[];
+/* 贴纸风格武器雪碧图、结果图用的涂鸦纹理（由 build.py 注入） */
+const SPRITE_URL = "__SPRITE__";
+const DOODLE_URL = /*__DOODLE__*/"";
+document.documentElement.style.setProperty('--sprite', `url("${SPRITE_URL}")`);
 /* 墨汁飞溅路径（结果图用）：d=墨迹各部分，s=刮痕 */
 const SPLATS = /*__SPLATS__*/[];
 
 /* ================= 工具 ================= */
 const $ = (id) => document.getElementById(id);
 /* 线条图标（与背景涂鸦同一种描边风格） */
+const ICO_LOCK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2.5"/></svg>';
+const ICO_UNLOCK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 7.6-1.7"/><path d="M12 14.5v2.5"/></svg>';
 const ICO_COPY = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-7A2.5 2.5 0 0 0 4 5.5v9A2.5 2.5 0 0 0 6.5 17H8"/></svg>';
 const ESC = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
@@ -905,7 +911,7 @@ function playerCard(p, i) {
   return `<article class="pcard ${p.locked ? 'locked' : ''}" style="--tc:var(--team-${T.toLowerCase()});--tt:var(--team-${T.toLowerCase()}-text)">
     <div class="pc-head">
       <span class="pc-num">P${i + 1}</span><span class="pc-name">${mate}</span>
-      <button class="icon-btn ${p.locked ? 'on' : ''}" type="button" title="${p.locked ? '解锁' : '锁定：重抽时保持不变'}" onclick="toggleLock(${i})">${p.locked ? '🔒' : '🔓'}</button>
+      <button class="icon-btn ${p.locked ? 'on' : ''}" type="button" title="${p.locked ? '解锁' : '锁定：重抽时保持不变'}" onclick="toggleLock(${i})">${p.locked ? ICO_LOCK : ICO_UNLOCK}</button>
       <button class="icon-btn" type="button" title="重置该玩家（武器 + 任务）" onclick="resetSingle(${i})">⟲</button>
     </div>
     <div class="pc-main">
@@ -975,12 +981,10 @@ let spriteImg = null, resultBlob = null, resultURL = '';
 function loadSprite() {
   if (spriteImg) return Promise.resolve(spriteImg);
   return new Promise((res, rej) => {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue('--sprite').trim();
-    const m = raw.match(/url\((['"]?)(.*?)\1\)/s);
     const img = new Image();
     img.onload = () => { spriteImg = img; res(img); };
-    img.onerror = rej;
-    img.src = m ? m[2] : raw;
+    img.onerror = () => rej(new Error('武器图片加载失败'));
+    img.src = SPRITE_URL;
   });
 }
 function wrap(ctx, text, maxW) {
@@ -1009,19 +1013,21 @@ function splatCanvas(sp, color) {
   splatCache.set(key, c); return c;
 }
 function drawSplat(ctx, sp, cx, cy, size, rot, color, alpha) {
-  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.rotate(rot);
-  ctx.drawImage(splatCanvas(sp, color), -size / 2, -size / 2, size, size); ctx.restore();
+  ctx.save();
+  try {  // 墨迹只是装饰：个别浏览器画不出来时跳过，不影响结果图
+    ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.drawImage(splatCanvas(sp, color), -size / 2, -size / 2, size, size);
+  } catch (e) { console.warn(e); }
+  ctx.restore();
 }
 let doodleImg = null;
 function loadDoodle() {
   if (doodleImg) return Promise.resolve(doodleImg);
   return new Promise((res) => {
-    const raw = getComputedStyle(document.documentElement).getPropertyValue('--doodle-dark').trim();
-    const m = raw.match(/url\((['"]?)(.*?)\1\)/s);
     const im = new Image();
     im.onload = () => { doodleImg = im; res(im); };
     im.onerror = () => res(null);
-    im.src = m ? m[2] : raw;
+    im.src = DOODLE_URL;
   });
 }
 function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
@@ -1036,7 +1042,7 @@ function bpSummary() {
   if (out.length) { const r = rule(); out.unshift(`规则：Ban → ${TARGET_NAME[r.ban]}，Pick → ${TARGET_NAME[r.pick]}`); }
   return out;
 }
-async function drawResult() {
+async function drawResult(maxScale = 2) {
   const [img, doodle] = await Promise.all([loadSprite(), loadDoodle()]);
   // 结果图常在手机上看（会缩小约 3 倍），所以字和图标都要大
   const Wd = 1280, M = 90, GAP = 20, colW = (Wd - M * 2 - GAP) / 2, PAD = 22, ICON = 116, LH = 36;
@@ -1057,8 +1063,9 @@ async function drawResult() {
   const bpLines = bpSummary().flatMap((l) => wrap(ctx, l, Wd - M * 2 - 44));
   const BP_H = bpLines.length ? 22 + 30 + bpLines.length * 30 + 22 + 16 : 0;
   const H = HEADER + Math.max(colH('A'), colH('B')) + BP_H + 64;
-  const scale = 2;
-  cv.width = Wd * scale; cv.height = H * scale; ctx.scale(scale, scale);
+  // 手机浏览器（尤其 iPhone Safari）对画布大小和内存有限制：超过约 1200 万像素就降低分辨率
+  const scale = Math.min(maxScale, Math.sqrt(12e6 / (Wd * H)));
+  cv.width = Math.round(Wd * scale); cv.height = Math.round(H * scale); ctx.scale(scale, scale);
   // 背景：深色底 + 涂鸦纹理 + 两队颜色的墨汁飞溅
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, Wd, H);
   if (doodle) { ctx.save(); ctx.fillStyle = ctx.createPattern(doodle, 'repeat'); ctx.fillRect(0, 0, Wd, H); ctx.restore(); }
@@ -1151,17 +1158,34 @@ async function drawResult() {
   ctx.fillStyle = '#c9cdd3'; ctx.font = `500 18px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText('斯普拉遁3 私房抽签 · 祝玩得开心', Wd / 2, H - 26);
   glow(false);
-  return new Promise((res) => cv.toBlob(res, 'image/png'));
+  const blob = await canvasToBlob(cv);
+  cv.width = cv.height = 0;  // 立即释放画布内存，避免连续生成时超出手机浏览器的限制
+  return blob;
+}
+function canvasToBlob(cv) {
+  return new Promise((res) => {
+    try {
+      if (cv.toBlob) { cv.toBlob((b) => res(b), 'image/png'); return; }
+      const bin = atob(cv.toDataURL('image/png').split(',')[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      res(new Blob([arr], {type: 'image/png'}));
+    } catch (e) { res(null); }
+  });
 }
 async function openResult() {
   if (!players.length) { toast('请先抽签'); return; }
   try {
-    resultBlob = await drawResult();
+    toast('正在生成结果图…');
+    let blob = await drawResult(2);
+    if (!blob || !blob.size) blob = await drawResult(1);  // 失败时降到 1 倍分辨率再试
+    if (!blob || !blob.size) throw new Error('浏览器拒绝生成这么大的图片');
+    resultBlob = blob;
     if (resultURL) URL.revokeObjectURL(resultURL);
     resultURL = URL.createObjectURL(resultBlob);
     $('resultImg').src = resultURL;
     openModal('resultModal');
-  } catch (e) { toast('生成结果图失败'); }
+  } catch (e) { console.error(e); toast('生成结果图失败：' + ((e && e.message) || e)); }
 }
 function downloadResult() {
   if (!resultURL) return;
