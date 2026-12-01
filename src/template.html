@@ -4,39 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>斯普拉遁3 私房抽签</title>
+<script>try{if(localStorage.getItem("spl3-pp-randomizer:theme")==="\"light\"")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff5fa2' d='M16 1.5C12 4.6 7.6 8.6 3.6 13.4c-.5.6-.1 1.4.7 1.4H9c0 3.2.2 6.2.8 8.7h12.4c.6-2.5.8-5.5.8-8.7h4.7c.8 0 1.2-.8.7-1.4C24.4 8.6 20 4.6 16 1.5z'/%3E%3Cg fill='%23ff5fa2'%3E%3Crect x='10' y='21' width='2.6' height='9' rx='1.3'/%3E%3Crect x='13.5' y='21' width='2.4' height='7.6' rx='1.2'/%3E%3Crect x='16.1' y='21' width='2.4' height='7.6' rx='1.2'/%3E%3Crect x='19.4' y='21' width='2.6' height='9' rx='1.3'/%3E%3C/g%3E%3Crect x='9.3' y='14.6' width='13.4' height='5.6' rx='2.8' fill='%231c1f24'/%3E%3Ccircle cx='13.1' cy='17.4' r='1.9' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.4' r='1.9' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#f4f5f7;--surface:#fff;--surface-2:#f0f2f5;--line:#e2e5ea;--line-2:#d3d8df;
   --text:#1c1f24;--muted:#6b7280;--faint:#9aa1ab;
   --accent:#3b5bdb;--accent-soft:rgba(59,91,219,.10);
-  --team-a:#e8590c;--team-a-soft:rgba(232,89,12,.10);
-  --team-b:#1c7ed6;--team-b-soft:rgba(28,126,214,.10);
+  /* 队伍颜色：Alpha 黄、Beta 蓝紫（取自游戏墨水配色）；-text 用于文字，保证浅色背景下可读 */
+  --team-a:#d9e82a;--team-a-text:#7c8700;
+  --team-b:#5c38f8;--team-b-text:#5c38f8;
   --ban:#c92a2a;--ban-soft:rgba(201,42,42,.09);
   --pick:#2b8a3e;--pick-soft:rgba(43,138,62,.10);
   --tile:#2a2f37;--btn-primary-bg:#1c1f24;--btn-primary-fg:#fff;
   --shadow:0 1px 2px rgba(16,24,40,.05);
   --sprite:url("__SPRITE__");
+  /* 墨迹与涂鸦纹理（原创绘制，由 tools/gen_ink.py 生成） */
+/*__INK__*/
+  --doodle:var(--doodle-light);
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root{
+/* 默认深色；<html data-theme="light"> 时用上面的浅色 */
+  :root:not([data-theme="light"]){
     --bg:#111317;--surface:#1a1d22;--surface-2:#22262c;--line:#2b3037;--line-2:#3a4048;
     --text:#e7e9ec;--muted:#9aa1ab;--faint:#6b727c;
     --accent:#748ffc;--accent-soft:rgba(116,143,252,.14);
-    --team-a:#ff8a4c;--team-a-soft:rgba(255,138,76,.13);
-    --team-b:#4dabf7;--team-b-soft:rgba(77,171,247,.13);
+    --team-a:#e6f53c;--team-a-text:#e6f53c;
+    --team-b:#6a4bff;--team-b-text:#937dff;
     --ban:#ff6b6b;--ban-soft:rgba(255,107,107,.12);
     --pick:#51cf66;--pick-soft:rgba(81,207,102,.12);
     --tile:#2a2f37;--btn-primary-bg:#e7e9ec;--btn-primary-fg:#111317;
-    --shadow:none;color-scheme:dark;
+    --shadow:none;color-scheme:dark;--doodle:var(--doodle-dark);--splat-o:.85;--card-splat-o:.22;
   }
-}
+
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--doodle) 0 0/320px 320px,var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+/* 墨迹只在内容两侧的空白里，不压在内容下面 */
+.ink-side{position:fixed;top:0;bottom:0;z-index:0;pointer-events:none;overflow:hidden;width:calc((100vw - 1120px) / 2 + 6px)}
+.ink-side.l{left:0}.ink-side.r{right:0}
+.ink-side i{position:absolute;width:clamp(150px,26vh,260px);aspect-ratio:1;opacity:var(--splat-o,.55);background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.ink-side.l i{left:-70px}.ink-side.r i{right:-70px}
+.ink-side i:nth-child(1){top:-4%;--c:var(--team-a);--m:var(--splat-1);transform:rotate(-20deg)}
+.ink-side i:nth-child(2){top:20%;width:clamp(80px,13vh,130px);--c:var(--team-b);--m:var(--splat-3);transform:rotate(40deg)}
+.ink-side i:nth-child(3){top:46%;width:clamp(170px,30vh,300px);--c:var(--team-b);--m:var(--splat-2);transform:rotate(110deg)}
+.ink-side i:nth-child(4){top:80%;width:clamp(100px,16vh,170px);--c:var(--team-a);--m:var(--splat-4);transform:rotate(200deg)}
+.ink-side.r i:nth-child(1){--c:var(--team-b);transform:rotate(160deg)}
+.ink-side.r i:nth-child(2){--c:var(--team-a);transform:rotate(-70deg)}
+.ink-side.r i:nth-child(3){top:54%;--c:var(--team-a);transform:rotate(15deg)}
+.ink-side.r i:nth-child(4){--c:var(--team-b);transform:rotate(80deg)}
+@media (max-width:1200px){.ink-side{display:none}}
+main,footer{position:relative;z-index:1}
 /* top bar */
 .top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top-in{display:flex;align-items:center;justify-content:space-between;height:52px;gap:12px}
@@ -46,6 +66,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top nav{display:flex;gap:2px}
 .top nav a{padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px}
 .top nav a:hover{background:var(--surface-2);color:var(--text)}
+.top nav{align-items:center}
+.theme-btn{margin-left:4px;font-size:15px}
 /* sections */
 section{padding:28px 0 8px}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -53,7 +75,9 @@ h1{font-size:22px;margin:0;letter-spacing:-.01em}
 h2{font-size:17px;margin:0}
 h3{font-size:14px;margin:0}
 .sub{margin:4px 0 0;color:var(--muted);font-size:13px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+/* 压在墨迹上的文字加一圈背景色光晕，保证可读 */
+.sec-head h1,.sec-head h2,.sec-head .sub,footer{text-shadow:0 0 2px var(--bg),0 0 4px var(--bg),0 0 8px var(--bg),0 0 12px var(--bg)}
+.panel{background:color-mix(in srgb,var(--surface) 90%,transparent);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
 .row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
 .field{display:flex;align-items:center;gap:8px}
 .field>span{color:var(--muted);font-size:13px;white-space:nowrap}
@@ -80,7 +104,9 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .seg button.on b{color:var(--accent)}
 /* weapon icon */
-.wicon{--s:48px;width:var(--s);height:var(--s);flex:none;border-radius:10px;background-color:var(--tile);background-image:var(--sprite);background-repeat:no-repeat;background-size:calc(var(--s)*16) calc(var(--s)*10);background-position:calc(var(--c)*var(--s)*-1) calc(var(--r)*var(--s)*-1)}
+.wicon{--s:48px;--i:calc(var(--s) * .8);position:relative;width:var(--s);height:var(--s);flex:none;border-radius:10px;background-color:var(--tile)}
+/* 武器图本身放在伪元素里，单独加白色描边 */
+.wicon::before{content:"";position:absolute;left:calc((var(--s) - var(--i)) / 2);top:calc((var(--s) - var(--i)) / 2);width:var(--i);height:var(--i);background-image:var(--sprite);background-repeat:no-repeat;background-size:calc(var(--i) * 16) calc(var(--i) * 10);background-position:calc(var(--c) * var(--i) * -1) calc(var(--r) * var(--i) * -1);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
 .wicon.sm{--s:28px;border-radius:6px}
 .wicon.md{--s:40px;border-radius:8px}
 /* ban & pick */
@@ -118,13 +144,19 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 /* players */
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
 .team-col{display:flex;flex-direction:column;gap:8px;min-width:0}
-.team-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:0 2px}
-.team-title i{width:8px;height:8px;border-radius:50%;background:var(--tc)}
+.team-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:3px 12px 3px 8px;align-self:flex-start;border-radius:20px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line)}
+.team-title i{width:16px;height:16px;background:var(--tc);-webkit-mask:var(--splat-3) center/contain no-repeat;mask:var(--splat-3) center/contain no-repeat}
 .team-title small{color:var(--muted);font-weight:400;font-size:12px}
 .pcard{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--tc);border-radius:10px;padding:8px 10px 10px;box-shadow:var(--shadow)}
-.pcard.locked{background:color-mix(in srgb,var(--surface) 92%,var(--accent))}
+.pcard.locked{background-color:color-mix(in srgb,var(--surface) 92%,var(--accent))}
+/* 卡片里的墨迹与涂鸦纹理 */
+.pcard{position:relative;overflow:hidden;isolation:isolate;background-image:var(--doodle);background-size:240px 240px}
+.pcard>*{position:relative;z-index:1}
+.pcard::before{content:"";position:absolute;z-index:0;right:-34px;bottom:-40px;width:150px;height:150px;background:var(--tc);opacity:var(--card-splat-o,.2);-webkit-mask:var(--splat-1) center/contain no-repeat;mask:var(--splat-1) center/contain no-repeat;transform:rotate(-12deg);pointer-events:none}
+.team-col .pcard:nth-of-type(3n+2)::before{-webkit-mask-image:var(--splat-2);mask-image:var(--splat-2);transform:rotate(40deg);right:-46px;bottom:-30px}
+.team-col .pcard:nth-of-type(3n+3)::before{-webkit-mask-image:var(--splat-3);mask-image:var(--splat-3);transform:rotate(160deg)}
 .pc-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;min-height:24px}
-.pc-num{font-weight:800;font-size:13px;color:var(--tc)}
+.pc-num{font-weight:800;font-size:13px;color:var(--tt,var(--tc))}
 .pc-name{color:var(--muted);font-size:12px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard .icon-btn{width:24px;height:24px;font-size:13px}
 .pc-main{display:grid;grid-template-columns:44px 1fr;column-gap:10px;row-gap:4px;align-items:center}
@@ -198,6 +230,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   .team-title{font-size:12.5px}
   .team-title small{font-size:11px}
   .pcard{padding:6px 7px 7px;border-radius:8px}
+  .pcard::before{width:110px;height:110px;right:-30px;bottom:-34px}
   .pc-head{min-height:20px;margin-bottom:3px;gap:4px}
   .pc-num{font-size:12px}
   .pc-name{font-size:11px}
@@ -229,9 +262,10 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
     <circle cx="13.5" cy="17.6" r=".9" fill="#1c1f24"/><circle cx="19.3" cy="17.6" r=".9" fill="#1c1f24"/>
   </symbol>
 </defs></svg>
+<div class="ink-side l" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="ink-side r" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="#draw"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#squid"/></svg></span><b>斯普拉遁3 私房抽签</b></a>
-  <nav><a href="#draw">抽签</a><a href="#weapons">武器池</a><a href="#tasks">任务库</a></nav>
+  <nav><a href="#draw">抽签</a><a href="#weapons">武器池</a><a href="#tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button></nav>
 </div></header>
 
 <main class="wrap">
@@ -399,6 +433,8 @@ const WEAPONS = /*__WEAPONS__*/[];
 const CATS = /*__CATS__*/[];
 const DEFAULT_POOL_NAMES = /*__POOL__*/[];
 const DEFAULT_TASKS = /*__TASKS__*/[];
+/* 墨汁飞溅路径（结果图用）：d=墨迹各部分，s=刮痕 */
+const SPLATS = /*__SPLATS__*/[];
 
 /* ================= 工具 ================= */
 const $ = (id) => document.getElementById(id);
@@ -585,7 +621,9 @@ const targetTeams = (S, t) => ({self: [S], opp: [opp(S)], both: [S, opp(S)]}[t])
 /* 设置方 S 的 Ban 作用于哪些队 / Pick 作用于哪个队 */
 const banTeams = (S) => targetTeams(S, rule().ban);
 const pickTeams = (S) => targetTeams(S, rule().pick);
-const teamsText = (arr) => (arr.length === 2 ? 'A、B 两队' : `${arr[0]} 队`);
+const TEAM_NAME = {A: 'Alpha 队', B: 'Beta 队'};
+const tn = (T) => TEAM_NAME[T];
+const teamsText = (arr) => (arr.length === 2 ? 'Alpha、Beta 两队' : tn(arr[0]));
 /* 作用于队 P 的 Ban 集合 / Pick 列表（[{x, src}]） */
 function bansFor(P, kind) {
   const s = new Set();
@@ -602,14 +640,14 @@ function conflictOf(S, k, v) {
   const kind = k[0];
   if (k[1] === 'b') {
     const hit = banTeams(S);
-    for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'p'].includes(v) && pickTeams(S2).some((P) => hit.includes(P))) return `已被 ${S2} 队 Pick`;
+    for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'p'].includes(v) && pickTeams(S2).some((P) => hit.includes(P))) return `已被 ${tn(S2)} Pick`;
   } else {
     const hit = pickTeams(S);
-    for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'b'].includes(v) && banTeams(S2).some((P) => hit.includes(P))) return `已被 ${S2} 队 Ban`;
+    for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'b'].includes(v) && banTeams(S2).some((P) => hit.includes(P))) return `已被 ${tn(S2)} Ban`;
   }
   return '';
 }
-const pickTag = (src, T) => (src === T ? '本队 Pick' : `${src} 队指定`);
+const pickTag = (src, T) => (src === T ? '本队 Pick' : `${tn(src)}指定`);
 
 function toggleBP(on) { cfg.bp.on = on; saveCfg(); renderBP(); }
 function setCustomRule() { cfg.bp.rule = {ban: $('bpBanTo').value, pick: $('bpPickTo').value}; saveCfg(); renderBP(); }
@@ -642,8 +680,8 @@ function renderBP() {
         <div class="chips">${chips}<button class="add-chip" type="button" ${list.length >= lim ? 'disabled' : ''} onclick="openPicker('${T}','${k}')">＋ 选择</button></div>
       </div>`;
     }).join('');
-    return `<div class="bp-box" style="--tc:var(--team-${T.toLowerCase()})">
-      <h3>${T} 队的 Ban &amp; Pick <small>${teamRange(T)}</small></h3>
+    return `<div class="bp-box" style="--tc:var(--team-${T.toLowerCase()});--tt:var(--team-${T.toLowerCase()}-text)">
+      <h3>${tn(T)}的 Ban &amp; Pick <small>${teamRange(T)}</small></h3>
       ${rows || '<p class="hint">上限都为 0</p>'}
     </div>`;
   }).join('');
@@ -655,7 +693,7 @@ function openPicker(T, k) {
   picker = {T, k};
   const info = KIND_INFO[k];
   const target = k[1] === 'b' ? teamsText(banTeams(T)) : teamsText(pickTeams(T));
-  $('pickerTitle').textContent = `${T} 队 · ${info.label}（作用于 ${target}）`;
+  $('pickerTitle').textContent = `${tn(T)} · ${info.label}（作用于 ${target}）`;
   $('pickerSearch').value = '';
   $('pickerPoolWrap').style.display = k[0] === 'w' ? '' : 'none';
   renderPicker(); openModal('pickerModal');
@@ -708,7 +746,7 @@ function ensurePlayers() {
   if (players.length !== cfg.count) players = Array.from({length: cfg.count}, newPlayer);
 }
 
-/* 对位：A 队第 k 人 ↔ B 队第 k 人（人数为奇数时 A 队最后一人没有对位） */
+/* 对位：Alpha 队第 k 人 ↔ Beta 队第 k 人（人数为奇数时 Alpha 队最后一人没有对位） */
 function partnerOf(i, n = players.length) {
   const h = Math.ceil(n / 2), nb = n - h;
   if (i < h) return i < nb ? h + i : -1;
@@ -858,7 +896,7 @@ function playerCard(p, i) {
   const T = teamOf(i);
   const w = W(p.weapon);
   const mate = mirrorOn() && partnerOf(i) >= 0 ? `对位 P${partnerOf(i) + 1}` : '';
-  return `<article class="pcard ${p.locked ? 'locked' : ''}" style="--tc:var(--team-${T.toLowerCase()})">
+  return `<article class="pcard ${p.locked ? 'locked' : ''}" style="--tc:var(--team-${T.toLowerCase()});--tt:var(--team-${T.toLowerCase()}-text)">
     <div class="pc-head">
       <span class="pc-num">P${i + 1}</span><span class="pc-name">${mate}</span>
       <button class="icon-btn ${p.locked ? 'on' : ''}" type="button" title="${p.locked ? '解锁' : '锁定：重抽时保持不变'}" onclick="toggleLock(${i})">${p.locked ? '🔒' : '🔓'}</button>
@@ -880,7 +918,7 @@ function renderPlayers() {
   const n = players.length;
   area.innerHTML = ['A', 'B'].map((T) => {
     const cards = players.map((p, i) => [p, i]).filter(([, i]) => teamOf(i, n) === T).map(([p, i]) => playerCard(p, i)).join('');
-    return `<div class="team-col" style="--tc:var(--team-${T.toLowerCase()})"><div class="team-title"><i></i>${T} 队<small>${teamRange(T, n)}</small></div>${cards}</div>`;
+    return `<div class="team-col" style="--tc:var(--team-${T.toLowerCase()});--tt:var(--team-${T.toLowerCase()}-text)"><div class="team-title"><i></i>${tn(T)}<small>${teamRange(T, n)}</small></div>${cards}</div>`;
   }).join('');
 }
 
@@ -952,7 +990,53 @@ function rr(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif';
-const C = {bg: '#f4f5f7', card: '#ffffff', line: '#e2e5ea', text: '#1c1f24', muted: '#6b7280', faint: '#9aa1ab', taskBg: '#f0f2f5', tile: '#2a2f37', A: '#e8590c', B: '#1c7ed6', pick: '#2b8a3e', ban: '#c92a2a'};
+const C = {bg: '#111317', card: '#181b20', line: 'rgba(255,255,255,.09)', text: '#eef0f3', muted: '#9aa1ab', faint: '#6f7782', taskBg: 'rgba(255,255,255,.05)', tile: '#2a2f37', A: '#e6f53c', B: '#6a4bff', At: '#e6f53c', Bt: '#a18fff', pick: '#63d97a'};
+/* 把一个墨汁飞溅画到 (cx,cy) 为中心、边长 size 的位置：先画墨迹，再用刮痕挖空 */
+const splatCache = new Map();
+function splatCanvas(sp, color) {
+  const key = SPLATS.indexOf(sp) + color;
+  if (splatCache.has(key)) return splatCache.get(key);
+  const R = 400, c = document.createElement('canvas'); c.width = c.height = R;
+  const g = c.getContext('2d'); g.scale(R / 200, R / 200); g.fillStyle = color;
+  sp.d.forEach((d) => g.fill(new Path2D(d)));
+  g.globalCompositeOperation = 'destination-out'; g.fill(new Path2D(sp.s));
+  splatCache.set(key, c); return c;
+}
+function drawSplat(ctx, sp, cx, cy, size, rot, color, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.rotate(rot);
+  ctx.drawImage(splatCanvas(sp, color), -size / 2, -size / 2, size, size); ctx.restore();
+}
+/* 带白色描边的武器图标（结果图用）：先画白色剪影向四周偏移，再叠上原图 */
+const iconCache = new Map();
+function outlinedIcon(img, w, px) {
+  const key = w.c + ',' + w.r + ',' + px;
+  if (iconCache.has(key)) return iconCache.get(key);
+  const pad = Math.round(px * 0.1), size = px + pad * 2;
+  const base = document.createElement('canvas'); base.width = base.height = size;
+  const b = base.getContext('2d'); b.imageSmoothingQuality = 'high';
+  b.drawImage(img, w.c * 64, w.r * 64, 64, 64, pad, pad, px, px);
+  const sil = document.createElement('canvas'); sil.width = sil.height = size;
+  const s2 = sil.getContext('2d'); s2.drawImage(base, 0, 0);
+  s2.globalCompositeOperation = 'source-in'; s2.fillStyle = '#fff'; s2.fillRect(0, 0, size, size);
+  const out = document.createElement('canvas'); out.width = out.height = size;
+  const o = out.getContext('2d'), r = Math.max(4, px * 0.056);
+  for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; o.drawImage(sil, Math.cos(a) * r, Math.sin(a) * r); }
+  o.drawImage(base, 0, 0);
+  const res = {canvas: out, pad};
+  iconCache.set(key, res); return res;
+}
+let doodleImg = null;
+function loadDoodle() {
+  if (doodleImg) return Promise.resolve(doodleImg);
+  return new Promise((res) => {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--doodle-dark').trim();
+    const m = raw.match(/url\((['"]?)(.*?)\1\)/s);
+    const im = new Image();
+    im.onload = () => { doodleImg = im; res(im); };
+    im.onerror = () => res(null);
+    im.src = m ? m[2] : raw;
+  });
+}
 function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
 function bpSummary() {
   if (!cfg.bp.on) return [];
@@ -960,87 +1044,128 @@ function bpSummary() {
   for (const T of ['A', 'B']) for (const k of KINDS) {
     const l = cfg.bp[T][k]; if (!l.length) continue;
     const target = k[1] === 'b' ? teamsText(banTeams(T)) : teamsText(pickTeams(T));
-    out.push(`${T} 队 ${KIND_INFO[k].k} ${KIND_INFO[k].what}（→ ${target}）：` + l.map((x) => (k[0] === 'w' ? W(x).n : x)).join('、'));
+    out.push(`${tn(T)} ${KIND_INFO[k].k} ${KIND_INFO[k].what}（→ ${target}）：` + l.map((x) => (k[0] === 'w' ? W(x).n : x)).join('、'));
   }
   if (out.length) { const r = rule(); out.unshift(`规则：Ban → ${TARGET_NAME[r.ban]}，Pick → ${TARGET_NAME[r.pick]}`); }
   return out;
 }
 async function drawResult() {
-  const img = await loadSprite();
-  const Wd = 1200, M = 40, GAP = 16, colW = (Wd - M * 2 - GAP) / 2, PAD = 18, ICON = 72;
+  const [img, doodle] = await Promise.all([loadSprite(), loadDoodle()]);
+  // 结果图常在手机上看（会缩小约 3 倍），所以字和图标都要大
+  const Wd = 1280, M = 90, GAP = 20, colW = (Wd - M * 2 - GAP) / 2, PAD = 22, ICON = 116, LH = 36;
   const cv = document.createElement('canvas'); const ctx = cv.getContext('2d');
   const n = players.length;
-  ctx.font = `400 16px ${FONT}`;
-  const taskW = colW - PAD * 2 - 24;
+  ctx.font = `500 25px ${FONT}`;
+  const taskW = colW - PAD * 2 - 28;
+  const taskH = (lines) => 14 + 18 + 12 + lines.length * LH + 8;
   const measured = players.map((p) => {
     const lines = wrap(ctx, p.task, taskW);
-    return {lines, h: PAD + 22 + 10 + ICON + 12 + (14 + 10 + lines.length * 25 + 12) + PAD};
+    return {lines, h: PAD + 30 + 14 + ICON + 16 + taskH(lines) + PAD};
   });
   const cols = {A: [], B: []};
   players.forEach((_, i) => cols[teamOf(i, n)].push(i));
-  const colH = (T) => 30 + cols[T].reduce((s, i) => s + measured[i].h + 12, 0);
-  const HEADER = 120;
-  ctx.font = `400 14px ${FONT}`;
-  const bpLines = bpSummary().flatMap((l) => wrap(ctx, l, Wd - M * 2 - 32));
-  const BP_H = bpLines.length ? 24 + 22 + bpLines.length * 22 + 20 + 12 : 0;
-  const H = HEADER + Math.max(colH('A'), colH('B')) + BP_H + 50;
+  const colH = (T) => 58 + cols[T].reduce((s, i) => s + measured[i].h + 16, 0);
+  const HEADER = 150;
+  ctx.font = `400 20px ${FONT}`;
+  const bpLines = bpSummary().flatMap((l) => wrap(ctx, l, Wd - M * 2 - 44));
+  const BP_H = bpLines.length ? 22 + 30 + bpLines.length * 30 + 22 + 16 : 0;
+  const H = HEADER + Math.max(colH('A'), colH('B')) + BP_H + 64;
   const scale = 2;
   cv.width = Wd * scale; cv.height = H * scale; ctx.scale(scale, scale);
+  // 背景：深色底 + 涂鸦纹理 + 两队颜色的墨汁飞溅
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, Wd, H);
-  // header
-  ctx.fillStyle = C.text; ctx.font = `800 32px ${FONT}`; ctx.textBaseline = 'alphabetic';
-  ctx.fillText('斯普拉遁3 私房抽签', M, 66);
-  ctx.fillStyle = C.muted; ctx.font = `400 14px ${FONT}`;
+  if (doodle) { ctx.save(); ctx.fillStyle = ctx.createPattern(doodle, 'repeat'); ctx.fillRect(0, 0, Wd, H); ctx.restore(); }
+  // 墨迹：几团放大的墨从左右边缘溢进来，只露出一部分；内容区域保持纯黑
+  // 左侧以 Alpha 黄为主、右侧以 Beta 紫为主，角落点缀另一队颜色
+  const edge = (side, cx, cy, size, color, sp) => drawSplat(ctx, SPLATS[sp % SPLATS.length], side ? Wd - cx : cx, cy, size, Math.random() * Math.PI * 2, color, 1);
+  for (const side of [0, 1]) {
+    const main = side ? C.B : C.A, accent = side ? C.A : C.B;
+    const sp0 = Math.floor(Math.random() * SPLATS.length) + side;
+    // 主色大墨团：沿边缘排开，大部分在画面外
+    const count = Math.max(2, Math.ceil(H / 340));
+    for (let k = 0; k < count; k++) {
+      const size = 300 + Math.random() * 130;
+      const cy = (H * (k + 0.5)) / count + (Math.random() - 0.5) * 100;
+      edge(side, -size * (0.1 + Math.random() * 0.08), cy, size, main, sp0 + k);
+    }
+    // 角落点缀另一队颜色
+    const top = (side === 0) === (Math.random() < 0.5);
+    edge(side, -10 + Math.random() * 20, top ? 10 + Math.random() * 40 : H - 10 - Math.random() * 40, 220 + Math.random() * 60, accent, sp0 + 3);
+  }
+  // 标题
+  const glow = (on) => { ctx.shadowColor = on ? 'rgba(10,11,14,.95)' : 'transparent'; ctx.shadowBlur = on ? 14 : 0; };
+  glow(true);
+  ctx.fillStyle = C.text; ctx.font = `900 50px ${FONT}`; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('斯普拉遁3 私房抽签', M, 82);
+  ctx.fillStyle = '#c9cdd3'; ctx.font = `500 20px ${FONT}`;
   const modeName = {all: '全部武器', default: '默认武器池', custom: '自定义武器池'}[cfg.poolMode];
-  ctx.fillText(`${todayStr()} · ${n} 人 · ${modeName}（${poolIds().length} 把）` + (mirrorOn() ? ` · 对位镜像：${mirrorText()}` : ''), M, 94);
-  // columns
+  ctx.fillText(`${todayStr()} · ${n} 人 · ${modeName}（${poolIds().length} 把）` + (mirrorOn() ? ` · 对位镜像：${mirrorText()}` : ''), M, 118);
+  glow(false);
+  // 两队
   for (const T of ['A', 'B']) {
     const x = T === 'A' ? M : M + colW + GAP;
     let y = HEADER;
-    ctx.fillStyle = C[T]; ctx.beginPath(); ctx.arc(x + 5, y + 9, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = C.text; ctx.font = `700 16px ${FONT}`; ctx.fillText(`${T} 队`, x + 16, y + 15);
-    ctx.fillStyle = C.faint; ctx.font = `400 13px ${FONT}`; ctx.fillText(teamRange(T, n), x + 56, y + 15);
-    y += 30;
-    for (const i of cols[T]) {
+    ctx.font = `800 26px ${FONT}`;
+    const tw = ctx.measureText(tn(T)).width;
+    ctx.font = `500 19px ${FONT}`;
+    const rw = ctx.measureText(teamRange(T, n)).width;
+    const pw = 54 + tw + 12 + rw + 20;
+    ctx.fillStyle = C.card; rr(ctx, x, y, pw, 44, 22); ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; rr(ctx, x + .5, y + .5, pw - 1, 43, 22); ctx.stroke();
+    drawSplat(ctx, SPLATS[2], x + 26, y + 22, 40, 0, C[T], 1);
+    ctx.fillStyle = C.text; ctx.font = `800 26px ${FONT}`; ctx.fillText(tn(T), x + 52, y + 31);
+    ctx.fillStyle = C.muted; ctx.font = `500 19px ${FONT}`; ctx.fillText(teamRange(T, n), x + 52 + tw + 12, y + 31);
+    y += 58;
+    cols[T].forEach((i, k) => {
       const p = players[i], m = measured[i], w = W(p.weapon);
-      ctx.fillStyle = C.card; rr(ctx, x, y, colW, m.h, 12); ctx.fill();
-      ctx.strokeStyle = C.line; ctx.lineWidth = 1; rr(ctx, x + .5, y + .5, colW - 1, m.h - 1, 12); ctx.stroke();
-      ctx.save(); rr(ctx, x, y, colW, m.h, 12); ctx.clip(); ctx.fillStyle = C[T]; ctx.fillRect(x, y, 4, m.h); ctx.restore();
+      ctx.save(); rr(ctx, x, y, colW, m.h, 16); ctx.clip();
+      ctx.fillStyle = C.card; ctx.fillRect(x, y, colW, m.h);
+      drawSplat(ctx, SPLATS[k % SPLATS.length], x + colW - 60, y + m.h - 50, 260, k * 1.7, C[T], 0.2);
+      ctx.fillStyle = C[T]; ctx.fillRect(x, y, 6, m.h);
+      ctx.restore();
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; rr(ctx, x + .5, y + .5, colW - 1, m.h - 1, 16); ctx.stroke();
+      const lx = x + PAD + 6;
       let cy = y + PAD;
-      ctx.fillStyle = C[T]; ctx.font = `800 15px ${FONT}`; ctx.fillText(`P${i + 1}`, x + PAD + 4, cy + 15);
-      ctx.fillStyle = C.muted; ctx.font = `400 13px ${FONT}`; ctx.fillText(`玩家 ${i + 1}`, x + PAD + 38, cy + 15);
-      cy += 32;
-      ctx.fillStyle = C.tile; rr(ctx, x + PAD + 4, cy, ICON, ICON, 12); ctx.fill();
-      ctx.drawImage(img, w.c * 64, w.r * 64, 64, 64, x + PAD + 4, cy, ICON, ICON);
-      const tx = x + PAD + 4 + ICON + 16;
-      ctx.fillStyle = C.faint; ctx.font = `400 12px ${FONT}`; ctx.fillText('武器', tx, cy + 26);
-      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `600 12px ${FONT}`; ctx.fillText(pickTag(p.wPick, T), tx + 34, cy + 26); }
-      ctx.fillStyle = C.text; ctx.font = `800 21px ${FONT}`;
+      ctx.fillStyle = C[T + 't']; ctx.font = `900 28px ${FONT}`; ctx.fillText(`P${i + 1}`, lx, cy + 26);
+      const pw2 = ctx.measureText(`P${i + 1}`).width;
+      const mate = mirrorOn() && partnerOf(i, n) >= 0 ? ` · 对位 P${partnerOf(i, n) + 1}` : '';
+      ctx.fillStyle = C.muted; ctx.font = `500 19px ${FONT}`; ctx.fillText(`玩家 ${i + 1}${mate}`, lx + pw2 + 12, cy + 25);
+      cy += 30 + 14;
+      ctx.fillStyle = C.tile; rr(ctx, lx, cy, ICON, ICON, 16); ctx.fill();
+      { // 武器缩进 12px 放进格子，留出白色描边的位置
+        const D = ICON - 24, oi = outlinedIcon(img, w, D * scale), f = D / (D * scale);
+        ctx.drawImage(oi.canvas, lx + 12 - oi.pad * f, cy + 12 - oi.pad * f, oi.canvas.width * f, oi.canvas.width * f); }
+      const tx = lx + ICON + 20;
+      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText('武器', tx, cy + 34);
+      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.wPick, T), tx + 50, cy + 34); }
+      ctx.fillStyle = C.text; ctx.font = `900 34px ${FONT}`;
       const wl = wrap(ctx, w.n, colW - (tx - x) - PAD);
-      wl.slice(0, 2).forEach((l, k) => ctx.fillText(l, tx, cy + 52 + k * 24));
-      cy += ICON + 12;
-      const th = 14 + 10 + m.lines.length * 25 + 12;
-      ctx.fillStyle = C.taskBg; rr(ctx, x + PAD + 4, cy, colW - PAD * 2 - 4, th, 9); ctx.fill();
-      ctx.fillStyle = C.faint; ctx.font = `400 12px ${FONT}`; ctx.fillText('个人任务', x + PAD + 16, cy + 20);
-      if (p.tPick) { ctx.fillStyle = C.pick; ctx.font = `600 12px ${FONT}`; ctx.fillText(pickTag(p.tPick, T), x + PAD + 70, cy + 20); }
-      ctx.fillStyle = C.text; ctx.font = `400 16px ${FONT}`;
-      m.lines.forEach((l, k) => ctx.fillText(l, x + PAD + 16, cy + 46 + k * 25));
-      y += m.h + 12;
-    }
+      wl.slice(0, 2).forEach((l, j) => ctx.fillText(l, tx, cy + 78 + j * 38));
+      cy += ICON + 16;
+      const th = taskH(m.lines);
+      ctx.fillStyle = C.taskBg; rr(ctx, lx, cy, colW - (lx - x) - PAD, th, 12); ctx.fill();
+      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText('个人任务', lx + 14, cy + 14 + 18);
+      if (p.tPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.tPick, T), lx + 14 + 88, cy + 14 + 18); }
+      ctx.fillStyle = C.text; ctx.font = `500 25px ${FONT}`;
+      m.lines.forEach((l, j) => ctx.fillText(l, lx + 14, cy + 14 + 18 + 12 + 26 + j * LH));
+      y += m.h + 16;
+    });
   }
-  // ban/pick summary
+  // Ban & Pick 摘要
   let y = HEADER + Math.max(colH('A'), colH('B'));
   if (bpLines.length) {
-    const h = BP_H - 12;
-    ctx.fillStyle = C.card; rr(ctx, M, y, Wd - M * 2, h, 12); ctx.fill();
-    ctx.strokeStyle = C.line; rr(ctx, M + .5, y + .5, Wd - M * 2 - 1, h - 1, 12); ctx.stroke();
-    ctx.fillStyle = C.text; ctx.font = `700 15px ${FONT}`; ctx.fillText('Ban & Pick', M + 16, y + 30);
-    ctx.fillStyle = C.muted; ctx.font = `400 14px ${FONT}`;
-    bpLines.forEach((l, k) => ctx.fillText(l, M + 16, y + 56 + k * 22));
+    const h = BP_H - 16;
+    ctx.fillStyle = C.card; rr(ctx, M, y, Wd - M * 2, h, 16); ctx.fill();
+    ctx.strokeStyle = C.line; rr(ctx, M + .5, y + .5, Wd - M * 2 - 1, h - 1, 16); ctx.stroke();
+    ctx.fillStyle = C.text; ctx.font = `800 24px ${FONT}`; ctx.fillText('Ban & Pick', M + 22, y + 22 + 24);
+    ctx.fillStyle = '#c9cdd3'; ctx.font = `400 20px ${FONT}`;
+    bpLines.forEach((l, k) => ctx.fillText(l, M + 22, y + 22 + 30 + 24 + k * 30));
     y += BP_H;
   }
-  ctx.fillStyle = C.faint; ctx.font = `400 12px ${FONT}`; ctx.textAlign = 'center';
-  ctx.fillText('斯普拉遁3 私房抽签 · 祝玩得开心', Wd / 2, H - 22);
+  glow(true);
+  ctx.fillStyle = '#c9cdd3'; ctx.font = `500 18px ${FONT}`; ctx.textAlign = 'center';
+  ctx.fillText('斯普拉遁3 私房抽签 · 祝玩得开心', Wd / 2, H - 26);
+  glow(false);
   return new Promise((res) => cv.toBlob(res, 'image/png'));
 }
 async function openResult() {
@@ -1069,7 +1194,7 @@ function resultText() {
   const n = players.length;
   const out = [`斯普拉遁3 私房抽签 ${todayStr()}` + (mirrorOn() ? `（对位镜像：${mirrorText()}）` : '')];
   for (const T of ['A', 'B']) {
-    out.push('', `【${T} 队】`);
+    out.push('', `【${tn(T)}】`);
     players.forEach((p, i) => {
       if (teamOf(i, n) !== T) return;
       out.push(`P${i + 1}  武器：${W(p.weapon).n}${p.wPick ? `（${pickTag(p.wPick, T)}）` : ''}`, `    任务：${p.task}${p.tPick ? `（${pickTag(p.tPick, T)}）` : ''}`);
@@ -1081,12 +1206,24 @@ function resultText() {
 }
 function copyResultText() { copyText(resultText(), '结果文字已复制'); }
 
+/* ================= 主题（默认深色） ================= */
+function renderThemeBtn() {
+  const light = document.documentElement.dataset.theme === 'light';
+  $('themeBtn').textContent = light ? '🌙' : '☀️';
+  $('themeBtn').title = light ? '切换到深色模式' : '切换到浅色模式';
+}
+function toggleTheme() {
+  const light = document.documentElement.dataset.theme !== 'light';
+  if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
+  store.set('theme', light ? 'light' : 'dark'); renderThemeBtn();
+}
+
 /* ================= 启动 ================= */
 document.querySelectorAll('[data-lim]').forEach((el) => el.addEventListener('change', () => setLimit(el.dataset.lim, el.value)));
 $('playerSelect').value = cfg.count;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['pickerModal', 'resultModal', 'adminModal'].forEach(closeModal); });
 addEventListener('scroll', () => $('toTop').classList.toggle('show', scrollY > 500), {passive: true});
-renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers();
+renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers();
 </script>
 </body>
 </html>

@@ -4,10 +4,12 @@
 - 修改默认任务：编辑 src/tasks.txt（每行一条，行首编号可有可无）
 - 修改默认武器池：编辑 src/default_pool.txt（每行一个武器名）
 """
-import base64, io, json, os, re
+import base64, io, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'src')
+sys.path.insert(0, os.path.join(HERE, 'tools'))
+import gen_ink  # noqa: E402
 
 
 def read(p):
@@ -60,6 +62,12 @@ html = html.replace('/*__CATS__*/[]', dump(cats))
 html = html.replace('/*__TASKS__*/[]', json.dumps(tasks, ensure_ascii=False, indent=1))
 html = html.replace('/*__POOL__*/[]', dump(pool))
 html = html.replace('__SPRITE__', sprite)
+splats = [gen_ink.splat(sd) for sd in gen_ink.SEEDS]
+ink = ''.join('  --splat-%d:url("%s");\n' % (i + 1, gen_ink.data_uri(gen_ink.splat_svg(sp))) for i, sp in enumerate(splats))
+ink += '  --doodle-dark:url("%s");\n' % gen_ink.data_uri(gen_ink.doodle_svg('rgba(255,255,255,.055)'))
+ink += '  --doodle-light:url("%s");\n' % gen_ink.data_uri(gen_ink.doodle_svg('rgba(0,0,0,.05)'))
+html = html.replace('/*__INK__*/\n', ink)
+html = html.replace('/*__SPLATS__*/[]', dump(splats))
 with io.open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8') as f:
     f.write(html)
 print('index.html: %d 把武器, %d 条任务, 默认池 %d 把, %d KB' % (len(out_w), len(tasks), len(pool), len(html.encode('utf-8')) // 1024))
