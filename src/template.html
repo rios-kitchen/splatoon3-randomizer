@@ -16,7 +16,7 @@
   --team-b:#5c38f8;--team-b-text:#5c38f8;
   --ban:#c92a2a;--ban-soft:rgba(201,42,42,.09);
   --pick:#2b8a3e;--pick-soft:rgba(43,138,62,.10);
-  --tile:#2a2f37;--btn-primary-bg:#1c1f24;--btn-primary-fg:#fff;
+  --tile:#dde2e8;--btn-primary-bg:#1c1f24;--btn-primary-fg:#fff;
   --shadow:0 1px 2px rgba(16,24,40,.05);
   --sprite:url("__SPRITE__");
   /* 墨迹与涂鸦纹理（原创绘制，由 tools/gen_ink.py 生成） */
@@ -67,7 +67,11 @@ main,footer{position:relative;z-index:1}
 .top nav a{padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px}
 .top nav a:hover{background:var(--surface-2);color:var(--text)}
 .top nav{align-items:center}
-.theme-btn{margin-left:4px;font-size:15px}
+.theme-btn{margin-left:4px;width:32px;height:32px}
+.theme-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 通用线条图标 */
+.ico{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn .ico{width:16px;height:16px}
 /* sections */
 section{padding:28px 0 8px}
 .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -351,8 +355,8 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 <!-- ============ 任务库 ============ -->
 <section id="tasks">
   <div class="sec-head">
-    <div><h2>任务库</h2><p class="sub">点击 📋 复制单条任务。修改只保存在当前浏览器。</p></div>
-    <button class="btn" type="button" onclick="openAdmin()">✏️ 管理任务池</button>
+    <div><h2>任务库</h2><p class="sub">点击右侧的复制按钮可复制单条任务。修改只保存在当前浏览器。</p></div>
+    <button class="btn" type="button" onclick="openAdmin()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20z"/><path d="M13.5 7l3.5 3.5"/></svg>管理任务池</button>
   </div>
   <div class="panel">
     <div class="toolbar">
@@ -438,6 +442,8 @@ const SPLATS = /*__SPLATS__*/[];
 
 /* ================= 工具 ================= */
 const $ = (id) => document.getElementById(id);
+/* 线条图标（与背景涂鸦同一种描边风格） */
+const ICO_COPY = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-7A2.5 2.5 0 0 0 4 5.5v9A2.5 2.5 0 0 0 6.5 17H8"/></svg>';
 const ESC = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -600,7 +606,7 @@ function renderTasks() {
   const list = TASKS.map((text, i) => ({text, id: i + 1})).filter((t) => !q || t.text.toLowerCase().includes(q));
   $('taskGrid').innerHTML = list.map((t) => `
     <article class="tcard"><span class="tnum">${pad2(t.id)}</span><p>${esc(t.text)}</p>
-    <button class="icon-btn" type="button" title="复制这条任务" onclick="copyText(TASKS[${t.id - 1}],'已复制任务')">📋</button></article>`).join('');
+    <button class="icon-btn" type="button" title="复制这条任务" onclick="copyText(TASKS[${t.id - 1}],'已复制任务')">${ICO_COPY}</button></article>`).join('');
   $('taskCount').textContent = q ? `${list.length} / ${TASKS.length} 条` : `共 ${TASKS.length} 条`;
   $('taskEmpty').classList.toggle('show', list.length === 0);
 }
@@ -1209,7 +1215,10 @@ function copyResultText() { copyText(resultText(), '结果文字已复制'); }
 /* ================= 主题（默认深色） ================= */
 function renderThemeBtn() {
   const light = document.documentElement.dataset.theme === 'light';
-  $('themeBtn').textContent = light ? '🌙' : '☀️';
+  // 线条图标，和背景涂鸦同一种描边风格
+  const sun = '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>';
+  const moon = '<path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/><circle cx="15.2" cy="6.2" r=".6"/><circle cx="19" cy="9.6" r=".5"/>';
+  $('themeBtn').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${light ? moon : sun}</svg>`;
   $('themeBtn').title = light ? '切换到深色模式' : '切换到浅色模式';
 }
 function toggleTheme() {
