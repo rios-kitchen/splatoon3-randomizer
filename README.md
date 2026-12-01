@@ -14,7 +14,7 @@
 2. 默认武器池：编辑 `src/default_pool.txt`（每行一个武器名，须与图鉴一致）
 3. 运行 `python3 build.py` 重新生成 `index.html`
 
-页面结构和样式在 `src/template.html`。背景墨迹和涂鸦纹理由 `tools/gen_ink.py` 生成（原创绘制）。
+页面结构和样式在 `src/template.html`。背景墨迹和涂鸦纹理由 `tools/gen_ink.py` 生成（原创绘制）；贴纸风格的武器图由 `tools/gen_sticker.py` 生成（需要 Pillow），结果缓存在 `src/weapons_sticker.webp`。
 
 ## 署名
 由 Rio's Kitchen 制作。武器图片与游戏名称版权归任天堂所有，本项目为非官方的粉丝工具。

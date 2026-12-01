@@ -52,7 +52,18 @@ for line in read('default_pool.txt').splitlines():
         raise SystemExit('default_pool.txt 里的武器名不在图鉴中：' + n)
     pool.append(n)
 
-with open(os.path.join(SRC, 'weapons_sprite.webp'), 'rb') as f:
+# 贴纸风格的武器图（平滑白边 + 投影）。生成较慢，结果缓存在 src/weapons_sticker.webp，
+# 只有原图或生成脚本更新时才重新生成
+import gen_sticker  # noqa: E402
+src_sprite = os.path.join(SRC, 'weapons_sprite.webp')
+sticker_path = os.path.join(SRC, 'weapons_sticker.webp')
+deps = [src_sprite, os.path.join(HERE, 'tools', 'gen_sticker.py')]
+if not os.path.exists(sticker_path) or os.path.getmtime(sticker_path) < max(os.path.getmtime(d) for d in deps):
+    print('生成贴纸风格武器图…')
+    data, _ = gen_sticker.sticker_sprite(src_sprite)
+    with open(sticker_path, 'wb') as f:
+        f.write(data)
+with open(sticker_path, 'rb') as f:
     sprite = 'data:image/webp;base64,' + base64.b64encode(f.read()).decode('ascii')
 
 dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))

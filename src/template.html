@@ -108,9 +108,9 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .seg button.on b{color:var(--accent)}
 /* weapon icon */
-.wicon{--s:48px;--i:calc(var(--s) * .8);position:relative;width:var(--s);height:var(--s);flex:none;border-radius:10px;background-color:var(--tile)}
-/* 武器图本身放在伪元素里，单独加白色描边 */
-.wicon::before{content:"";position:absolute;left:calc((var(--s) - var(--i)) / 2);top:calc((var(--s) - var(--i)) / 2);width:var(--i);height:var(--i);background-image:var(--sprite);background-repeat:no-repeat;background-size:calc(var(--i) * 16) calc(var(--i) * 10);background-position:calc(var(--c) * var(--i) * -1) calc(var(--r) * var(--i) * -1);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.wicon{--s:48px;position:relative;width:var(--s);height:var(--s);flex:none;border-radius:10px;background-color:var(--tile)}
+/* 武器图（构建时已做成带白边的贴纸，见 tools/gen_sticker.py） */
+.wicon::before{content:"";position:absolute;inset:0;background-image:var(--sprite);background-repeat:no-repeat;background-size:calc(var(--s) * 16) calc(var(--s) * 10);background-position:calc(var(--c) * var(--s) * -1) calc(var(--r) * var(--s) * -1)}
 .wicon.sm{--s:28px;border-radius:6px}
 .wicon.md{--s:40px;border-radius:8px}
 /* ban & pick */
@@ -1012,25 +1012,6 @@ function drawSplat(ctx, sp, cx, cy, size, rot, color, alpha) {
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.rotate(rot);
   ctx.drawImage(splatCanvas(sp, color), -size / 2, -size / 2, size, size); ctx.restore();
 }
-/* 带白色描边的武器图标（结果图用）：先画白色剪影向四周偏移，再叠上原图 */
-const iconCache = new Map();
-function outlinedIcon(img, w, px) {
-  const key = w.c + ',' + w.r + ',' + px;
-  if (iconCache.has(key)) return iconCache.get(key);
-  const pad = Math.round(px * 0.1), size = px + pad * 2;
-  const base = document.createElement('canvas'); base.width = base.height = size;
-  const b = base.getContext('2d'); b.imageSmoothingQuality = 'high';
-  b.drawImage(img, w.c * 64, w.r * 64, 64, 64, pad, pad, px, px);
-  const sil = document.createElement('canvas'); sil.width = sil.height = size;
-  const s2 = sil.getContext('2d'); s2.drawImage(base, 0, 0);
-  s2.globalCompositeOperation = 'source-in'; s2.fillStyle = '#fff'; s2.fillRect(0, 0, size, size);
-  const out = document.createElement('canvas'); out.width = out.height = size;
-  const o = out.getContext('2d'), r = Math.max(4, px * 0.056);
-  for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; o.drawImage(sil, Math.cos(a) * r, Math.sin(a) * r); }
-  o.drawImage(base, 0, 0);
-  const res = {canvas: out, pad};
-  iconCache.set(key, res); return res;
-}
 let doodleImg = null;
 function loadDoodle() {
   if (doodleImg) return Promise.resolve(doodleImg);
@@ -1138,9 +1119,7 @@ async function drawResult() {
       ctx.fillStyle = C.muted; ctx.font = `500 19px ${FONT}`; ctx.fillText(`玩家 ${i + 1}${mate}`, lx + pw2 + 12, cy + 25);
       cy += 30 + 14;
       ctx.fillStyle = C.tile; rr(ctx, lx, cy, ICON, ICON, 16); ctx.fill();
-      { // 武器缩进 12px 放进格子，留出白色描边的位置
-        const D = ICON - 24, oi = outlinedIcon(img, w, D * scale), f = D / (D * scale);
-        ctx.drawImage(oi.canvas, lx + 12 - oi.pad * f, cy + 12 - oi.pad * f, oi.canvas.width * f, oi.canvas.width * f); }
+      ctx.drawImage(img, w.c * 128, w.r * 128, 128, 128, lx, cy, ICON, ICON);
       const tx = lx + ICON + 20;
       ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText('武器', tx, cy + 34);
       if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.wPick, T), tx + 50, cy + 34); }
