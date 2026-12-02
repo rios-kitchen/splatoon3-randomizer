@@ -1,0 +1,156 @@
+{
+ "stages": [
+  {
+   "en": "Scorch Gorge",
+   "zh": "温泉花大峡谷",
+   "file": "stage_01.webp"
+  },
+  {
+   "en": "Eeltail Alley",
+   "zh": "鳗鲶区",
+   "file": "stage_02.webp"
+  },
+  {
+   "en": "Hagglefish Market",
+   "zh": "烟管鱼市场",
+   "file": "stage_03.webp"
+  },
+  {
+   "en": "Undertow Spillway",
+   "zh": "竹蛏疏洪道",
+   "file": "stage_04.webp"
+  },
+  {
+   "en": "Mincemeat Metalworks",
+   "zh": "鱼肉碎金属",
+   "file": "stage_05.webp"
+  },
+  {
+   "en": "Hammerhead Bridge",
+   "zh": "真鲭跨海大桥",
+   "file": "stage_06.webp"
+  },
+  {
+   "en": "Museum d'Alfonsino",
+   "zh": "金眼鲷美术馆",
+   "file": "stage_07.webp"
+  },
+  {
+   "en": "Mahi-Mahi Resort",
+   "zh": "鬼头刀SPA度假区",
+   "file": "stage_08.webp"
+  },
+  {
+   "en": "Inkblot Art Academy",
+   "zh": "海女美术大学",
+   "file": "stage_09.webp"
+  },
+  {
+   "en": "Sturgeon Shipyard",
+   "zh": "鲟鱼造船厂",
+   "file": "stage_10.webp"
+  },
+  {
+   "en": "MakoMart",
+   "zh": "座头购物中心",
+   "file": "stage_11.webp"
+  },
+  {
+   "en": "Wahoo World",
+   "zh": "醋饭海洋世界",
+   "file": "stage_12.webp"
+  },
+  {
+   "en": "Brinewater Springs",
+   "zh": "臭鱼干温泉",
+   "file": "stage_13.webp"
+  },
+  {
+   "en": "Flounder Heights",
+   "zh": "比目鱼住宅区",
+   "file": "stage_14.webp"
+  },
+  {
+   "en": "Um'ami Ruins",
+   "zh": "鱼露遗迹",
+   "file": "stage_15.webp"
+  },
+  {
+   "en": "Manta Maria",
+   "zh": "鬼蝠鲼玛利亚号",
+   "file": "stage_16.webp"
+  },
+  {
+   "en": "Barnacle & Dime",
+   "zh": "塔拉波特购物公园",
+   "file": "stage_17.webp"
+  },
+  {
+   "en": "Humpback Pump Track",
+   "zh": "昆布赛道",
+   "file": "stage_18.webp"
+  },
+  {
+   "en": "Crableg Capital",
+   "zh": "高脚经济特区",
+   "file": "stage_19.webp"
+  },
+  {
+   "en": "Shipshape Cargo Co.",
+   "zh": "大比目鱼海运中心",
+   "file": "stage_20.webp"
+  },
+  {
+   "en": "Robo ROM-en",
+   "zh": "贝见亭",
+   "file": "stage_21.webp"
+  },
+  {
+   "en": "Bluefin Depot",
+   "zh": "葱鲔鱼煤矿场",
+   "file": "stage_22.webp"
+  },
+  {
+   "en": "Marlin Airport",
+   "zh": "旗鱼机场",
+   "file": "stage_23.webp"
+  },
+  {
+   "en": "Lemuria Hub",
+   "zh": "龙宫转运站",
+   "file": "stage_24.webp"
+  },
+  {
+   "en": "Urchin Underpass",
+   "zh": "十路通高架桥下",
+   "file": "stage_25.webp"
+  }
+ ],
+ "modes": [
+  {
+   "key": "turf",
+   "zh": "占地对战",
+   "file": "mode_turf.webp"
+  },
+  {
+   "key": "zones",
+   "zh": "真格区域",
+   "file": "mode_zones.webp"
+  },
+  {
+   "key": "tower",
+   "zh": "真格塔楼",
+   "file": "mode_tower.webp"
+  },
+  {
+   "key": "rain",
+   "zh": "真格鱼虎",
+   "file": "mode_rain.webp"
+  },
+  {
+   "key": "clam",
+   "zh": "真格蛤蜊",
+   "file": "mode_clam.webp"
+  }
+ ]
+}

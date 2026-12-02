@@ -129,6 +129,12 @@ html = html.replace('/*__INK__*/\n', ink)
 html = html.replace('/*__SPLATS__*/[]', dump(splat_urls))
 html = html.replace('/*__DRIP__*/""', json.dumps(drip_url))
 html = html.replace('/*__FRAMES__*/[]', dump(frames))
+# 地图和模式（Inkipedia 的图片，已压缩成 webp）
+sm = json.loads(read('stages.json'))
+stages_js = [{'zh': s['zh'], 'en': s['en'], 'url': _b64(os.path.join(SRC, 'stages', s['file']))} for s in sm['stages']]
+modes_js = [{'key': m['key'], 'zh': m['zh'], 'url': _b64(os.path.join(SRC, 'modes', m['file']))} for m in sm['modes']]
+html = html.replace('/*__STAGES__*/[]', dump(stages_js))
+html = html.replace('/*__MODES__*/[]', dump(modes_js))
 html = html.replace('/*__DOODLE__*/[]', dump(gen_ink.DOODLE))
 with io.open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8') as f:
     f.write(html)

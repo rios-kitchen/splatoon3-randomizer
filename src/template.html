@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>斯普拉遁3 私房抽签</title>
+<title>斯普拉遁3 随机武器和任务</title>
 <script>try{if(localStorage.getItem("spl3-pp-randomizer:theme")==="\"light\"")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff5fa2' d='M16 1.5C12 4.6 7.6 8.6 3.6 13.4c-.5.6-.1 1.4.7 1.4H9c0 3.2.2 6.2.8 8.7h12.4c.6-2.5.8-5.5.8-8.7h4.7c.8 0 1.2-.8.7-1.4C24.4 8.6 20 4.6 16 1.5z'/%3E%3Cg fill='%23ff5fa2'%3E%3Crect x='10' y='21' width='2.6' height='9' rx='1.3'/%3E%3Crect x='13.5' y='21' width='2.4' height='7.6' rx='1.2'/%3E%3Crect x='16.1' y='21' width='2.4' height='7.6' rx='1.2'/%3E%3Crect x='19.4' y='21' width='2.6' height='9' rx='1.3'/%3E%3C/g%3E%3Crect x='9.3' y='14.6' width='13.4' height='5.6' rx='2.8' fill='%231c1f24'/%3E%3Ccircle cx='13.1' cy='17.4' r='1.9' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.4' r='1.9' fill='%23fff'/%3E%3C/svg%3E">
 <style>
@@ -176,6 +176,27 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .tag{display:inline-block;font-size:10.5px;font-weight:600;padding:0 5px;border-radius:4px;line-height:16px;vertical-align:1px;margin-left:4px;white-space:nowrap}
 .tag.pick{color:var(--pick);background:var(--pick-soft)}
 .empty{display:none;padding:40px 0;text-align:center;color:var(--muted);font-size:13.5px}
+/* 折叠区块 */
+.fold-title{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.fold-title .chev{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;color:var(--muted)}
+.fold.closed .fold-title .chev{transform:rotate(-90deg)}
+.fold.closed > .panel{display:none}
+.fold.closed .sec-head{margin-bottom:0}
+/* 本局地图和模式 */
+.match{display:none;margin:4px 0 12px}
+.match.show{display:flex;gap:10px;flex-wrap:wrap}
+.mc-item{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.mc-item img{flex:none;display:block}
+.mc-map img{width:112px;height:63px;object-fit:cover;border-radius:8px}
+.mc-mode img{width:48px;height:48px;object-fit:contain}
+.mc-text{flex:1;min-width:0}
+.mc-text b{display:block;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-text .pc-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-chip-img{width:48px;height:27px;object-fit:cover;border-radius:4px}
+.pick-chip-ico{width:24px;height:24px;object-fit:contain}
+.pitem .stage-thumb{width:96px;height:54px;object-fit:cover;border-radius:6px;flex:none}
+.pitem .mode-thumb{width:40px;height:40px;object-fit:contain;flex:none}
+
 .empty.show{display:block}
 /* weapon gallery */
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -231,6 +252,16 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 #toTop.show{opacity:1;pointer-events:auto}
 @media (max-width:760px){
   .bp-grid{grid-template-columns:1fr}
+  .match{margin:2px 0 8px}
+  .match.show{gap:6px;flex-wrap:nowrap}
+  .mc-item{gap:6px;padding:5px 4px 5px 6px;border-radius:9px}
+  .mc-item .icon-btn{width:20px;height:20px;font-size:11.5px}
+  .mc-map img{width:52px;height:29px;border-radius:5px}
+  .mc-mode img{width:28px;height:28px}
+  .mc-k{display:none}
+  .mc-text .pc-label{font-size:10px}
+  .mc-text .tag{font-size:9px;line-height:13px;padding:0 3px}
+  .mc-text b{font-size:12.5px}
   /* 手机上两队并排，8 人一屏 */
   .teams{gap:6px}
   .team-col{gap:6px}
@@ -271,7 +302,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 </defs></svg>
 <div class="ink-side l" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div><div class="ink-side r" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div>
 <header class="top"><div class="wrap top-in">
-  <a class="brand" href="#draw"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#squid"/></svg></span><b>斯普拉遁3 私房抽签</b></a>
+  <a class="brand" href="#draw"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#squid"/></svg></span><b>斯普拉遁3 随机武器和任务</b></a>
   <nav><a href="#draw">抽签</a><a href="#weapons">武器池</a><a href="#tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button></nav>
 </div></header>
 
@@ -295,6 +326,10 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
         <label class="switch"><input type="checkbox" id="mirrorW" onchange="setMirror('w',this.checked)"><span>武器相同</span></label>
         <label class="switch"><input type="checkbox" id="mirrorT" onchange="setMirror('t',this.checked)"><span>任务相同</span></label>
       </div>
+      <div class="field"><span>地图 / 模式</span>
+        <label class="switch"><input type="checkbox" id="mapOn" onchange="setMatchOpt('map',this.checked)"><span>抽地图</span></label>
+        <label class="switch"><input type="checkbox" id="modeOn" onchange="setMatchOpt('mode',this.checked)"><span>抽模式</span></label>
+      </div>
     </div>
     <p class="hint" id="mirrorHint" style="display:none"></p>
     <div class="btns">
@@ -306,6 +341,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
     </div>
   </div>
 
+  <div class="match" id="matchArea"></div>
   <div class="teams" id="playerArea"></div>
   <div class="empty" id="playerEmpty">还没有抽签，点击「全部重抽」开始</div>
   <div class="panel" style="margin-top:14px">
@@ -313,6 +349,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
       <h2>Ban &amp; Pick</h2>
       <label class="switch"><span id="bpOnText">已关闭</span><input type="checkbox" id="bpOn" onchange="toggleBP(this.checked)"></label>
     </div>
+    <div id="bpBody">
     <div class="limits">
       <span>规则</span>
       <label>Ban 作用于 <select id="bpBanTo" onchange="setCustomRule()"><option value="self">本队</option><option value="opp">对方</option><option value="both">两队</option></select></label>
@@ -326,15 +363,22 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
       <label>任务 Ban <input type="number" min="0" max="10" data-lim="tb"></label>
       <label>任务 Pick <input type="number" min="0" max="4" data-lim="tp"></label>
     </div>
+    <div class="limits" id="bpMM">
+      <span>地图 / 模式</span>
+      <label class="switch"><input type="checkbox" id="bpMMOn" onchange="setBPMM(this.checked)"><span>由两队指定</span></label>
+      <div class="seg" id="bpMapBy"></div>
+    </div>
+    <p class="hint" id="bpMMHint"></p>
     <div class="bp-grid" id="bpGrid"></div>
+    </div>
   </div>
 
 </section>
 
 <!-- ============ 武器池 ============ -->
-<section id="weapons">
+<section id="weapons" class="fold closed">
   <div class="sec-head">
-    <div><h2>武器池</h2><p class="sub">选择抽签用的武器范围。在「全部武器」或「默认武器池」下改动勾选，会自动转为自定义。</p></div>
+    <div><h2 class="fold-title" onclick="toggleFold('weapons')">武器池<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2><p class="sub">选择抽签用的武器范围。在「全部武器」或「默认武器池」下改动勾选，会自动转为自定义。</p></div>
   </div>
   <div class="panel">
     <div class="toolbar">
@@ -356,9 +400,9 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 </section>
 
 <!-- ============ 任务库 ============ -->
-<section id="tasks">
+<section id="tasks" class="fold closed">
   <div class="sec-head">
-    <div><h2>任务库</h2><p class="sub">点击右侧的复制按钮可复制单条任务。修改只保存在当前浏览器。</p></div>
+    <div><h2 class="fold-title" onclick="toggleFold('tasks')">任务库<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2><p class="sub">点击右侧的复制按钮可复制单条任务。修改只保存在当前浏览器。</p></div>
     <button class="btn" type="button" onclick="openAdmin()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20z"/><path d="M13.5 7l3.5 3.5"/></svg>管理任务池</button>
   </div>
   <div class="panel">
@@ -372,7 +416,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 </section>
 </main>
 
-<footer>斯普拉遁3 私房抽签 · 单文件离线可用 · 数据仅保存在本机浏览器</footer>
+<footer>斯普拉遁3 随机武器和任务<br>此网页可离线使用 · 数据仅保存在本机浏览器</footer>
 
 <!-- 选择器（Ban/Pick） -->
 <div class="modal" id="pickerModal" onclick="if(event.target===this)closeModal('pickerModal')">
@@ -446,8 +490,21 @@ const WEAPONS = /*__WEAPONS__*/[];
 const CATS = /*__CATS__*/[];
 const DEFAULT_POOL_NAMES = /*__POOL__*/[];
 const DEFAULT_TASKS = /*__TASKS__*/[];
+/* 地图和模式（图片来自 Inkipedia）：{zh, en, url} / {key, zh, url} */
+const STAGES = /*__STAGES__*/[];
+const MODES = /*__MODES__*/[];
 /* 贴纸风格武器雪碧图、结果图用的涂鸦纹理（由 build.py 注入） */
-const SPRITE_URL = "__SPRITE__";
+const SPRITE_DATA = "__SPRITE__";
+/* 高清武器图的数据有 2MB 多，超过浏览器对单个 CSS 值的长度上限，直接塞进 CSS 变量会被丢弃。
+   所以先转成 blob 地址（很短，仍然完全离线）再使用 */
+const SPRITE_URL = (() => {
+  try {
+    const [head, b64] = SPRITE_DATA.split(',');
+    const bin = atob(b64), arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([arr], {type: head.slice(5, head.indexOf(';'))}));
+  } catch (e) { return SPRITE_DATA; }
+})();
 /* 涂鸦纹理的线条数据：[平移x, 平移y, 旋转, 缩放, 线宽, 路径]（结果图里直接描线，不用 SVG 图片） */
 const DOODLE = /*__DOODLE__*/[];
 document.documentElement.style.setProperty('--sprite', `url("${SPRITE_URL}")`);
@@ -531,10 +588,16 @@ const cfg = (() => {
     poolMode: ['all', 'default', 'custom'].includes(d.poolMode) ? d.poolMode : 'default',
     custom: Array.isArray(d.custom) ? [...new Set(d.custom.filter(okId))] : DEFAULT_POOL.slice(),
     mirror: {w: !!(d.mirror && d.mirror.w), t: !!(d.mirror && d.mirror.t)},
+    mapOn: !!d.mapOn, modeOn: !!d.modeOn,
     bp: {on: false, rule: {ban: 'self', pick: 'opp'}, lim: {wb: 1, wp: 1, tb: 1, tp: 1}, A: emptyBP(), B: emptyBP()}
   };
   const bp = d.bp || {};
   c.bp.on = !!bp.on;
+  // 地图 / 模式由两队指定：mapBy 队选地图，另一队选模式
+  c.bp.mm = !!bp.mm;
+  c.bp.mapBy = bp.mapBy === 'B' ? 'B' : 'A';
+  c.bp.mapPick = Number.isInteger(bp.mapPick) && bp.mapPick >= 0 && bp.mapPick < STAGES.length ? bp.mapPick : null;
+  c.bp.modePick = Number.isInteger(bp.modePick) && bp.modePick >= 0 && bp.modePick < MODES.length ? bp.modePick : null;
   const oldMode = {m1: {ban: 'self', pick: 'opp'}, m2: {ban: 'both', pick: 'self'}}[bp.mode];
   const r = oldMode || bp.rule || {};
   if (TARGETS.includes(r.ban)) c.bp.rule.ban = r.ban;
@@ -558,6 +621,14 @@ let players = (() => {
   return ok ? ps.map((p) => ({weapon: p.weapon, task: p.task, locked: !!p.locked, wPick: ['A', 'B'].includes(p.wPick) ? p.wPick : false, tPick: ['A', 'B'].includes(p.tPick) ? p.tPick : false})) : [];
 })();
 
+/* 本局地图和模式（两队共用）：map / mode 为下标；mapSrc / modeSrc 为指定它的队伍（随机则为 false） */
+let match = (() => {
+  const m = store.get('match', {}) || {};
+  const ok = (v, n) => (Number.isInteger(v) && v >= 0 && v < n ? v : null);
+  return {map: ok(m.map, STAGES.length), mode: ok(m.mode, MODES.length),
+    mapSrc: ['A', 'B'].includes(m.mapSrc) ? m.mapSrc : false, modeSrc: ['A', 'B'].includes(m.modeSrc) ? m.modeSrc : false};
+})();
+function saveMatch() { store.set('match', match); }
 function saveCfg() { store.set('cfg', cfg); }
 function savePlayers() { if (players.length) store.set('players', players); else store.del('players'); }
 function pruneBPTasks() {
@@ -699,8 +770,19 @@ function setLimit(k, v) {
 }
 function removeBP(T, k, idx) { cfg.bp[T][k].splice(idx, 1); saveCfg(); renderBP(); }
 
+function setBPMM(on) { cfg.bp.mm = on; saveCfg(); renderBP(); }
+function setMapBy(T) { cfg.bp.mapBy = T; saveCfg(); renderBP(); }
+function clearMMPick(kind) { cfg.bp[kind + 'Pick'] = null; saveCfg(); renderBP(); }
+const modeBy = () => opp(cfg.bp.mapBy);
 function renderBP() {
   $('bpOn').checked = cfg.bp.on;
+  $('bpBody').style.display = cfg.bp.on ? '' : 'none';   // 关闭时折叠
+  $('bpMMOn').checked = cfg.bp.mm;
+  $('bpMapBy').style.display = cfg.bp.mm ? '' : 'none';
+  $('bpMapBy').innerHTML = ['A', 'B'].map((T) => `<button type="button" class="${cfg.bp.mapBy === T ? 'on' : ''}" onclick="setMapBy('${T}')">${tn(T)}选地图 · ${tn(opp(T))}选模式</button>`).join('');
+  $('bpMMHint').style.display = cfg.bp.mm ? '' : 'none';
+  $('bpMMHint').textContent = !cfg.mapOn && !cfg.modeOn ? '先在上方抽签设置里打开「抽地图」或「抽模式」。'
+    : '地图和模式对两队同时生效，各只选一次；没有选的话照常随机。在「全部重抽」时生效。';
   $('bpOnText').textContent = cfg.bp.on ? '已启用' : '已关闭';
   $('bpBanTo').value = cfg.bp.rule.ban; $('bpPickTo').value = cfg.bp.rule.pick;
   const r = rule();
@@ -720,9 +802,24 @@ function renderBP() {
         <div class="chips">${chips}<button class="add-chip" type="button" ${list.length >= lim ? 'disabled' : ''} onclick="openPicker('${T}','${k}')">＋ 选择</button></div>
       </div>`;
     }).join('');
+    // 地图 / 模式：一队选地图，另一队选模式
+    let mm = '';
+    if (cfg.bp.mm) {
+      const kind = T === cfg.bp.mapBy ? 'map' : 'mode';
+      if (kind === 'map' ? cfg.mapOn : cfg.modeOn) {
+        const v = cfg.bp[kind + 'Pick'];
+        const chip = v === null ? '' : kind === 'map'
+          ? `<span class="chip pick"><img class="pick-chip-img" src="${STAGES[v].url}" alt=""><span>${esc(STAGES[v].zh)}</span><button type="button" title="移除" onclick="clearMMPick('map')">✕</button></span>`
+          : `<span class="chip pick"><img class="pick-chip-ico" src="${MODES[v].url}" alt=""><span>${esc(MODES[v].zh)}</span><button type="button" title="移除" onclick="clearMMPick('mode')">✕</button></span>`;
+        mm = `<div class="bp-row">
+          <div class="bp-label"><span class="k pick">Pick</span> ${kind === 'map' ? '地图' : '模式'}<small>→ 两队</small></div>
+          <div class="chips">${chip}<button class="add-chip" type="button" onclick="openMMPicker('${kind}')">${v === null ? '＋ 选择' : '更换'}</button></div>
+        </div>`;
+      }
+    }
     return `<div class="bp-box" style="--tc:var(--team-${T.toLowerCase()});--tt:var(--team-${T.toLowerCase()}-text)">
       <h3>${tn(T)}的 Ban &amp; Pick <small>${teamRange(T)}</small></h3>
-      ${rows || '<p class="hint">上限都为 0</p>'}
+      ${mm}${rows || (mm ? '' : '<p class="hint">上限都为 0</p>')}
     </div>`;
   }).join('');
 }
@@ -739,8 +836,24 @@ function openPicker(T, k) {
   renderPicker(); openModal('pickerModal');
   setTimeout(() => $('pickerSearch').focus(), 50);
 }
+function openMMPicker(kind) {
+  picker = {mm: kind};
+  const T = kind === 'map' ? cfg.bp.mapBy : modeBy();
+  $('pickerTitle').textContent = `${tn(T)} · 指定${kind === 'map' ? '地图' : '模式'}（两队共用）`;
+  $('pickerSearch').value = '';
+  $('pickerPoolWrap').style.display = 'none';
+  renderPicker(); openModal('pickerModal');
+}
 function renderPicker() {
   if (!picker) return;
+  if (picker.mm) {
+    const kind = picker.mm, cur = cfg.bp[kind + 'Pick'], q = $('pickerSearch').value.trim().toLowerCase();
+    const list = kind === 'map' ? STAGES : MODES;
+    $('pickerList').innerHTML = list.map((s, i) => ({s, i})).filter(({s}) => !q || s.zh.toLowerCase().includes(q) || (s.en || '').toLowerCase().includes(q)).map(({s, i}) =>
+      `<div class="pitem ${cur === i ? 'on' : ''}" onclick="pickMM(${i})"><img class="${kind === 'map' ? 'stage-thumb' : 'mode-thumb'}" src="${s.url}" alt=""><span class="pt">${esc(s.zh)}</span>${s.en ? `<small>${esc(s.en)}</small>` : ''}</div>`).join('');
+    $('pickerCount').textContent = cur === null ? '未选择（随机）' : '已选：' + list[cur].zh;
+    return;
+  }
   const {T, k} = picker;
   const list = cfg.bp[T][k], lim = cfg.bp.lim[k];
   const q = $('pickerSearch').value.trim().toLowerCase();
@@ -763,6 +876,11 @@ function renderPicker() {
   }
   $('pickerList').innerHTML = html || '<div class="empty show">没有匹配项</div>';
   $('pickerCount').textContent = `已选 ${list.length} / ${lim}`;
+}
+function pickMM(i) {
+  const kind = picker.mm;
+  cfg.bp[kind + 'Pick'] = cfg.bp[kind + 'Pick'] === i ? null : i;
+  saveCfg(); renderBP(); closeModal('pickerModal');
 }
 function pickToggle(v) {
   const {T, k} = picker;
@@ -881,6 +999,7 @@ function rerollAll() {
   const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
   if (!idxs.length) { toast('所有玩家都已锁定'); return; }
   report([['w', assign('w', idxs)], ['t', assign('t', idxs)]]);
+  drawMatch(['map', 'mode']);
   renderPlayers(); savePlayers();
 }
 function rerollKind(kind) {
@@ -930,7 +1049,49 @@ function renderMirror() {
 }
 function toggleLock(i) { if (!players[i]) return; players[i].locked = !players[i].locked; renderPlayers(); savePlayers(); }
 function changePlayers() { cfg.count = +$('playerSelect').value; saveCfg(); players = []; renderBP(); renderMirror(); rerollAll(); }
-function clearCards() { players = []; savePlayers(); renderPlayers(); }
+function clearCards() { players = []; savePlayers(); match = {map: null, mode: null, mapSrc: false, modeSrc: false}; saveMatch(); renderPlayers(); }
+/* ===== 本局地图和模式（两队共用，只抽一次） ===== */
+const matchOn = () => cfg.mapOn || cfg.modeOn;
+function randomOther(n, cur) { if (n < 2) return 0; let v; do { v = Math.floor(Math.random() * n); } while (v === cur); return v; }
+/* useBP=true：Ban & Pick 里指定了就用指定的；false：单独换一个随机的 */
+function drawMatch(kinds, useBP = true) {
+  for (const kind of kinds) {
+    const on = kind === 'map' ? cfg.mapOn : cfg.modeOn, n = kind === 'map' ? STAGES.length : MODES.length;
+    if (!on) { match[kind] = null; match[kind + 'Src'] = false; continue; }
+    const pick = cfg.bp[kind + 'Pick'];
+    if (useBP && cfg.bp.on && cfg.bp.mm && pick !== null) {
+      match[kind] = pick; match[kind + 'Src'] = kind === 'map' ? cfg.bp.mapBy : modeBy();
+    } else {
+      match[kind] = randomOther(n, match[kind]); match[kind + 'Src'] = false;
+    }
+  }
+  saveMatch(); renderMatch();
+}
+function setMatchOpt(kind, on) {
+  cfg[kind + 'On'] = on; saveCfg();
+  if (players.length) drawMatch([kind]); else renderMatch();
+  renderBP();
+}
+function renderMatch() {
+  $('mapOn').checked = cfg.mapOn; $('modeOn').checked = cfg.modeOn;
+  const el = $('matchArea'), show = matchOn() && players.length;
+  el.classList.toggle('show', !!show);
+  if (!show) { el.innerHTML = ''; return; }
+  const tag = (src) => (src ? ` <span class="tag pick">${tn(src)}指定</span>` : '');
+  const re = (kind) => `<button class="icon-btn" type="button" title="换一个" onclick="drawMatch(['${kind}'], false)">↻</button>`;
+  let h = '';
+  if (cfg.mapOn && match.map !== null) { const s = STAGES[match.map];
+    h += `<div class="mc-item mc-map"><img src="${s.url}" alt=""><div class="mc-text"><span class="pc-label"><span class="mc-k">本局</span>地图${tag(match.mapSrc)}</span><b>${esc(s.zh)}</b></div>${re('map')}</div>`; }
+  if (cfg.modeOn && match.mode !== null) { const m = MODES[match.mode];
+    h += `<div class="mc-item mc-mode"><img src="${m.url}" alt=""><div class="mc-text"><span class="pc-label"><span class="mc-k">本局</span>模式${tag(match.modeSrc)}</span><b>${esc(m.zh)}</b></div>${re('mode')}</div>`; }
+  el.innerHTML = h;
+  if (!h) el.classList.remove('show');
+}
+/* ===== 折叠区块（武器池、任务库） ===== */
+function toggleFold(id, open) {
+  const s = $(id); if (!s) return;
+  s.classList.toggle('closed', open === undefined ? !s.classList.contains('closed') : !open);
+}
 
 /* 每张卡片自己的墨团：8 位玩家各不相同，两队同位置的卡片也不一样 */
 const CARD_INK = [
@@ -1036,7 +1197,10 @@ function rr(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif';
-const C = {bg: '#111317', card: '#181b20', line: 'rgba(255,255,255,.09)', text: '#eef0f3', muted: '#9aa1ab', faint: '#6f7782', taskBg: 'rgba(255,255,255,.05)', tile: '#2a2f37', A: '#e6f53c', B: '#6a4bff', At: '#e6f53c', Bt: '#a18fff', pick: '#63d97a'};
+/* 结果图配色：跟随网页的深色 / 浅色模式 */
+const C_DARK = {bg: '#111317', card: '#181b20', line: 'rgba(255,255,255,.09)', text: '#eef0f3', sub: '#c9cdd3', muted: '#9aa1ab', faint: '#6f7782', taskBg: 'rgba(255,255,255,.05)', tile: '#2a2f37', A: '#e6f53c', B: '#6a4bff', At: '#e6f53c', Bt: '#a18fff', pick: '#63d97a', glow: 'rgba(10,11,14,.95)', doodle: 'rgba(255,255,255,.055)'};
+const C_LIGHT = {bg: '#f4f5f7', card: '#ffffff', line: 'rgba(0,0,0,.09)', text: '#1c1f24', sub: '#4b5260', muted: '#6b7280', faint: '#9aa1ab', taskBg: '#f0f2f5', tile: '#dde2e8', A: '#d9e82a', B: '#5c38f8', At: '#7c8700', Bt: '#5c38f8', pick: '#2b8a3e', glow: 'rgba(255,255,255,.95)', doodle: 'rgba(0,0,0,.05)'};
+let C = C_DARK;
 /* 墨水图片：加载一次；上色后的结果按颜色缓存 */
 let inkImgs = null;
 function loadInk() {
@@ -1067,17 +1231,17 @@ function drawSplat(ctx, sp, cx, cy, size, rot, color, alpha) {
 }
 /* 涂鸦纹理平铺块：用 Path2D 直接描线。
    注意不要把 SVG 图片画进画布——Safari 和部分手机浏览器会因此禁止导出图片 */
-let doodleTile = null;
+const doodleTiles = {};
 function getDoodleTile() {
-  if (doodleTile) return doodleTile;
+  if (doodleTiles[C.doodle]) return doodleTiles[C.doodle];
   const R = 2, c = document.createElement('canvas'); c.width = c.height = 320 * R;
   const g = c.getContext('2d'); g.scale(R, R);
-  g.strokeStyle = 'rgba(255,255,255,.055)'; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = C.doodle; g.lineCap = 'round'; g.lineJoin = 'round';
   for (const [tx, ty, rot, sc, w, d] of DOODLE) {
     g.save(); g.translate(tx, ty); g.rotate(rot * Math.PI / 180); g.scale(sc, sc);
     g.lineWidth = w; g.stroke(new Path2D(d)); g.restore();
   }
-  doodleTile = c; return c;
+  doodleTiles[C.doodle] = c; return c;
 }
 function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
 function bpSummary() {
@@ -1089,6 +1253,10 @@ function bpSummary() {
     out.push(`${tn(T)} ${KIND_INFO[k].k} ${KIND_INFO[k].what}（→ ${target}）：` + l.map((x) => (k[0] === 'w' ? W(x).n : x)).join('、'));
   }
   if (out.length) { const r = rule(); out.unshift(`规则：Ban → ${TARGET_NAME[r.ban]}，Pick → ${TARGET_NAME[r.pick]}`); }
+  if (cfg.bp.mm) {
+    if (cfg.mapOn && cfg.bp.mapPick !== null) out.push(`${tn(cfg.bp.mapBy)} 指定地图：${STAGES[cfg.bp.mapPick].zh}`);
+    if (cfg.modeOn && cfg.bp.modePick !== null) out.push(`${tn(modeBy())} 指定模式：${MODES[cfg.bp.modePick].zh}`);
+  }
   return out;
 }
 /* 沿一条边铺边框条：strip 沿 +x 方向，边框线对齐 y=0，墨花在外侧。
@@ -1151,6 +1319,7 @@ function drawPanel(ctx, frames, r, edges, color, ext = 0) {
   } catch (e) { console.warn(e); }
 }
 async function drawResult(maxScale = 2) {
+  C = document.documentElement.dataset.theme === 'light' ? C_LIGHT : C_DARK;
   const img = await loadSprite();
   const ink = await loadInk();
   const INK = ink.splats.length ? ink.splats : [];
@@ -1169,7 +1338,12 @@ async function drawResult(maxScale = 2) {
   players.forEach((_, i) => cols[teamOf(i, n)].push(i));
   const TOP_GAP = 76, FPAD = 20;   // 队名到卡片的距离；边框线离卡片的距离
   const colH = (T) => TOP_GAP + cols[T].reduce((s, i) => s + measured[i].h + 16, 0) + 56;
-  const HEADER = 150;
+  // 本局地图 / 模式横条：两队共用，只画一次
+  const showMap = cfg.mapOn && match.map !== null, showMode = cfg.modeOn && match.mode !== null;
+  const MATCH_H = showMap || showMode ? 150 : 0;
+  const HEADER = 150 + MATCH_H;
+  const loadImg = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  const [mapImg, modeImg] = await Promise.all([showMap ? loadImg(STAGES[match.map].url) : null, showMode ? loadImg(MODES[match.mode].url) : null]);
   ctx.font = `400 20px ${FONT}`;
   const bpLines = bpSummary().flatMap((l) => wrap(ctx, l, Wd - M * 2 - 44));
   const BP_H = bpLines.length ? 22 + 30 + bpLines.length * 30 + 22 + 16 : 0;
@@ -1185,14 +1359,37 @@ async function drawResult(maxScale = 2) {
     ctx.save(); ctx.fillStyle = pat; ctx.fillRect(0, 0, Wd, H); ctx.restore();
   } catch (e) { console.warn(e); }
   // 标题
-  const glow = (on) => { ctx.shadowColor = on ? 'rgba(10,11,14,.95)' : 'transparent'; ctx.shadowBlur = on ? 14 : 0; };
+  const glow = (on) => { ctx.shadowColor = on ? C.glow : 'transparent'; ctx.shadowBlur = on ? 14 : 0; };
   glow(true);
   ctx.fillStyle = C.text; ctx.font = `900 50px ${FONT}`; ctx.textBaseline = 'alphabetic';
   ctx.fillText('斯普拉遁3 私房抽签', M, 82);
-  ctx.fillStyle = '#c9cdd3'; ctx.font = `500 20px ${FONT}`;
+  ctx.fillStyle = C.sub; ctx.font = `500 20px ${FONT}`;
   const modeName = {all: '全部武器', default: '默认武器池', custom: '自定义武器池'}[cfg.poolMode];
   ctx.fillText(`${todayStr()} · ${n} 人 · ${modeName}（${poolIds().length} 把）` + (mirrorOn() ? ` · 对位镜像：${mirrorText()}` : ''), M, 118);
   glow(false);
+  if (MATCH_H) {
+    const y0 = 150, h = MATCH_H - 26, x0 = M - 20, w = Wd - (M - 20) * 2;
+    ctx.fillStyle = C.card; rr(ctx, x0, y0, w, h, 18); ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1; rr(ctx, x0 + .5, y0 + .5, w - 1, h - 1, 18); ctx.stroke();
+    const tag = (src) => (src ? `${tn(src)}指定` : '');
+    let x = x0 + 16;
+    const item = (img, iw, ih, label, name, src, fit) => {
+      if (img) {
+        ctx.save(); rr(ctx, x, y0 + (h - ih) / 2, iw, ih, 12); ctx.clip();
+        if (fit) { const s = Math.min(iw / img.naturalWidth, ih / img.naturalHeight), dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+          ctx.drawImage(img, x + (iw - dw) / 2, y0 + (h - dh) / 2, dw, dh); }
+        else ctx.drawImage(img, x, y0 + (h - ih) / 2, iw, ih);
+        ctx.restore();
+      }
+      const tx = x + iw + 18;
+      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText(label, tx, y0 + h / 2 - 12);
+      if (src) { const lw = ctx.measureText(label).width; ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(tag(src), tx + lw + 10, y0 + h / 2 - 12); }
+      ctx.fillStyle = C.text; ctx.font = `900 32px ${FONT}`; ctx.fillText(name, tx, y0 + h / 2 + 26);
+      return tx + Math.max(ctx.measureText(name).width, 120) + 40;
+    };
+    if (showMap) x = item(mapImg, 176, 99, '本局地图', STAGES[match.map].zh, match.mapSrc, false);
+    if (showMode) { if (showMap) x = Math.max(x, x0 + w / 2 + 20); item(modeImg, 88, 88, '本局模式', MODES[match.mode].zh, match.modeSrc, true); }
+  }
   // 边框：两队卡片拼成一个大长方形。左块 Alpha 黄、右块 Beta 紫，边框线以内填满队伍颜色；
   // 中间不画分隔框——紫色块的左边框线带着墨花直接溅进黄色块里
   if (ink.frames.length >= 3) {
@@ -1259,12 +1456,12 @@ async function drawResult(maxScale = 2) {
     ctx.fillStyle = C.card; rr(ctx, M, y, Wd - M * 2, h, 16); ctx.fill();
     ctx.strokeStyle = C.line; rr(ctx, M + .5, y + .5, Wd - M * 2 - 1, h - 1, 16); ctx.stroke();
     ctx.fillStyle = C.text; ctx.font = `800 24px ${FONT}`; ctx.fillText('Ban & Pick', M + 22, y + 22 + 24);
-    ctx.fillStyle = '#c9cdd3'; ctx.font = `400 20px ${FONT}`;
+    ctx.fillStyle = C.sub; ctx.font = `400 20px ${FONT}`;
     bpLines.forEach((l, k) => ctx.fillText(l, M + 22, y + 22 + 30 + 24 + k * 30));
     y += BP_H;
   }
   glow(true);
-  ctx.fillStyle = '#c9cdd3'; ctx.font = `500 18px ${FONT}`; ctx.textAlign = 'center';
+  ctx.fillStyle = C.sub; ctx.font = `500 18px ${FONT}`; ctx.textAlign = 'center';
   ctx.fillText('斯普拉遁3 私房抽签 · 祝玩得开心', Wd / 2, H - 26);
   glow(false);
   const blob = await canvasToBlob(cv);
@@ -1341,6 +1538,8 @@ async function copyResultImage() {
 function resultText() {
   const n = players.length;
   const out = [`斯普拉遁3 私房抽签 ${todayStr()}` + (mirrorOn() ? `（对位镜像：${mirrorText()}）` : '')];
+  if (cfg.mapOn && match.map !== null) out.push(`地图：${STAGES[match.map].zh}` + (match.mapSrc ? `（${tn(match.mapSrc)}指定）` : ''));
+  if (cfg.modeOn && match.mode !== null) out.push(`模式：${MODES[match.mode].zh}` + (match.modeSrc ? `（${tn(match.modeSrc)}指定）` : ''));
   for (const T of ['A', 'B']) {
     out.push('', `【${tn(T)}】`);
     players.forEach((p, i) => {
@@ -1374,7 +1573,11 @@ document.querySelectorAll('[data-lim]').forEach((el) => el.addEventListener('cha
 $('playerSelect').value = cfg.count;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['pickerModal', 'resultModal', 'adminModal'].forEach(closeModal); });
 addEventListener('scroll', () => $('toTop').classList.toggle('show', scrollY > 500), {passive: true});
-renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers();
+renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch();
+// 右上角跳到武器池 / 任务库时自动展开
+document.querySelectorAll('.top nav a[href="#weapons"], .top nav a[href="#tasks"]').forEach((a) =>
+  a.addEventListener('click', () => toggleFold(a.getAttribute('href').slice(1), true)));
+if (['#weapons', '#tasks'].includes(location.hash)) { toggleFold(location.hash.slice(1), true); setTimeout(() => $(location.hash.slice(1)).scrollIntoView(), 0); }
 </script>
 </body>
 </html>
