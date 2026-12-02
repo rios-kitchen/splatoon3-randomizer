@@ -99,6 +99,10 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .btn:hover{background:var(--surface-2)}
 .btn.primary{background:var(--btn-primary-bg);color:var(--btn-primary-fg);border-color:var(--btn-primary-bg)}
 .btn.primary:hover{opacity:.88}
+/* 主按钮（全部重抽）更大更粗；次要高亮按钮（复制抽取结果）用强调色描边 + 浅底 */
+.btns .btn.primary{height:38px;padding:0 18px;font-weight:700;font-size:14.5px}
+.btn.accent{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.btn.accent:hover{background:color-mix(in srgb,var(--accent) 20%,transparent)}
 .btn.ghost{border-color:transparent;color:var(--muted)}
 .btn.ghost:hover{color:var(--text)}
 .btn.sm{height:28px;padding:0 10px;font-size:12.5px}
@@ -350,7 +354,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
       <button class="btn primary" type="button" onclick="rerollAll()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="8.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="8.5" cy="15.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/></svg>全部重抽</button>
       <button class="btn" type="button" onclick="rerollKind('w')">只换武器</button>
       <button class="btn" type="button" onclick="rerollKind('t')">只换任务</button>
-      <button class="btn" type="button" onclick="openResult()">复制抽取结果</button>
+      <button class="btn accent" type="button" onclick="openResult()">复制抽取结果</button>
       <button class="btn ghost" type="button" onclick="clearCards()">清空</button>
     </div>
   </div>
