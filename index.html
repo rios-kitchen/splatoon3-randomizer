@@ -325,7 +325,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 <!-- ============ 抽签 ============ -->
 <section id="draw">
   <div class="sec-head">
-    <div><h1>私房随机抽签</h1><p class="sub" id="stats"></p></div>
+    <div><h1>随机武器、任务、地图</h1><p class="sub" id="stats"></p></div>
   </div>
 
   <div class="panel">
@@ -1446,6 +1446,73 @@ function drawPanel(ctx, frames, r, edges, color, ext = 0) {
     if (edges.right) edge(T.right, side, h, 0, h);
   } catch (e) { console.warn(e); }
 }
+/* ===== 自绘波浪边框（结果图） =====
+   圆角长方形的整圈边缘叠加两层正弦波，得到柔和起伏、首尾相接的波浪轮廓；
+   再沿边缘随机点缀抠出来的墨汁素材，底边挂几处滴墨 */
+function wavyOutline(x0, y0, x1, y1, R, A) {
+  // 沿圆角长方形周长采样：点 + 朝外法线
+  const pts = [], step = 4;
+  const seg = (ax, ay, bx, by, nx, ny) => {
+    const len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(len / step));
+    for (let i = 0; i < n; i++) { const t = i / n; pts.push([ax + (bx - ax) * t, ay + (by - ay) * t, nx, ny]); }
+  };
+  const arc = (cx, cy, a0) => {
+    const n = Math.max(2, Math.round((Math.PI / 2 * R) / step));
+    for (let i = 0; i < n; i++) { const a = a0 + (Math.PI / 2) * (i / n); pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R, Math.cos(a), Math.sin(a)]); }
+  };
+  seg(x0 + R, y0, x1 - R, y0, 0, -1); arc(x1 - R, y0 + R, -Math.PI / 2);
+  seg(x1, y0 + R, x1, y1 - R, 1, 0); arc(x1 - R, y1 - R, 0);
+  seg(x1 - R, y1, x0 + R, y1, 0, 1); arc(x0 + R, y1 - R, Math.PI / 2);
+  seg(x0, y1 - R, x0, y0 + R, -1, 0); arc(x0 + R, y0 + R, Math.PI);
+  // 周长上叠加两层波，周期取整，保证首尾相接
+  const P = pts.length * step;
+  const l1 = P / Math.max(1, Math.round(P / (130 + Math.random() * 50))), l2 = P / Math.max(1, Math.round(P / (48 + Math.random() * 20)));
+  const p1 = Math.random() * 6.28, p2 = Math.random() * 6.28;
+  return pts.map(([x, y, nx, ny], i) => {
+    const s = i * step, w = A * (0.72 * Math.sin(2 * Math.PI * s / l1 + p1) + 0.28 * Math.sin(2 * Math.PI * s / l2 + p2));
+    return {x: x + nx * w, y: y + ny * w, nx, ny};
+  });
+}
+function drawWavyPanel(ctx, r, color, splats, drip, opts = {}) {
+  try {
+    const A = 9, R = 28;
+    const outline = wavyOutline(r.x0, r.y0, r.x1, r.y1, R, A);
+    ctx.save(); ctx.fillStyle = color; ctx.beginPath();
+    outline.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+    // 只在“露在外面”的边上点缀（open 的一侧会被另一块盖住，不放）
+    const visible = (p) => !(opts.openRight && p.nx > 0.5);
+    const cand = outline.filter(visible);
+    const per = cand.length * 4;
+    const count = Math.round(per / 210);
+    for (let k = 0; k < count && splats.length; k++) {
+      const p = cand[Math.floor(Math.random() * cand.length)];
+      const size = Math.random() < 0.25 ? 120 + Math.random() * 70 : 50 + Math.random() * 60;
+      const off = size * (0.08 + Math.random() * 0.14);   // 大部分露在边框外侧
+      drawSplat(ctx, splats[Math.floor(Math.random() * splats.length)], p.x + p.nx * off, p.y + p.ny * off, size, Math.random() * 6.28, color, 1);
+    }
+    // 一两处对方的墨水：溅在本队区域的边上，略往里
+    if (opts.foe && splats.length) {
+      const n = 1 + Math.floor(Math.random() * 2);
+      for (let k = 0; k < n; k++) {
+        const p = cand[Math.floor((k + 0.15 + Math.random() * 0.7) / n * cand.length)];
+        const size = 70 + Math.random() * 60, off = -size * (0.05 + Math.random() * 0.15);
+        drawSplat(ctx, splats[Math.floor(Math.random() * splats.length)], p.x + p.nx * off, p.y + p.ny * off, size, Math.random() * 6.28, opts.foe, 1);
+      }
+    }
+    // 底边挂几处滴墨
+    if (drip) {
+      const bottom = outline.filter((p) => p.ny > 0.9 && visible(p));
+      const n = 2 + Math.floor(Math.random() * 2);
+      for (let k = 0; k < n && bottom.length; k++) {
+        const p = bottom[Math.floor((k + 0.2 + Math.random() * 0.6) / n * bottom.length)];
+        const dw = 70 + Math.random() * 50, dh = dw * drip.naturalHeight / drip.naturalWidth;
+        ctx.save(); ctx.translate(p.x, p.y - dh * 0.32); if (Math.random() < 0.5) ctx.scale(-1, 1);
+        ctx.drawImage(tinted(drip, color), -dw / 2, 0, dw, dh); ctx.restore();
+      }
+    }
+  } catch (e) { console.warn(e); }
+}
 async function drawResult(maxScale = 2) {
   C = document.documentElement.dataset.theme === 'light' ? C_LIGHT : C_DARK;
   const img = await loadSprite();
@@ -1490,7 +1557,7 @@ async function drawResult(maxScale = 2) {
   const glow = (on) => { ctx.shadowColor = on ? C.glow : 'transparent'; ctx.shadowBlur = on ? 14 : 0; };
   glow(true);
   ctx.fillStyle = C.text; ctx.font = `900 50px ${FONT}`; ctx.textBaseline = 'alphabetic';
-  ctx.fillText('斯普拉遁3 私房抽签', M, 82);
+  ctx.fillText('斯普拉遁3 随机武器和任务', M, 82);
   ctx.fillStyle = C.sub; ctx.font = `500 20px ${FONT}`;
   const modeName = {all: '全部武器', default: '默认武器池', custom: '自定义武器池'}[cfg.poolMode];
   ctx.fillText(`${todayStr()} · ${n} 人 · ${modeName}（${poolIds().length} 把）` + (mirrorOn() ? ` · 对位镜像：${mirrorText()}` : ''), M, 118);
@@ -1520,12 +1587,19 @@ async function drawResult(maxScale = 2) {
   }
   // 边框：两队卡片拼成一个大长方形。左块 Alpha 黄、右块 Beta 紫，边框线以内填满队伍颜色；
   // 中间不画分隔框——紫色块的左边框线带着墨花直接溅进黄色块里
-  if (ink.frames.length >= 3) {
+  // FRAME_STYLE：'wavy' = 自绘波浪边框 + 点缀墨汁；'strip' = 抠图边框条拼接（旧方案，保留以便切回）
+  const FRAME_STYLE = 'wavy';
+  {
     const top = HEADER + TOP_GAP - FPAD;
     const bottom = HEADER + Math.max(colH('A'), colH('B')) - 56 - 16 + FPAD;
     const xm = M + colW + GAP / 2;
-    drawPanel(ctx, ink.frames, {x0: M - FPAD, y0: top, x1: xm, y1: bottom}, {left: 1, right: 0}, C.A, 70);
-    drawPanel(ctx, ink.frames, {x0: xm, y0: top, x1: Wd - M + FPAD, y1: bottom}, {left: 1, right: 1}, C.B);
+    if (FRAME_STYLE === 'wavy') {
+      drawWavyPanel(ctx, {x0: M - FPAD, y0: top, x1: xm + 60, y1: bottom}, C.A, INK, ink.drip, {openRight: true, foe: C.B});
+      drawWavyPanel(ctx, {x0: xm, y0: top, x1: Wd - M + FPAD, y1: bottom}, C.B, INK, ink.drip, {foe: C.A});
+    } else if (ink.frames.length >= 3) {
+      drawPanel(ctx, ink.frames, {x0: M - FPAD, y0: top, x1: xm, y1: bottom}, {left: 1, right: 0}, C.A, 70);
+      drawPanel(ctx, ink.frames, {x0: xm, y0: top, x1: Wd - M + FPAD, y1: bottom}, {left: 1, right: 1}, C.B);
+    }
   }
   // 两队
   for (const T of ['A', 'B']) {
@@ -1590,7 +1664,7 @@ async function drawResult(maxScale = 2) {
   }
   glow(true);
   ctx.fillStyle = C.sub; ctx.font = `500 18px ${FONT}`; ctx.textAlign = 'center';
-  ctx.fillText('斯普拉遁3 私房抽签 · 祝玩得开心', Wd / 2, H - 26);
+  ctx.fillText('加鱿，祝玩得开心', Wd / 2, H - 26);
   glow(false);
   const blob = await canvasToBlob(cv);
   cv.width = cv.height = 0;  // 立即释放画布内存，避免连续生成时超出手机浏览器的限制
