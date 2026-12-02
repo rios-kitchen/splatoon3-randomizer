@@ -549,7 +549,8 @@ const SPLATS = /*__SPLATS__*/[];
 const DRIP_URL = /*__DRIP__*/"";
 /* 边框条：{url, anchor, down, inner}。anchor = 边框线高度；inner = 边框线内侧边缘逐列高度（0~1）。前两条墨花朝上，第三条朝下 */
 const FRAMES = /*__FRAMES__*/[];
-['1', '2', '3', '4'].forEach((k, i) => document.documentElement.style.setProperty('--splat-' + k, `url("${SPLATS[i % SPLATS.length]}")`));
+SPLATS.forEach((u, i) => document.documentElement.style.setProperty('--splat-' + (i + 1), `url("${u}")`));
+for (let i = SPLATS.length; i < 4; i++) document.documentElement.style.setProperty('--splat-' + (i + 1), `url("${SPLATS[i % SPLATS.length]}")`);
 document.documentElement.style.setProperty('--drip-1', `url("${DRIP_URL}")`);
 
 /* ================= 工具 ================= */
@@ -656,7 +657,7 @@ let players = (() => {
   const ps = store.get('players', null);
   if (!Array.isArray(ps) || ps.length !== cfg.count) return [];
   const ok = ps.every((p) => p && Number.isInteger(p.weapon) && p.weapon >= 1 && p.weapon <= WEAPONS.length && typeof p.task === 'string');
-  return ok ? ps.map((p) => ({weapon: p.weapon, task: p.task, locked: !!p.locked, wPick: ['A', 'B'].includes(p.wPick) ? p.wPick : false, tPick: ['A', 'B'].includes(p.tPick) ? p.tPick : false})) : [];
+  return ok ? ps.map((p) => ({weapon: p.weapon, task: p.task, locked: !!p.locked, wPick: ['A', 'B'].includes(p.wPick) ? p.wPick : false, tPick: ['A', 'B'].includes(p.tPick) ? p.tPick : false, ink: validInk(p.ink) ? p.ink : randInk()})) : [];
 })();
 
 /* 本局地图和模式（两队共用）：map / mode 为下标；mapSrc / modeSrc 为指定它的队伍（随机则为 false） */
@@ -936,7 +937,7 @@ function pickToggle(v) {
 }
 
 /* ================= 抽签 ================= */
-function newPlayer() { return {weapon: null, task: null, locked: false, wPick: false, tPick: false}; }
+function newPlayer() { return {weapon: null, task: null, locked: false, wPick: false, tPick: false, ink: randInk()}; }
 function ensurePlayers() {
   cfg.count = +$('playerSelect').value;
   if (players.length !== cfg.count) players = Array.from({length: cfg.count}, newPlayer);
@@ -1037,6 +1038,7 @@ function rerollAll() {
   const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
   if (!idxs.length) { toast('所有玩家都已锁定'); return; }
   report([['w', assign('w', idxs)], ['t', assign('t', idxs)]]);
+  idxs.forEach((i) => { players[i].ink = randInk(); });
   drawMatch(['map', 'mode']);
   renderPlayers(); savePlayers();
 }
@@ -1046,6 +1048,7 @@ function rerollKind(kind) {
   const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
   if (!idxs.length) { toast('所有玩家都已锁定'); return; }
   report([[kind, assign(kind, idxs)]]);
+  idxs.forEach((i) => { players[i].ink = randInk(); });
   renderPlayers(); savePlayers();
 }
 function rerollOne(i, kind) {
@@ -1064,7 +1067,7 @@ function rerollOne(i, kind) {
   if (!cand.length) cand = pool.filter((x) => !others.has(x));
   if (!cand.length) cand = pool;
   const x = pickOne(cand);
-  u.forEach((k) => { players[k][key] = x; players[k][kind === 'w' ? 'wPick' : 'tPick'] = false; });
+  u.forEach((k) => { players[k][key] = x; players[k][kind === 'w' ? 'wPick' : 'tPick'] = false; players[k].ink = randInk(); });
   renderPlayers(); savePlayers();
 }
 function resetSingle(i) {
@@ -1151,12 +1154,49 @@ function renderMatch() {
   el.innerHTML = h;
   if (!h) el.classList.remove('show');
 }
+/* ===== 网页两侧的大墨水：每次打开 / 刷新网页随机排布 =====
+   每侧 5 团，大小分五档（特大 / 大 / 中 / 小 / 很小），高度、形状、角度、颜色随机；每侧黄紫都有。
+   CSS 里的固定排布只在脚本出错时作为后备 */
+function randomizeSideInk() {
+  const SIZES = [
+    {w: 'clamp(300px,58vh,580px)', x: [-230, -170]},
+    {w: 'clamp(220px,38vh,380px)', x: [-130, -90]},
+    {w: 'clamp(150px,26vh,260px)', x: [-90, -50]},
+    {w: 'clamp(90px,14vh,150px)', x: [-40, -10]},
+    {w: 'clamp(40px,6vh,70px)', x: [0, 30]},
+  ];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  document.querySelectorAll('.ink-side').forEach((side) => {
+    const items = [...side.querySelectorAll('i')];
+    const sizes = shuffle(SIZES);
+    // 高度：把 -8% ~ 88% 分成 5 段，每段里随机，保证上下分散
+    const slots = shuffle([0, 1, 2, 3, 4]);
+    // 颜色：先保证黄紫各一，其余随机
+    const colors = shuffle(['a', 'b', Math.random() < 0.5 ? 'a' : 'b', Math.random() < 0.5 ? 'a' : 'b', Math.random() < 0.5 ? 'a' : 'b']);
+    items.forEach((el, k) => {
+      const sz = sizes[k % sizes.length], slot = slots[k % 5];
+      el.style.top = rnd(-8 + slot * 19.2, -8 + slot * 19.2 + 14).toFixed(1) + '%';
+      el.style.width = sz.w;
+      el.style.setProperty('--x', Math.round(rnd(sz.x[0], sz.x[1])) + 'px');
+      el.style.setProperty('--c', `var(--team-${colors[k % 5]})`);
+      el.style.setProperty('--m', `var(--splat-${1 + Math.floor(Math.random() * Math.max(1, SPLATS.length))})`);
+      el.style.transform = `rotate(${Math.round(rnd(0, 360))}deg)`;
+    });
+  });
+}
 /* ===== 折叠区块（武器池、任务库） ===== */
 function toggleFold(id, open) {
   const s = $(id); if (!s) return;
   s.classList.toggle('closed', open === undefined ? !s.classList.contains('closed') : !open);
 }
 
+/* 卡片墨水：每次抽签随机生成。m = 第几种墨汁，s = 大小，r = 角度，x / y = 墨团往卡片右下角外露出的距离（负数） */
+function randInk() {
+  const big = Math.random() < 0.3, s = Math.round(big ? 200 + Math.random() * 70 : 80 + Math.random() * 110);
+  return {m: 1 + Math.floor(Math.random() * Math.max(1, SPLATS.length)), s, r: Math.round(Math.random() * 360),
+    x: -Math.round(s * (0.12 + Math.random() * 0.3)), y: -Math.round(s * (0.12 + Math.random() * 0.3))};
+}
+function validInk(c) { return c && Number.isInteger(c.m) && c.m >= 1 && c.m <= Math.max(1, SPLATS.length) && c.s > 0; }
 /* 每张卡片自己的墨团：8 位玩家各不相同，两队同位置的卡片也不一样 */
 const CARD_INK = [
   {m: 1, s: 150, r: -12, x: -34, y: -40}, {m: 3, s: 220, r: 40, x: -80, y: -70},
@@ -1164,7 +1204,7 @@ const CARD_INK = [
   {m: 2, s: 240, r: -50, x: -96, y: -82}, {m: 4, s: 120, r: 120, x: -26, y: -30},
   {m: 1, s: 180, r: 200, x: -50, y: -66}, {m: 3, s: 90, r: -100, x: -12, y: -20},
 ];
-const cardInkStyle = (i) => { const c = CARD_INK[i % CARD_INK.length]; return `--sm:var(--splat-${c.m});--ss:${c.s}px;--sr:${c.r}deg;--sx:${c.x}px;--sy:${c.y}px`; };
+const cardInkStyle = (i) => { const c = (players[i] && validInk(players[i].ink)) ? players[i].ink : CARD_INK[i % CARD_INK.length]; return `--sm:var(--splat-${c.m});--ss:${c.s}px;--sr:${c.r}deg;--sx:${c.x}px;--sy:${c.y}px`; };
 function playerCard(p, i) {
   const T = teamOf(i);
   const w = W(p.weapon);
@@ -1556,9 +1596,9 @@ async function drawResult(maxScale = 2) {
       const p = players[i], m = measured[i], w = W(p.weapon);
       ctx.save(); rr(ctx, x, y, colW, m.h, 16); ctx.clip();
       ctx.fillStyle = C.card; ctx.fillRect(x, y, colW, m.h);
-      // 卡片里的墨团按玩家序号取，8 位玩家各不相同
-      const ci = CARD_INK[i % CARD_INK.length], cs = ci.s * 1.6;
-      if (INK.length) drawSplat(ctx, INK[(i * 5 + 1) % INK.length], x + colW - cs * 0.23, y + m.h - cs * 0.2, cs, ci.r * Math.PI / 180, C[T], 0.2);
+      // 卡片里的墨团：用这位玩家当前的墨水（形状、大小、角度、位置和网页上一致）
+      const ci = validInk(p.ink) ? p.ink : CARD_INK[i % CARD_INK.length], cs = ci.s * 1.6;
+      if (INK.length) drawSplat(ctx, INK[(ci.m - 1) % INK.length], x + colW - cs / 2 - ci.x * 1.6, y + m.h - cs / 2 - ci.y * 1.6, cs, ci.r * Math.PI / 180, C[T], 0.2);
       ctx.fillStyle = C[T]; ctx.fillRect(x, y, 6, m.h);
       ctx.restore();
       ctx.strokeStyle = C.line; ctx.lineWidth = 1; rr(ctx, x + .5, y + .5, colW - 1, m.h - 1, 16); ctx.stroke();
@@ -1712,6 +1752,7 @@ $('playerSelect').value = cfg.count;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['pickerModal', 'resultModal', 'adminModal'].forEach(closeModal); });
 addEventListener('scroll', () => $('toTop').classList.toggle('show', scrollY > 500), {passive: true});
 renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch(); renderStagePools();
+randomizeSideInk();
 // 右上角跳到武器池 / 任务库时自动展开
 document.querySelectorAll('.top nav a[href="#weapons"], .top nav a[href="#stagesSec"], .top nav a[href="#tasks"]').forEach((a) =>
   a.addEventListener('click', () => toggleFold(a.getAttribute('href').slice(1), true)));
