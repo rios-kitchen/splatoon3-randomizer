@@ -156,9 +156,321 @@ def blob_splat(seed, size=SIZE):
     return {'d': d, 's': ''}
 
 
+def _teardrop(hx, hy, r, ang, tail):
+    """水滴形：圆头在 (hx,hy)，尖尾朝 ang+π 方向拖出 tail 长度"""
+    ca, sa = math.cos(ang), math.sin(ang)
+    tx, ty = hx - ca * (r + tail), hy - sa * (r + tail)
+    L = r + tail
+    phi = math.asin(min(0.99, r / L))
+    # 两个切点
+    p1 = (hx + r * math.cos(ang + math.pi / 2 + phi), hy + r * math.sin(ang + math.pi / 2 + phi))
+    p2 = (hx + r * math.cos(ang - math.pi / 2 - phi), hy + r * math.sin(ang - math.pi / 2 - phi))
+    return 'M%s %sL%s %sA%s %s 0 1 0 %s %sZ' % (_f(tx), _f(ty), _f(p1[0]), _f(p1[1]), _f(r), _f(r), _f(p2[0]), _f(p2[1]))
+
+
+def _tendril(cx, cy, ang, r0, length, wb, wn, rb, bend):
+    """流动的墨柱：一条连续的轮廓——根部粗、中段收腰、末端平滑鼓成圆头墨珠，略带弯曲"""
+    ca, sa = math.cos(ang), math.sin(ang)
+    nx, ny = -sa, ca
+    L = length - r0
+    sc = L - rb                                  # 墨珠圆心所在位置
+
+    def width(t):
+        sp = t * L
+        neck = wn + (wb - wn) * max(0.0, 1 - sp / sc) ** 2
+        bulb = rb * math.sqrt(max(0.0, 1 - ((sp - sc) / rb) ** 2))
+        return max(neck if sp <= sc else 0, bulb)
+
+    def center(t):
+        off = bend * (math.sin(t * math.pi) * 0.6 + t * 0.4)
+        dist = r0 + t * L
+        return cx + ca * dist + nx * off, cy + sa * dist + ny * off
+
+    n = 18
+    left, right = [], []
+    for k in range(n + 1):
+        t = k / n
+        x, y = center(t)
+        w = max(width(t), 0.3)
+        left.append((x + nx * w, y + ny * w))
+        right.append((x - nx * w, y - ny * w))
+    tip = center(1.0)
+    return [_smooth(left + [tip] + list(reversed(right)))]
+
+
+def flow_splat(seed, size=SIZE):
+    """流动型：朝一个方向泼出去的墨。墨团拉长、墨柱集中在前方并收腰鼓头、
+    沿飞溅方向排一串越来越小的水滴形墨点，前方散些墨雾"""
+    rng = random.Random(seed)
+    c = size / 2
+    th = rng.uniform(0, 2 * math.pi)          # 泼出去的方向
+    ct, st = math.cos(th), math.sin(th)
+    R = size * rng.uniform(0.15, 0.18)
+    # 墨团中心往后挪，给前方的飞溅留空间
+    cx, cy = c - ct * size * 0.1, c - st * size * 0.1
+    d = []
+    # 拉长的主墨团：沿方向排几团
+    for k in range(5):
+        f = k / 4
+        d.append(_blob(cx + ct * R * 1.15 * f, cy + st * R * 1.15 * f, R * (1 - 0.3 * f) * rng.uniform(0.9, 1.1), rng, 0.14, 36))
+    for _ in range(rng.randint(2, 3)):        # 侧面鼓包
+        a = th + rng.choice([-1, 1]) * rng.uniform(0.9, 2.2)
+        d.append(_blob(cx + math.cos(a) * R * 0.7, cy + math.sin(a) * R * 0.7, R * rng.uniform(0.35, 0.5), rng, 0.12, 24))
+    # 前方的流动墨柱
+    n = rng.randint(4, 7)
+    for k in range(n):
+        a = th + (k / max(1, n - 1) - 0.5) * rng.uniform(1.6, 2.4) + rng.uniform(-0.12, 0.12)
+        length = size * rng.uniform(0.28, 0.44) * (1.15 - 0.35 * abs(math.sin((a - th))))
+        wb = size * rng.uniform(0.035, 0.06)
+        wn = wb * rng.uniform(0.25, 0.4)
+        rb = wb * rng.uniform(0.75, 1.15)
+        d += _tendril(cx, cy, a, R * 0.5, length, wb, wn, rb, size * rng.uniform(-0.04, 0.04))
+    # 后方几根短小的墨柱
+    for _ in range(rng.randint(1, 3)):
+        a = th + math.pi + rng.uniform(-1.0, 1.0)
+        wb = size * rng.uniform(0.02, 0.03)
+        d += _tendril(cx, cy, a, R * 0.5, R * rng.uniform(1.25, 1.6), wb, wb * 0.45, wb * 1.1, 0)
+    # 沿飞溅方向的水滴串：越远越小，尖尾朝向墨团
+    for _ in range(rng.randint(3, 5)):
+        a = th + rng.uniform(-0.9, 0.9)
+        dist = size * rng.uniform(0.24, 0.3)
+        r = size * rng.uniform(0.026, 0.042)
+        while r > size * 0.005 and dist < size * 0.5 - r:
+            x, y = cx + math.cos(a) * dist, cy + math.sin(a) * dist
+            d.append(_teardrop(x, y, r, a, r * rng.uniform(1.8, 3.4)))
+            dist += r * rng.uniform(2.6, 4.2)
+            r *= rng.uniform(0.62, 0.78)
+            a += rng.uniform(-0.05, 0.05)
+    # 前方墨雾
+    for _ in range(rng.randint(14, 24)):
+        a = th + rng.gauss(0, 0.7)
+        dist = size * rng.uniform(0.3, 0.49)
+        r = size * rng.uniform(0.004, 0.011)
+        x, y = cx + math.cos(a) * dist, cy + math.sin(a) * dist
+        if min(x, y, size - x, size - y) > r * 6 + 1:
+            # 一部分是细长拖尾，像高速甩出的墨丝
+            d.append(_teardrop(x, y, r, a, r * rng.uniform(3, 7)) if rng.random() < 0.45 else _circle(x, y, r))
+    return {'d': d, 's': ''}
+
+
+def _limb(center, width, n=26):
+    """沿中心线 center(t) 生成一条闭合的平滑轮廓，宽度 width(t)（半宽），t∈[0,1]。
+    末端附近加密采样，配合宽度在 t=1 收到 0，得到圆润的末端"""
+    ts = [1 - (1 - k / n) ** 1.8 for k in range(n + 1)]
+    left, right = [], []
+    for t in ts:
+        x, y = center(t)
+        x2, y2 = center(min(1.0, t + 0.01))
+        x1, y1 = center(max(0.0, t - 0.01))
+        dx, dy = x2 - x1, y2 - y1
+        ln = math.hypot(dx, dy) or 1.0
+        nx, ny = -dy / ln, dx / ln
+        w = max(0.0, width(t))
+        left.append((x + nx * w, y + ny * w))
+        right.append((x - nx * w, y - ny * w))
+    return _smooth(left[:-1] + [center(1.0)] + list(reversed(right[:-1])))
+
+
+def _softmax(a, b, p=3.0):
+    """平滑地取两者较大值，让细杆和墨珠的衔接处没有拐角"""
+    return (a ** p + b ** p) ** (1 / p)
+
+
+def _spike(cx, cy, ang, r0, length, wb, bend, droplet, rng):
+    """尖墨柱：根部宽、两侧内凹地收细；末端要么收成尖头，要么平滑地鼓成一颗略长的椭圆墨珠
+    （细杆和墨珠是同一条连续轮廓），有时前方还飞出一颗分离的小墨滴。整体带弧度"""
+    ca, sa = math.cos(ang), math.sin(ang)
+    nx, ny = -sa, ca
+    L = length - r0
+
+    def center(t):
+        off = bend * t * t                     # 越往外弯得越厉害，像被甩出去
+        dist = r0 + t * L
+        return cx + ca * dist + nx * off, cy + sa * dist + ny * off
+
+    def base_widen(t):                          # 根部加宽，和墨团连成一片
+        return wb * 0.6 * max(0.0, 1 - t / 0.18) ** 2
+
+    out = []
+    if droplet:
+        rb = wb * rng.uniform(0.5, 0.75)        # 墨珠半宽
+        a = rb * rng.uniform(1.25, 1.6) / L     # 墨珠沿长度方向的半轴（归一化），略长的椭圆
+        sc = 1 - a                              # 墨珠中心
+        neck = rb * rng.uniform(0.32, 0.45)     # 颈部宽度
+
+        def width(t):
+            stem = (neck + (wb - neck) * max(0.0, 1 - t / sc) ** 1.6 + base_widen(t)) if t <= sc else 0.0
+            bulb = rb * math.sqrt(max(0.0, 1 - ((t - sc) / a) ** 2))
+            return _softmax(stem, bulb)
+        out.append(_limb(center, width))
+        if rng.random() < 0.35:                 # 前方飞出的小墨滴
+            x1, y1 = center(1.0)
+            x0, y0 = center(0.98)
+            da = math.atan2(y1 - y0, x1 - x0)
+            r2 = rb * rng.uniform(0.35, 0.55)
+            gap = rb * rng.uniform(0.6, 1.2)
+            out.append(_teardrop(x1 + math.cos(da) * (gap + r2), y1 + math.sin(da) * (gap + r2), r2, da, r2 * rng.uniform(1.0, 1.8)))
+    else:
+        out.append(_limb(center, lambda t: wb * (1 - t) ** 1.5 + base_widen(t)))
+    return out
+
+
+def ink_splat(seed, size=SIZE):
+    """仿游戏风格：不规则墨团 + 长短悬殊、带弧度的尖墨柱 + 几颗墨珠，
+    再用同方向的断续条纹和麻点挖出喷漆般的做旧质感（集中在墨团一侧）"""
+    rng = random.Random(seed)
+    c = size / 2
+    R = size * rng.uniform(0.2, 0.24)
+    cx, cy = c + rng.uniform(-0.04, 0.04) * size, c + rng.uniform(-0.04, 0.04) * size
+    d = [_blob(cx, cy, R, rng, 0.24, 44)]
+    for _ in range(rng.randint(3, 5)):
+        a = rng.uniform(0, 2 * math.pi)
+        dist = R * rng.uniform(0.5, 0.85)
+        d.append(_blob(cx + dist * math.cos(a), cy + dist * math.sin(a), R * rng.uniform(0.35, 0.6), rng, 0.2, 28))
+    # 尖墨柱：方向分散但不均匀，长短悬殊
+    n = rng.randint(6, 9)
+    angs = sorted(rng.uniform(0, 2 * math.pi) for _ in range(n))
+    for a in angs:
+        kind = rng.random()
+        if kind < 0.3:      # 细长鞭子
+            length, wb = size * rng.uniform(0.4, 0.49), size * rng.uniform(0.03, 0.045)
+        elif kind < 0.75:   # 中等
+            length, wb = size * rng.uniform(0.32, 0.42), size * rng.uniform(0.042, 0.065)
+        else:               # 短粗
+            length, wb = size * rng.uniform(0.28, 0.33), size * rng.uniform(0.055, 0.08)
+        bend = size * rng.uniform(-0.07, 0.07)
+        d += _spike(cx, cy, a, R * 0.55, length, wb, bend, rng.random() < 0.7, rng)
+    # 散落的圆墨珠，越远越小
+    for _ in range(rng.randint(4, 8)):
+        a = rng.uniform(0, 2 * math.pi)
+        t = rng.random()
+        dist = size * (0.3 + 0.17 * t)
+        r = size * (0.028 * (1 - t) ** 1.2 + 0.006)
+        x, y = cx + dist * math.cos(a), cy + dist * math.sin(a)
+        if min(x, y, size - x, size - y) > r + 1:
+            d.append(_circle(x, y, r))
+    # 做旧质感：沿同一方向的不规则碎斑和短刮痕 + 麻点，在墨团一侧最密、往里渐稀
+    g = rng.uniform(-0.3, 0.3)                   # 刮痕方向（接近水平）
+    cg, sg = math.cos(g), math.sin(g)
+    side = rng.uniform(0, 2 * math.pi)
+    ox, oy = cx + math.cos(side) * R * 0.85, cy + math.sin(side) * R * 0.85
+    sc = ''
+    tries = 0
+    placed = 0
+    target = rng.randint(120, 170)
+    while placed < target and tries < 2000:
+        tries += 1
+        # 在“一侧”附近取点：沿刮痕方向拉长的椭圆分布
+        u, v = rng.gauss(0, R * 0.9), rng.gauss(0, R * 0.55)
+        x, y = ox + cg * u - sg * v, oy + sg * u + cg * v
+        dist = math.hypot(x - ox, y - oy)
+        if math.hypot(x - cx, y - cy) > R * 1.1:   # 只落在墨团本体上，不挖到外面的墨珠
+            continue
+        if rng.random() > math.exp(-dist / (R * 0.75)):
+            continue
+        placed += 1
+        near = 1.4 - min(1.0, dist / (R * 1.3))   # 越靠近那一侧，碎斑越大
+        L = size * rng.uniform(0.01, 0.06) * near
+        w = size * rng.uniform(0.004, 0.015) * near
+        # 不规则碎斑：沿方向拉长的抖动四边形（整数坐标，体积小；碎斑本来就是粗糙质感）
+        q = []
+        for px, py in ((-0.5, 0.0), (0.0, 0.5), (0.5, 0.0), (0.0, -0.5)):
+            px *= L * rng.uniform(0.75, 1.2)
+            py *= w * rng.uniform(0.6, 1.5)
+            q.append((round(x + cg * px - sg * py), round(y + sg * px + cg * py)))
+        sc += 'M%d %dL%d %dL%d %dL%d %dZ' % (q[0] + q[1] + q[2] + q[3])
+    for _ in range(rng.randint(50, 90)):          # 麻点
+        u, v = rng.gauss(0, R * 1.0), rng.gauss(0, R * 0.7)
+        x, y = ox + cg * u - sg * v, oy + sg * u + cg * v
+        if math.hypot(x - cx, y - cy) > R * 1.1:
+            continue
+        k = max(1, round(size * rng.uniform(0.004, 0.009)))
+        sc += 'M%d %dh%dv%dh-%dZ' % (round(x), round(y), k, k, k)
+    return {'d': d, 's': sc}
+
+
+DRIP_W, DRIP_H = 200, 280
+
+
+def drips(seed, w=DRIP_W, h=DRIP_H):
+    """从顶部往下流的墨：厚厚的波浪形墨带，下面挂着又短又胖的墨滴——
+    颈部略收、底部鼓成大圆头，像融化的油漆；旁边散几颗圆墨点。
+    左边(x=0)贴着画面边缘；右边(x=w)朝向内容，墨带在这一侧向上收拢成圆弧，避免出现直边"""
+    rng = random.Random(seed)
+    d = []
+    base = h * rng.uniform(0.14, 0.2)
+    # 顶部墨带：下沿起伏
+    waves = [(rng.uniform(1.5, 3.5), rng.uniform(0, 6.3), rng.uniform(0.15, 0.35)) for _ in range(3)]
+    end = w * rng.uniform(0.9, 0.98)                       # 墨带在内容一侧收拢到这里
+
+    def env(x):  # 朝内容一侧逐渐变薄：前 55% 保持厚度，之后平滑收到 0
+        t = min(1.0, max(0.0, (x - w * 0.55) / (end - w * 0.55)))
+        return math.sqrt(max(0.0, 1 - t * t))
+
+    def wave(x):
+        return base * (1 + sum(a * math.sin(f * x / w * 2 * math.pi + ph) for f, ph, a in waves) / 2)
+
+    n = 36
+    edge = [(end * k / n, wave(end * k / n) * env(end * k / n)) for k in range(n + 1)]
+    band = 'M-4 -4L-4 %s' % _f(edge[0][1])
+    for i in range(len(edge) - 1):
+        (x0, y0), (x1, y1) = edge[i], edge[i + 1]
+        band += 'Q%s %s %s %s' % (_f(x0), _f(y0), _f((x0 + x1) / 2), _f((y0 + y1) / 2))
+    band += 'L%s -4Z' % _f(end)
+    d.append(band)
+    # 胖墨滴：间隔排开，长短不一但都不长
+    xs, x = [], rng.uniform(w * 0.04, w * 0.14)
+    while x < w * 0.78:
+        xs.append(x)
+        x += w * rng.uniform(0.17, 0.3)
+    for x in xs:
+        e = env(x)
+        hw = w * rng.uniform(0.045, 0.085) * (0.6 + 0.4 * e)    # 半宽（靠内容一侧更细）
+        y0 = wave(x) * e * 0.75
+        L = hw * rng.choice([rng.uniform(1.6, 2.8), rng.uniform(2.8, 4.5), rng.uniform(4.5, 8)]) * (0.5 + 0.5 * e)
+        rb = hw * rng.uniform(1.15, 1.4)                  # 底部圆头
+        sway = hw * rng.uniform(-0.4, 0.4)
+        # 一条连续轮廓：顶部和墨带融成一片，中段略收，底部平滑地鼓成圆头
+        total = L + rb                              # 从墨带到圆头最底端
+        a = rb * 1.05 / total                       # 圆头沿竖直方向的半轴（归一化）
+        sc = 1 - a
+
+        def center(t, x=x, y0=y0, total=total, sway=sway):
+            return x + sway * t * t, y0 + total * t
+
+        def width(t, hw=hw, rb=rb, sc=sc, a=a):
+            body = hw * (0.85 + 1.4 * max(0.0, 1 - t / 0.35) ** 2) if t <= sc else 0.0
+            bulb = rb * math.sqrt(max(0.0, 1 - ((t - sc) / a) ** 2))
+            return _softmax(body, bulb)
+        d.append(_limb(center, width, 22))
+        # 让墨流顶端埋进墨带里
+        d.append(_circle(x, y0, hw * 1.6))
+        # 小一点的墨滴挂在旁边
+        if rng.random() < 0.35:
+            sx = x + rng.choice([-1, 1]) * hw * rng.uniform(1.8, 2.6)
+            sr = hw * rng.uniform(0.5, 0.75)
+            d.append(_circle(sx, base * 0.9 + sr * rng.uniform(0.8, 1.6), sr))
+    # 散落的圆墨点：越往下越小
+    for _ in range(rng.randint(2, 5)):
+        t = rng.random()
+        r = w * (0.03 * (1 - t) + 0.012)
+        x, y = rng.uniform(r, w * 0.7), base + h * (0.12 + 0.35 * t)
+        if y + r < h:
+            d.append(_circle(x, y, r))
+    return d
+
+
+def drip_svg(paths, w=DRIP_W, h=DRIP_H):
+    return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 %d %d'>%s</svg>" % (
+        w, h, ''.join("<path d='%s'/>" % p for p in paths))
+
+
+DRIP_SEEDS = [5, 17, 29, 41]
+
+
 def splat(spec, size=SIZE):
     seed, style = spec
-    return (blob_splat if style == 'blob' else spray_splat)(seed, size)
+    return {'blob': blob_splat, 'flow': flow_splat, 'ink': ink_splat}.get(style, spray_splat)(seed, size)
 
 
 def splat_svg(sp, size=SIZE):
@@ -207,4 +519,4 @@ def data_uri(svg):
 
 
 # 前四个用于网页（角落、卡片），全部用于结果图背景
-SEEDS = [(11, 'blob'), (29, 'blob'), (41, 'spray'), (64, 'blob'), (83, 'blob'), (97, 'blob')]
+SEEDS = [(1, 'ink'), (2, 'ink'), (5, 'ink'), (7, 'ink'), (9, 'ink'), (13, 'ink'), (3, 'flow'), (11, 'blob')]

@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""把 64px 武器雪碧图做成“贴纸”风格：每把武器外面一圈平滑的白边和淡淡的投影。
+"""把武器雪碧图做成“贴纸”风格：每把武器外面一圈平滑的白边和淡淡的投影。
+源图是 src/weapons_hd.webp（Inkipedia 的平面插画，每格 256px）。
 
 在 4 倍超采样画布上做：放大图标 -> 用模糊+阈值把轮廓向外扩成圆滑的白边 -> 缩回目标尺寸，
 这样白边是平滑曲线，没有锯齿。由 build.py 调用，输出 webp 字节。
@@ -8,11 +9,11 @@ import io
 
 from PIL import Image, ImageChops, ImageFilter
 
-SRC_CELL = 64      # 原雪碧图单元格
-CELL = 128         # 输出单元格（网页最大约 48px × 3 倍屏，结果图里会再放大）
-ICON = 100         # 武器本体在单元格里的尺寸，四周留给白边和投影
-OUTLINE = 6.5      # 白边宽度（输出像素）
-SS = 4             # 超采样倍数
+SRC_CELL = 256     # 源图单元格（高清平面插画）
+CELL = 256         # 输出单元格
+ICON = 222         # 武器本体（裁掉空白后）最长边的尺寸，四周留给白边和投影
+OUTLINE = 13       # 白边宽度（输出像素）
+SS = 2             # 超采样倍数
 COLS, ROWS = 16, 10
 
 
@@ -26,11 +27,15 @@ def sticker(cell_img):
     W = CELL * SS
     # 原图边缘有半透明的暗色像素，放到白底上会变成噪点：先把透明度收紧
     cell_img = cell_img.copy()
-    cell_img.putalpha(_levels(cell_img.getchannel('A'), 70, 170))
-    icon = cell_img.resize((ICON * SS, ICON * SS), Image.LANCZOS)
+    cell_img.putalpha(_levels(cell_img.getchannel('A'), 25, 230))
+    # 先裁掉四周空白，再按比例撑满 ICON，让武器在方框里尽量大
+    bb = cell_img.getchannel('A').getbbox()
+    if bb:
+        cell_img = cell_img.crop(bb)
+    sc = ICON * SS / max(cell_img.size)
+    icon = cell_img.resize((max(1, round(cell_img.size[0] * sc)), max(1, round(cell_img.size[1] * sc))), Image.LANCZOS)
     canvas = Image.new('RGBA', (W, W), (0, 0, 0, 0))
-    off = (W - ICON * SS) // 2
-    canvas.paste(icon, (off, off), icon)
+    canvas.paste(icon, ((W - icon.size[0]) // 2, (W - icon.size[1]) // 2), icon)
     alpha = canvas.getchannel('A')
     solid = _levels(alpha, 40, 90)
     # 向外扩：高斯模糊后取较低阈值 ≈ 圆形膨胀，边缘天然圆滑

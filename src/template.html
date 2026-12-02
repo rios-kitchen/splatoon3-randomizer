@@ -45,15 +45,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ink-side{position:fixed;top:0;bottom:0;z-index:0;pointer-events:none;overflow:hidden;width:calc((100vw - 1120px) / 2 + 6px)}
 .ink-side.l{left:0}.ink-side.r{right:0}
 .ink-side i{position:absolute;width:clamp(150px,26vh,260px);aspect-ratio:1;opacity:var(--splat-o,.55);background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
-.ink-side.l i{left:-70px}.ink-side.r i{right:-70px}
-.ink-side i:nth-child(1){top:-4%;--c:var(--team-a);--m:var(--splat-1);transform:rotate(-20deg)}
-.ink-side i:nth-child(2){top:20%;width:clamp(80px,13vh,130px);--c:var(--team-b);--m:var(--splat-3);transform:rotate(40deg)}
-.ink-side i:nth-child(3){top:46%;width:clamp(170px,30vh,300px);--c:var(--team-b);--m:var(--splat-2);transform:rotate(110deg)}
-.ink-side i:nth-child(4){top:80%;width:clamp(100px,16vh,170px);--c:var(--team-a);--m:var(--splat-4);transform:rotate(200deg)}
+.ink-side.l i{left:var(--x,-70px)}.ink-side.r i{right:var(--x,-70px)}
+/* 从顶部往下流的墨 */
+.ink-side b{position:absolute;top:0;left:-12%;width:125%;aspect-ratio:334/190;opacity:var(--splat-o,.55);-webkit-mask:var(--drip-1) top/100% 100% no-repeat;mask:var(--drip-1) top/100% 100% no-repeat;background:var(--team-a);transform:translateY(-22%)}
+.ink-side.r b{background:var(--team-b);transform:translateY(-22%) scaleX(-1)}
+.ink-side i:nth-child(1){top:-6%;width:clamp(220px,38vh,380px);--x:-110px;--c:var(--team-a);--m:var(--splat-1);transform:rotate(-20deg)}
+.ink-side i:nth-child(2){top:27%;width:clamp(60px,9vh,100px);--x:-10px;--c:var(--team-b);--m:var(--splat-3);transform:rotate(40deg)}
+.ink-side i:nth-child(3){top:38%;width:clamp(300px,58vh,580px);--x:-200px;--c:var(--team-b);--m:var(--splat-2);transform:rotate(110deg)}
+.ink-side i:nth-child(4){top:83%;width:clamp(90px,14vh,150px);--x:-30px;--c:var(--team-a);--m:var(--splat-4);transform:rotate(200deg)}
+.ink-side i:nth-child(5){top:68%;width:clamp(40px,6vh,70px);--x:20px;--c:var(--team-a);--m:var(--splat-1);transform:rotate(70deg)}
 .ink-side.r i:nth-child(1){--c:var(--team-b);transform:rotate(160deg)}
 .ink-side.r i:nth-child(2){--c:var(--team-a);transform:rotate(-70deg)}
-.ink-side.r i:nth-child(3){top:54%;--c:var(--team-a);transform:rotate(15deg)}
+.ink-side.r i:nth-child(3){top:46%;--c:var(--team-a);transform:rotate(15deg)}
 .ink-side.r i:nth-child(4){--c:var(--team-b);transform:rotate(80deg)}
+.ink-side.r i:nth-child(5){--c:var(--team-b);top:20%}
 @media (max-width:1200px){.ink-side{display:none}}
 main,footer{position:relative;z-index:1}
 /* top bar */
@@ -156,15 +161,13 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 /* 卡片里的墨迹与涂鸦纹理 */
 .pcard{position:relative;overflow:hidden;isolation:isolate;background-image:var(--doodle);background-size:240px 240px}
 .pcard>*{position:relative;z-index:1}
-.pcard::before{content:"";position:absolute;z-index:0;right:-34px;bottom:-40px;width:150px;height:150px;background:var(--tc);opacity:var(--card-splat-o,.2);-webkit-mask:var(--splat-1) center/contain no-repeat;mask:var(--splat-1) center/contain no-repeat;transform:rotate(-12deg);pointer-events:none}
-.team-col .pcard:nth-of-type(3n+2)::before{-webkit-mask-image:var(--splat-2);mask-image:var(--splat-2);transform:rotate(40deg);right:-46px;bottom:-30px}
-.team-col .pcard:nth-of-type(3n+3)::before{-webkit-mask-image:var(--splat-3);mask-image:var(--splat-3);transform:rotate(160deg)}
+.pcard::before{content:"";position:absolute;z-index:0;right:var(--sx,-34px);bottom:var(--sy,-40px);width:var(--ss,150px);height:var(--ss,150px);background:var(--tc);opacity:var(--card-splat-o,.2);-webkit-mask:var(--sm,var(--splat-1)) center/contain no-repeat;mask:var(--sm,var(--splat-1)) center/contain no-repeat;transform:rotate(var(--sr,-12deg));pointer-events:none}
 .pc-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;min-height:24px}
 .pc-num{font-weight:800;font-size:13px;color:var(--tt,var(--tc))}
 .pc-name{color:var(--muted);font-size:12px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard .icon-btn{width:24px;height:24px;font-size:13px}
-.pc-main{display:grid;grid-template-columns:44px 1fr;column-gap:10px;row-gap:4px;align-items:center}
-.pc-main .wicon{--s:44px;grid-row:1 / 3;align-self:start}
+.pc-main{display:grid;grid-template-columns:58px 1fr;column-gap:10px;row-gap:4px;align-items:center}
+.pc-main .wicon{--s:58px;grid-row:1 / 3;align-self:start}
 .pc-line{display:flex;align-items:flex-start;gap:4px;min-width:0}
 .pc-line .icon-btn{margin-top:-2px}
 .pc-wname{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.35;word-break:break-word}
@@ -234,13 +237,13 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   .team-title{font-size:12.5px}
   .team-title small{font-size:11px}
   .pcard{padding:6px 7px 7px;border-radius:8px}
-  .pcard::before{width:110px;height:110px;right:-30px;bottom:-34px}
+  .pcard::before{width:calc(var(--ss,150px) * .7);height:calc(var(--ss,150px) * .7);right:calc(var(--sx,-34px) * .7);bottom:calc(var(--sy,-40px) * .7)}
   .pc-head{min-height:20px;margin-bottom:3px;gap:4px}
   .pc-num{font-size:12px}
   .pc-name{font-size:11px}
   .pcard .icon-btn{width:20px;height:20px;font-size:11.5px;border-radius:5px}
-  .pc-main{grid-template-columns:30px 1fr;column-gap:6px;row-gap:3px}
-  .pc-main .wicon{--s:30px;grid-row:auto;border-radius:6px}
+  .pc-main{grid-template-columns:38px 1fr;column-gap:6px;row-gap:3px}
+  .pc-main .wicon{--s:38px;grid-row:auto;border-radius:7px}
   .pc-main .pc-tline{grid-column:1 / -1}
   .pc-wname{font-size:12.5px;line-height:1.3}
   .pc-task{font-size:11.5px;line-height:1.45}
@@ -266,7 +269,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
     <circle cx="13.5" cy="17.6" r=".9" fill="#1c1f24"/><circle cx="19.3" cy="17.6" r=".9" fill="#1c1f24"/>
   </symbol>
 </defs></svg>
-<div class="ink-side l" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="ink-side r" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="ink-side l" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div><div class="ink-side r" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="#draw"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#squid"/></svg></span><b>斯普拉遁3 私房抽签</b></a>
   <nav><a href="#draw">抽签</a><a href="#weapons">武器池</a><a href="#tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button></nav>
@@ -449,7 +452,13 @@ const SPRITE_URL = "__SPRITE__";
 const DOODLE = /*__DOODLE__*/[];
 document.documentElement.style.setProperty('--sprite', `url("${SPRITE_URL}")`);
 /* 墨汁飞溅路径（结果图用）：d=墨迹各部分，s=刮痕 */
+/* 墨水素材（从参考图抠出的白色透明图，使用时上色） */
 const SPLATS = /*__SPLATS__*/[];
+const DRIP_URL = /*__DRIP__*/"";
+/* 边框条：{url, anchor, down, inner}。anchor = 边框线高度；inner = 边框线内侧边缘逐列高度（0~1）。前两条墨花朝上，第三条朝下 */
+const FRAMES = /*__FRAMES__*/[];
+['1', '2', '3', '4'].forEach((k, i) => document.documentElement.style.setProperty('--splat-' + k, `url("${SPLATS[i % SPLATS.length]}")`));
+document.documentElement.style.setProperty('--drip-1', `url("${DRIP_URL}")`);
 
 /* ================= 工具 ================= */
 const $ = (id) => document.getElementById(id);
@@ -923,11 +932,19 @@ function toggleLock(i) { if (!players[i]) return; players[i].locked = !players[i
 function changePlayers() { cfg.count = +$('playerSelect').value; saveCfg(); players = []; renderBP(); renderMirror(); rerollAll(); }
 function clearCards() { players = []; savePlayers(); renderPlayers(); }
 
+/* 每张卡片自己的墨团：8 位玩家各不相同，两队同位置的卡片也不一样 */
+const CARD_INK = [
+  {m: 1, s: 150, r: -12, x: -34, y: -40}, {m: 3, s: 220, r: 40, x: -80, y: -70},
+  {m: 2, s: 100, r: 160, x: -18, y: -24}, {m: 4, s: 190, r: 75, x: -60, y: -60},
+  {m: 2, s: 240, r: -50, x: -96, y: -82}, {m: 4, s: 120, r: 120, x: -26, y: -30},
+  {m: 1, s: 180, r: 200, x: -50, y: -66}, {m: 3, s: 90, r: -100, x: -12, y: -20},
+];
+const cardInkStyle = (i) => { const c = CARD_INK[i % CARD_INK.length]; return `--sm:var(--splat-${c.m});--ss:${c.s}px;--sr:${c.r}deg;--sx:${c.x}px;--sy:${c.y}px`; };
 function playerCard(p, i) {
   const T = teamOf(i);
   const w = W(p.weapon);
   const mate = mirrorOn() && partnerOf(i) >= 0 ? `对位 P${partnerOf(i) + 1}` : '';
-  return `<article class="pcard ${p.locked ? 'locked' : ''}" style="--tc:var(--team-${T.toLowerCase()});--tt:var(--team-${T.toLowerCase()}-text)">
+  return `<article class="pcard ${p.locked ? 'locked' : ''}" style="--tc:var(--team-${T.toLowerCase()});--tt:var(--team-${T.toLowerCase()}-text);${cardInkStyle(i)}">
     <div class="pc-head">
       <span class="pc-num">P${i + 1}</span><span class="pc-name">${mate}</span>
       <button class="icon-btn ${p.locked ? 'on' : ''}" type="button" title="${p.locked ? '解锁' : '锁定：重抽时保持不变'}" onclick="toggleLock(${i})">${p.locked ? ICO_LOCK : ICO_UNLOCK}</button>
@@ -1020,17 +1037,26 @@ function rr(ctx, x, y, w, h, r) {
 }
 const FONT = '-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif';
 const C = {bg: '#111317', card: '#181b20', line: 'rgba(255,255,255,.09)', text: '#eef0f3', muted: '#9aa1ab', faint: '#6f7782', taskBg: 'rgba(255,255,255,.05)', tile: '#2a2f37', A: '#e6f53c', B: '#6a4bff', At: '#e6f53c', Bt: '#a18fff', pick: '#63d97a'};
-/* 把一个墨汁飞溅画到 (cx,cy) 为中心、边长 size 的位置：先画墨迹，再用刮痕挖空 */
-const splatCache = new Map();
-function splatCanvas(sp, color) {
-  const key = SPLATS.indexOf(sp) + color;
-  if (splatCache.has(key)) return splatCache.get(key);
-  const R = 400, c = document.createElement('canvas'); c.width = c.height = R;
-  const g = c.getContext('2d'); g.scale(R / 200, R / 200); g.fillStyle = color;
-  sp.d.forEach((d) => g.fill(new Path2D(d)));
-  g.globalCompositeOperation = 'destination-out'; g.fill(new Path2D(sp.s));
-  splatCache.set(key, c); return c;
+/* 墨水图片：加载一次；上色后的结果按颜色缓存 */
+let inkImgs = null;
+function loadInk() {
+  if (inkImgs) return Promise.resolve(inkImgs);
+  const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  return Promise.all([Promise.all(SPLATS.map(load)), load(DRIP_URL), Promise.all(FRAMES.map((f) => load(f.url)))]).then(([splats, drip, fr]) => {
+    const frames = fr.map((img, i) => (img ? {...FRAMES[i], img} : null)).filter(Boolean);
+    inkImgs = {splats: splats.filter(Boolean), drip, frames}; return inkImgs;
+  });
 }
+const tintCache = new Map();
+function tinted(img, color) {
+  const key = img.src.length + ':' + img.src.slice(-24) + color;
+  if (tintCache.has(key)) return tintCache.get(key);
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+  tintCache.set(key, c); return c;
+}
+const splatCanvas = (img, color) => tinted(img, color);
 function drawSplat(ctx, sp, cx, cy, size, rot, color, alpha) {
   ctx.save();
   try {  // 墨迹只是装饰：个别浏览器画不出来时跳过，不影响结果图
@@ -1065,10 +1091,71 @@ function bpSummary() {
   if (out.length) { const r = rule(); out.unshift(`规则：Ban → ${TARGET_NAME[r.ban]}，Pick → ${TARGET_NAME[r.pick]}`); }
   return out;
 }
+/* 沿一条边铺边框条：strip 沿 +x 方向，边框线对齐 y=0，墨花在外侧。
+   条与条交替镜像，接缝处的边框线首尾相接；只画 [c0, c1] 这一段 */
+function stripTiles(fr, len, s) {
+  const tw = fr.img.naturalWidth * s, th = fr.img.naturalHeight * s, step = tw - 6 * s, out = [];
+  for (let k = 0, x = -tw * 0.04; x < len + th; k++, x += step) out.push({x, flip: k % 2 === 1, tw, th});
+  return out;
+}
+function frameEdge(g, fr, len, s, img, c0 = -1e4, c1 = 1e4) {
+  const th = fr.img.naturalHeight * s;
+  g.save(); g.beginPath(); g.rect(Math.max(-th, c0), -th * 2, Math.min(len + th, c1) - Math.max(-th, c0), th * 4); g.clip();
+  for (const t of stripTiles(fr, len, s)) {
+    g.save(); g.translate(t.x + (t.flip ? t.tw : 0), -fr.anchor * th); if (t.flip) g.scale(-1, 1);
+    g.drawImage(img, 0, 0, t.tw, th); g.restore();
+  }
+  g.restore();
+}
+/* 这条边上边框线“内侧边缘”的点（局部坐标），只取 [c0, c1] 范围 */
+function innerPoints(fr, len, s, c0, c1) {
+  const pts = [], n = fr.inner.length;
+  for (const t of stripTiles(fr, len, s)) {
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, lx = t.x + (t.flip ? (1 - u) : u) * t.tw;
+      if (lx >= c0 && lx <= c1) pts.push([lx, (fr.inner[i] - fr.anchor) * t.th]);
+    }
+  }
+  return pts.sort((a, b) => a[0] - b[0]);
+}
+/* 画一块“边框 + 填色”的面板：沿四条边的边框线内侧围出多边形填满 color，再把边框条画上去。
+   open 的一侧（edges.right = 0）不画边框，填色直接延伸 ext 像素，交给另一块面板盖住 */
+function drawPanel(ctx, frames, r, edges, color, ext = 0) {
+  try {
+    const s = 0.42, pick = () => frames[Math.floor(Math.random() * 2)];
+    const up = pick(), down = frames[2], side = pick();
+    const w = r.x1 - r.x0, h = r.y1 - r.y0, right = edges.right ? w : w + ext;
+    // 各条边的变换（局部 → 全局）
+    const T = {
+      top: new DOMMatrix().translate(r.x0, r.y0),
+      bottom: new DOMMatrix().translate(r.x0, r.y1),
+      left: new DOMMatrix().translate(r.x0, r.y1).rotate(-90),
+      right: new DOMMatrix().translate(r.x1, r.y0).rotate(90),
+    };
+    const map = (m, p) => { const q = m.transformPoint(new DOMPoint(p[0], p[1])); return [q.x, q.y]; };
+    const poly = [];
+    innerPoints(up, w, s, 0, right).forEach((p) => poly.push(map(T.top, p)));
+    if (edges.right) innerPoints(side, h, s, 0, h).forEach((p) => poly.push(map(T.right, p)));
+    innerPoints(down, w, s, 0, right).reverse().forEach((p) => poly.push(map(T.bottom, p)));
+    innerPoints(side, h, s, 0, h).forEach((p) => poly.push(map(T.left, p)));
+    ctx.save(); ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath(); poly.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+    ctx.fill(); ctx.stroke(); ctx.restore();
+    // 边框条
+    const edge = (m, fr, len, c0, c1) => { ctx.save(); ctx.setTransform(ctx.getTransform().multiply(m)); frameEdge(ctx, fr, len, s, tinted(fr.img, color), c0, c1); ctx.restore(); };
+    edge(T.top, up, w, -1e4, edges.right ? 1e4 : right);
+    edge(T.bottom, down, w, -1e4, edges.right ? 1e4 : right);
+    // 竖边只画到转角为止，避免在上下两角多出一截
+    if (edges.left) edge(T.left, side, h, 0, h);
+    if (edges.right) edge(T.right, side, h, 0, h);
+  } catch (e) { console.warn(e); }
+}
 async function drawResult(maxScale = 2) {
   const img = await loadSprite();
+  const ink = await loadInk();
+  const INK = ink.splats.length ? ink.splats : [];
   // 结果图常在手机上看（会缩小约 3 倍），所以字和图标都要大
-  const Wd = 1280, M = 90, GAP = 20, colW = (Wd - M * 2 - GAP) / 2, PAD = 22, ICON = 116, LH = 36;
+  const Wd = 1280, M = 90, GAP = 64, colW = (Wd - M * 2 - GAP) / 2, PAD = 22, ICON = 140, LH = 36;
   const cv = document.createElement('canvas'); const ctx = cv.getContext('2d');
   const n = players.length;
   ctx.font = `500 25px ${FONT}`;
@@ -1080,7 +1167,8 @@ async function drawResult(maxScale = 2) {
   });
   const cols = {A: [], B: []};
   players.forEach((_, i) => cols[teamOf(i, n)].push(i));
-  const colH = (T) => 58 + cols[T].reduce((s, i) => s + measured[i].h + 16, 0);
+  const TOP_GAP = 76, FPAD = 20;   // 队名到卡片的距离；边框线离卡片的距离
+  const colH = (T) => TOP_GAP + cols[T].reduce((s, i) => s + measured[i].h + 16, 0) + 56;
   const HEADER = 150;
   ctx.font = `400 20px ${FONT}`;
   const bpLines = bpSummary().flatMap((l) => wrap(ctx, l, Wd - M * 2 - 44));
@@ -1096,23 +1184,6 @@ async function drawResult(maxScale = 2) {
     if (pat.setTransform) pat.setTransform(new DOMMatrix([0.5, 0, 0, 0.5, 0, 0]));
     ctx.save(); ctx.fillStyle = pat; ctx.fillRect(0, 0, Wd, H); ctx.restore();
   } catch (e) { console.warn(e); }
-  // 墨迹：几团放大的墨从左右边缘溢进来，只露出一部分；内容区域保持纯黑
-  // 左侧以 Alpha 黄为主、右侧以 Beta 紫为主，角落点缀另一队颜色
-  const edge = (side, cx, cy, size, color, sp) => drawSplat(ctx, SPLATS[sp % SPLATS.length], side ? Wd - cx : cx, cy, size, Math.random() * Math.PI * 2, color, 1);
-  for (const side of [0, 1]) {
-    const main = side ? C.B : C.A, accent = side ? C.A : C.B;
-    const sp0 = Math.floor(Math.random() * SPLATS.length) + side;
-    // 主色大墨团：沿边缘排开，大部分在画面外
-    const count = Math.max(2, Math.ceil(H / 340));
-    for (let k = 0; k < count; k++) {
-      const size = 300 + Math.random() * 130;
-      const cy = (H * (k + 0.5)) / count + (Math.random() - 0.5) * 100;
-      edge(side, -size * (0.1 + Math.random() * 0.08), cy, size, main, sp0 + k);
-    }
-    // 角落点缀另一队颜色
-    const top = (side === 0) === (Math.random() < 0.5);
-    edge(side, -10 + Math.random() * 20, top ? 10 + Math.random() * 40 : H - 10 - Math.random() * 40, 220 + Math.random() * 60, accent, sp0 + 3);
-  }
   // 标题
   const glow = (on) => { ctx.shadowColor = on ? 'rgba(10,11,14,.95)' : 'transparent'; ctx.shadowBlur = on ? 14 : 0; };
   glow(true);
@@ -1122,6 +1193,15 @@ async function drawResult(maxScale = 2) {
   const modeName = {all: '全部武器', default: '默认武器池', custom: '自定义武器池'}[cfg.poolMode];
   ctx.fillText(`${todayStr()} · ${n} 人 · ${modeName}（${poolIds().length} 把）` + (mirrorOn() ? ` · 对位镜像：${mirrorText()}` : ''), M, 118);
   glow(false);
+  // 边框：两队卡片拼成一个大长方形。左块 Alpha 黄、右块 Beta 紫，边框线以内填满队伍颜色；
+  // 中间不画分隔框——紫色块的左边框线带着墨花直接溅进黄色块里
+  if (ink.frames.length >= 3) {
+    const top = HEADER + TOP_GAP - FPAD;
+    const bottom = HEADER + Math.max(colH('A'), colH('B')) - 56 - 16 + FPAD;
+    const xm = M + colW + GAP / 2;
+    drawPanel(ctx, ink.frames, {x0: M - FPAD, y0: top, x1: xm, y1: bottom}, {left: 1, right: 0}, C.A, 70);
+    drawPanel(ctx, ink.frames, {x0: xm, y0: top, x1: Wd - M + FPAD, y1: bottom}, {left: 1, right: 1}, C.B);
+  }
   // 两队
   for (const T of ['A', 'B']) {
     const x = T === 'A' ? M : M + colW + GAP;
@@ -1133,15 +1213,17 @@ async function drawResult(maxScale = 2) {
     const pw = 54 + tw + 12 + rw + 20;
     ctx.fillStyle = C.card; rr(ctx, x, y, pw, 44, 22); ctx.fill();
     ctx.strokeStyle = C.line; ctx.lineWidth = 1; rr(ctx, x + .5, y + .5, pw - 1, 43, 22); ctx.stroke();
-    drawSplat(ctx, SPLATS[2], x + 26, y + 22, 40, 0, C[T], 1);
+    if (INK.length) drawSplat(ctx, INK[2 % INK.length], x + 26, y + 22, 40, 0, C[T], 1);
     ctx.fillStyle = C.text; ctx.font = `800 26px ${FONT}`; ctx.fillText(tn(T), x + 52, y + 31);
     ctx.fillStyle = C.muted; ctx.font = `500 19px ${FONT}`; ctx.fillText(teamRange(T, n), x + 52 + tw + 12, y + 31);
-    y += 58;
+    y += TOP_GAP;
     cols[T].forEach((i, k) => {
       const p = players[i], m = measured[i], w = W(p.weapon);
       ctx.save(); rr(ctx, x, y, colW, m.h, 16); ctx.clip();
       ctx.fillStyle = C.card; ctx.fillRect(x, y, colW, m.h);
-      drawSplat(ctx, SPLATS[k % SPLATS.length], x + colW - 60, y + m.h - 50, 260, k * 1.7, C[T], 0.2);
+      // 卡片里的墨团按玩家序号取，8 位玩家各不相同
+      const ci = CARD_INK[i % CARD_INK.length], cs = ci.s * 1.6;
+      if (INK.length) drawSplat(ctx, INK[(i * 5 + 1) % INK.length], x + colW - cs * 0.23, y + m.h - cs * 0.2, cs, ci.r * Math.PI / 180, C[T], 0.2);
       ctx.fillStyle = C[T]; ctx.fillRect(x, y, 6, m.h);
       ctx.restore();
       ctx.strokeStyle = C.line; ctx.lineWidth = 1; rr(ctx, x + .5, y + .5, colW - 1, m.h - 1, 16); ctx.stroke();
@@ -1153,13 +1235,13 @@ async function drawResult(maxScale = 2) {
       ctx.fillStyle = C.muted; ctx.font = `500 19px ${FONT}`; ctx.fillText(`玩家 ${i + 1}${mate}`, lx + pw2 + 12, cy + 25);
       cy += 30 + 14;
       ctx.fillStyle = C.tile; rr(ctx, lx, cy, ICON, ICON, 16); ctx.fill();
-      ctx.drawImage(img, w.c * 128, w.r * 128, 128, 128, lx, cy, ICON, ICON);
+      ctx.drawImage(img, w.c * 256, w.r * 256, 256, 256, lx, cy, ICON, ICON);
       const tx = lx + ICON + 20;
-      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText('武器', tx, cy + 34);
-      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.wPick, T), tx + 50, cy + 34); }
+      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText('武器', tx, cy + 48);
+      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.wPick, T), tx + 50, cy + 48); }
       ctx.fillStyle = C.text; ctx.font = `900 34px ${FONT}`;
       const wl = wrap(ctx, w.n, colW - (tx - x) - PAD);
-      wl.slice(0, 2).forEach((l, j) => ctx.fillText(l, tx, cy + 78 + j * 38));
+      wl.slice(0, 2).forEach((l, j) => ctx.fillText(l, tx, cy + 92 + j * 38));
       cy += ICON + 16;
       const th = taskH(m.lines);
       ctx.fillStyle = C.taskBg; rr(ctx, lx, cy, colW - (lx - x) - PAD, th, 12); ctx.fill();
