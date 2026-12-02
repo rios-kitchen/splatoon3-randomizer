@@ -862,6 +862,12 @@ function conflictOf(S, k, v) {
   } else {
     const hit = pickTeams(S);
     for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'b'].includes(v) && banTeams(S2).some((P) => hit.includes(P))) return `已被 ${tn(S2)} Ban`;
+    // 两队不重复：同一项不能被 Pick 给不同的队伍（Pick 作用于两队时除外）
+    if (rule().pick !== 'both') for (const S2 of ['A', 'B']) {
+      if (S2 === S || !cfg.bp[S2][kind + 'p'].includes(v)) continue;
+      const other = pickTeams(S2).find((P) => !hit.includes(P));
+      if (other) return `已被 ${tn(S2)} Pick 给 ${tn(other)}`;
+    }
   }
   return '';
 }
@@ -1029,6 +1035,20 @@ function unitsFor(kind, n = players.length) {
   return units;
 }
 const unitBans = (u, kind, n) => { const s = new Set(); u.forEach((i) => bansFor(teamOf(i, n), kind).forEach((x) => s.add(x))); return s; };
+/* 对方被 Pick 的武器 / 任务：本队随机时一定抽不到（Pick 作用于两队时除外），保证两队不重复 */
+const foeBlock = (u, kind, n) => {
+  const s = new Set();
+  if (!cfg.bp.on || rule().pick === 'both') return s;
+  u.forEach((i) => picksFor(opp(teamOf(i, n)), kind).forEach((o) => s.add(o.x)));
+  return s;
+};
+/* 随机候选：先排除 Ban 和对方的 Pick；全被排除时只保留“对方 Pick 不可抽”这条硬规则 */
+function candidatePool(base, ban, block, info) {
+  let pool = base.filter((x) => !ban.has(x) && !block.has(x));
+  if (!pool.length) { pool = base.filter((x) => !block.has(x)); if (info) info.banFallback = true; }
+  if (!pool.length) pool = base;
+  return pool;
+}
 
 /* 给 idxs 这些玩家分配武器(kind='w')或任务(kind='t')：先满足 Pick，再在排除 Ban 后随机 */
 function assign(kind, idxs) {
@@ -1072,9 +1092,7 @@ function assign(kind, idxs) {
   }
   const taken = used();
   for (const u of shuffle(open)) {
-    const ban = unitBans(u, kind, n);
-    let pool = base.filter((x) => !ban.has(x));
-    if (!pool.length) { pool = base; info.banFallback = true; }
+    const pool = candidatePool(base, unitBans(u, kind, n), foeBlock(u, kind, n), info);
     let cand = pool.filter((x) => !taken.has(x));
     if (!cand.length) { cand = pool; info.dup = true; }
     const x = pickOne(cand);
@@ -1128,9 +1146,8 @@ function rerollOne(i, kind) {
   if (j >= 0 && players[j].locked) { toast(`对位的 P${j + 1} 已锁定，${kind === 'w' ? '武器' : '任务'}跟随对方`); return; }
   const u = j >= 0 ? [i, j] : [i];
   const base = kind === 'w' ? poolIds() : TASKS.slice();
-  const ban = unitBans(u, kind, n);
   const others = new Set(players.filter((_, k) => !u.includes(k)).map((p) => p[key]));
-  let pool = base.filter((x) => !ban.has(x)); if (!pool.length) pool = base;
+  const pool = candidatePool(base, unitBans(u, kind, n), foeBlock(u, kind, n));
   let cand = pool.filter((x) => !others.has(x) && x !== players[i][key]);
   if (!cand.length) cand = pool.filter((x) => !others.has(x));
   if (!cand.length) cand = pool;
