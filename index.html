@@ -122,6 +122,9 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 /* ban & pick */
 .bp-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--muted);user-select:none}
+.field .switch + .switch{margin-left:14px}
+.field .switch{color:var(--text)}   /* 开关文字用正文色，和灰色的组名区分开 */
+.field > span{margin-right:2px}
 .switch input{appearance:none;-webkit-appearance:none;width:36px;height:20px;border-radius:20px;background:var(--line-2);position:relative;cursor:pointer;transition:background .15s;margin:0}
 .switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
 .switch input:checked{background:var(--accent)}
@@ -219,6 +222,15 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .wc-name{font-size:13px;font-weight:600;line-height:1.35;word-break:break-word}
 .check{flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:12px;color:transparent}
 .wcard.on .check{background:var(--accent);border-color:var(--accent);color:#fff}
+/* 地图 / 模式范围 */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.mcard img{width:40px;height:40px;object-fit:contain;flex:none}
+.scard{flex-direction:column;align-items:stretch;padding:6px}
+.scard img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;display:block}
+.scard .wc-text{padding:2px 4px 0}
+.scard .check{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.35)}
+.wcard.dim img{opacity:.4}
 /* tasks */
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-top:14px}
 .tcard{display:flex;gap:10px;align-items:flex-start;padding:10px 10px 10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
@@ -287,6 +299,8 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   .bp-box h3{flex-wrap:wrap}
   .tgrid{grid-template-columns:1fr}
   .wgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .sgrid{grid-template-columns:repeat(2,1fr)}
+  .mgrid{grid-template-columns:repeat(2,1fr)}
   .wcard .wicon{--s:40px}
 }
 </style>
@@ -304,7 +318,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 <div class="ink-side l" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div><div class="ink-side r" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="#draw"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#squid"/></svg></span><b>斯普拉遁3 随机武器和任务</b></a>
-  <nav><a href="#draw">抽签</a><a href="#weapons">武器池</a><a href="#tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button></nav>
+  <nav><a href="#draw">抽签</a><a href="#weapons">武器池</a><a href="#stagesSec">地图</a><a href="#tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button></nav>
 </div></header>
 
 <main class="wrap">
@@ -324,12 +338,12 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
       </label>
       <div class="field"><span>武器池</span><div class="seg" data-seg></div></div>
       <div class="field"><span>对位镜像</span>
-        <label class="switch"><input type="checkbox" id="mirrorW" onchange="setMirror('w',this.checked)"><span>武器相同</span></label>
-        <label class="switch"><input type="checkbox" id="mirrorT" onchange="setMirror('t',this.checked)"><span>任务相同</span></label>
+        <label class="switch"><span>武器相同</span><input type="checkbox" id="mirrorW" onchange="setMirror('w',this.checked)"></label>
+        <label class="switch"><span>任务相同</span><input type="checkbox" id="mirrorT" onchange="setMirror('t',this.checked)"></label>
       </div>
       <div class="field"><span>地图 / 模式</span>
-        <label class="switch"><input type="checkbox" id="mapOn" onchange="setMatchOpt('map',this.checked)"><span>抽地图</span></label>
-        <label class="switch"><input type="checkbox" id="modeOn" onchange="setMatchOpt('mode',this.checked)"><span>抽模式</span></label>
+        <label class="switch"><span>抽地图</span><input type="checkbox" id="mapOn" onchange="setMatchOpt('map',this.checked)"></label>
+        <label class="switch"><span>抽模式</span><input type="checkbox" id="modeOn" onchange="setMatchOpt('mode',this.checked)"></label>
       </div>
     </div>
     <p class="hint" id="mirrorHint" style="display:none"></p>
@@ -366,7 +380,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
     </div>
     <div class="limits" id="bpMM">
       <span>地图 / 模式</span>
-      <label class="switch"><input type="checkbox" id="bpMMOn" onchange="setBPMM(this.checked)"><span>由两队指定</span></label>
+      <label class="switch"><span>由两队指定</span><input type="checkbox" id="bpMMOn" onchange="setBPMM(this.checked)"></label>
       <div class="seg" id="bpMapBy"></div>
     </div>
     <p class="hint" id="bpMMHint"></p>
@@ -385,7 +399,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
     <div class="toolbar">
       <div class="seg" data-seg></div>
       <input type="search" id="weaponSearch" placeholder="搜索武器名" oninput="renderWeapons()">
-      <label class="switch"><input type="checkbox" id="onlySel" onchange="renderWeapons()"><span>只看已选</span></label>
+      <label class="switch"><span>只看已选</span><input type="checkbox" id="onlySel" onchange="renderWeapons()"></label>
     </div>
     <div class="cats" id="cats"></div>
     <div class="bulk">
@@ -397,6 +411,27 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
     </div>
     <div class="wgrid" id="weaponGrid"></div>
     <div class="empty" id="weaponEmpty">没有匹配的武器</div>
+  </div>
+</section>
+
+<!-- ============ 地图和模式 ============ -->
+<section id="stagesSec" class="fold closed">
+  <div class="sec-head">
+    <div><h2 class="fold-title" onclick="toggleFold('stagesSec')">地图和模式<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2><p class="sub">勾选参与随机抽取的模式和地图（需要在抽签设置里打开「抽地图」「抽模式」）。</p></div>
+  </div>
+  <div class="panel">
+    <div class="bulk" style="margin-top:0">
+      <h3 style="margin-right:6px">模式</h3><span class="count" id="modeCount"></span>
+      <button class="btn sm" type="button" onclick="poolAll('mode', true)">全选</button>
+      <button class="btn sm ghost" type="button" onclick="poolAll('mode', false)">全不选</button>
+    </div>
+    <div class="mgrid" id="modeGrid"></div>
+    <div class="bulk" style="margin-top:20px">
+      <h3 style="margin-right:6px">地图</h3><span class="count" id="mapCount"></span>
+      <button class="btn sm" type="button" onclick="poolAll('map', true)">全选</button>
+      <button class="btn sm ghost" type="button" onclick="poolAll('map', false)">全不选</button>
+    </div>
+    <div class="sgrid" id="stageGrid"></div>
   </div>
 </section>
 
@@ -426,7 +461,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
     <div class="modal-body">
       <div class="toolbar">
         <input type="search" id="pickerSearch" placeholder="搜索" oninput="renderPicker()">
-        <label class="switch" id="pickerPoolWrap"><input type="checkbox" id="pickerPoolOnly" checked onchange="renderPicker()"><span>只显示当前武器池</span></label>
+        <label class="switch" id="pickerPoolWrap"><span>只显示当前武器池</span><input type="checkbox" id="pickerPoolOnly" checked onchange="renderPicker()"></label>
       </div>
       <div class="plist" id="pickerList"></div>
     </div>
@@ -653,6 +688,9 @@ const cfg = (() => {
     custom: Array.isArray(d.custom) ? [...new Set(d.custom.filter(okId))] : DEFAULT_POOL.slice(),
     mirror: {w: !!(d.mirror && d.mirror.w), t: !!(d.mirror && d.mirror.t)},
     mapOn: !!d.mapOn, modeOn: !!d.modeOn,
+    // 地图 / 模式的抽取范围（下标列表），默认全部
+    mapPool: Array.isArray(d.mapPool) ? [...new Set(d.mapPool.filter((v) => Number.isInteger(v) && v >= 0 && v < STAGES.length))] : STAGES.map((_, i) => i),
+    modePool: Array.isArray(d.modePool) ? [...new Set(d.modePool.filter((v) => Number.isInteger(v) && v >= 0 && v < MODES.length))] : MODES.map((_, i) => i),
     bp: {on: false, rule: {ban: 'self', pick: 'opp'}, lim: {wb: 1, wp: 1, tb: 1, tp: 1}, A: emptyBP(), B: emptyBP()}
   };
   const bp = d.bp || {};
@@ -1116,20 +1154,46 @@ function changePlayers() { cfg.count = +$('playerSelect').value; saveCfg(); play
 function clearCards() { players = []; savePlayers(); match = {map: null, mode: null, mapSrc: false, modeSrc: false}; saveMatch(); renderPlayers(); }
 /* ===== 本局地图和模式（两队共用，只抽一次） ===== */
 const matchOn = () => cfg.mapOn || cfg.modeOn;
-function randomOther(n, cur) { if (n < 2) return 0; let v; do { v = Math.floor(Math.random() * n); } while (v === cur); return v; }
+/* 从 pool（下标列表）里随机取一个，尽量和当前不同 */
+function randomOther(pool, cur) { if (pool.length < 2) return pool[0]; let v; do { v = pickOne(pool); } while (v === cur); return v; }
+function matchPool(kind) {
+  const all = (kind === 'map' ? STAGES : MODES).map((_, i) => i), pool = cfg[kind + 'Pool'];
+  if (!pool.length) { toast(`${kind === 'map' ? '地图' : '模式'}范围是空的，这次从全部里抽`); return all; }
+  return pool;
+}
 /* useBP=true：Ban & Pick 里指定了就用指定的；false：单独换一个随机的 */
 function drawMatch(kinds, useBP = true) {
   for (const kind of kinds) {
-    const on = kind === 'map' ? cfg.mapOn : cfg.modeOn, n = kind === 'map' ? STAGES.length : MODES.length;
+    const on = kind === 'map' ? cfg.mapOn : cfg.modeOn;
     if (!on) { match[kind] = null; match[kind + 'Src'] = false; continue; }
     const pick = cfg.bp[kind + 'Pick'];
     if (useBP && cfg.bp.on && cfg.bp.mm && pick !== null) {
       match[kind] = pick; match[kind + 'Src'] = kind === 'map' ? cfg.bp.mapBy : modeBy();
     } else {
-      match[kind] = randomOther(n, match[kind]); match[kind + 'Src'] = false;
+      match[kind] = randomOther(matchPool(kind), match[kind]); match[kind + 'Src'] = false;
     }
   }
   saveMatch(); renderMatch();
+}
+function togglePool(kind, i) {
+  const s = new Set(cfg[kind + 'Pool']); s.has(i) ? s.delete(i) : s.add(i);
+  cfg[kind + 'Pool'] = [...s].sort((a, b) => a - b); saveCfg(); renderStagePools();
+}
+function poolAll(kind, on) { cfg[kind + 'Pool'] = on ? (kind === 'map' ? STAGES : MODES).map((_, i) => i) : []; saveCfg(); renderStagePools(); }
+function renderStagePools() {
+  const card = (kind, i, s) => {
+    const on = cfg[kind + 'Pool'].includes(i);
+    return `<label class="wcard ${on ? 'on' : 'dim'} ${kind === 'map' ? 'scard' : 'mcard'}" title="${esc(s.zh)}">
+      <input type="checkbox" ${on ? 'checked' : ''} onchange="togglePool('${kind}', ${i})">
+      <img src="${s.url}" alt="">
+      <div class="wc-text"><div class="wc-name">${esc(s.zh)}</div>${s.en ? `<span class="wc-index">${esc(s.en)}</span>` : ''}</div>
+      <span class="check">✓</span>
+    </label>`;
+  };
+  $('modeGrid').innerHTML = MODES.map((m, i) => card('mode', i, m)).join('');
+  $('stageGrid').innerHTML = STAGES.map((s, i) => card('map', i, s)).join('');
+  $('modeCount').textContent = `已选 ${cfg.modePool.length} / ${MODES.length}`;
+  $('mapCount').textContent = `已选 ${cfg.mapPool.length} / ${STAGES.length}`;
 }
 function setMatchOpt(kind, on) {
   cfg[kind + 'On'] = on; saveCfg();
@@ -1637,11 +1701,11 @@ document.querySelectorAll('[data-lim]').forEach((el) => el.addEventListener('cha
 $('playerSelect').value = cfg.count;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['pickerModal', 'resultModal', 'adminModal'].forEach(closeModal); });
 addEventListener('scroll', () => $('toTop').classList.toggle('show', scrollY > 500), {passive: true});
-renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch();
+renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch(); renderStagePools();
 // 右上角跳到武器池 / 任务库时自动展开
-document.querySelectorAll('.top nav a[href="#weapons"], .top nav a[href="#tasks"]').forEach((a) =>
+document.querySelectorAll('.top nav a[href="#weapons"], .top nav a[href="#stagesSec"], .top nav a[href="#tasks"]').forEach((a) =>
   a.addEventListener('click', () => toggleFold(a.getAttribute('href').slice(1), true)));
-if (['#weapons', '#tasks'].includes(location.hash)) { toggleFold(location.hash.slice(1), true); setTimeout(() => $(location.hash.slice(1)).scrollIntoView(), 0); }
+if (['#weapons', '#stagesSec', '#tasks'].includes(location.hash)) { toggleFold(location.hash.slice(1), true); setTimeout(() => $(location.hash.slice(1)).scrollIntoView(), 0); }
 </script>
 </body>
 </html>
