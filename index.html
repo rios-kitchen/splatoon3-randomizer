@@ -12,7 +12,7 @@
   --bg:#f4f5f7;--surface:#fff;--surface-2:#f0f2f5;--line:#e2e5ea;--line-2:#d3d8df;
   --text:#1c1f24;--muted:#6b7280;--faint:#9aa1ab;
   --accent:#3b5bdb;--accent-soft:rgba(59,91,219,.10);
-  /* 队伍颜色：Alpha 黄、Beta 蓝紫（取自游戏墨水配色）；-text 用于文字，保证浅色背景下可读 */
+  /* 队伍颜色：Alpha 黄、Bravo 蓝紫（取自游戏墨水配色）；-text 用于文字，保证浅色背景下可读 */
   --team-a:#d9e82a;--team-a-text:#7c8700;
   --team-b:#5c38f8;--team-b-text:#5c38f8;
   --ban:#c92a2a;--ban-soft:rgba(201,42,42,.09);
@@ -708,7 +708,7 @@ const STR = {
   tcountQ: ['{n} / {all} 条', '{n} / {all}', '{n} / {all}件'], tcount: ['共 {n} 条', '{n} tasks', '全{n}件'],
   kind_wb: ['禁用武器', 'Ban weapons', 'ブキをBan'], kind_wp: ['指定武器', 'Pick weapons', 'ブキをPick'], kind_tb: ['禁用任务', 'Ban tasks', 'お題をBan'], kind_tp: ['指定任务', 'Pick tasks', 'お題をPick'],
   wht_w: ['武器', 'weapon', 'ブキ'], wht_t: ['任务', 'task', 'お題'], Wht_w: ['武器', 'Weapon', 'ブキ'], Wht_t: ['任务', 'Task', 'お題'],
-  teamA: ['Alpha 队', 'Team Alpha', 'アルファチーム'], teamB: ['Beta 队', 'Team Bravo', 'ブラボーチーム'], bothTeams: ['Alpha、Beta 两队', 'both teams', '両チーム'],
+  teamA: ['Alpha 队', 'Team Alpha', 'アルファチーム'], teamB: ['Bravo 队', 'Team Bravo', 'ブラボーチーム'], bothTeams: ['Alpha、Bravo 两队', 'both teams', '両チーム'],
   cfPick: ['已被 {t} Pick', 'Already picked by {t}', '{t}がPick済み'], cfBan: ['已被 {t} Ban', 'Already banned by {t}', '{t}がBan済み'], cfPickFor: ['已被 {t} Pick 给 {o}', 'Picked by {t} for {o}', '{t}が{o}にPick済み'],
   ownPick: ['本队 Pick', 'Own pick', '自チームPick'], teamPick: ['{t}指定', '{t} pick', '{t}指定'],
   mapBy: ['{a}选地图 · {b}选模式', '{a} stage · {b} mode', '{a}がステージ · {b}がルール'],
@@ -1176,7 +1176,7 @@ function ensurePlayers() {
   if (players.length !== cfg.count) players = Array.from({length: cfg.count}, newPlayer);
 }
 
-/* 对位：Alpha 队第 k 人 ↔ Beta 队第 k 人（人数为奇数时 Alpha 队最后一人没有对位） */
+/* 对位：Alpha 队第 k 人 ↔ Bravo 队第 k 人（人数为奇数时 Alpha 队最后一人没有对位） */
 function partnerOf(i, n = players.length) {
   const h = Math.ceil(n / 2), nb = n - h;
   if (i < h) return i < nb ? h + i : -1;
@@ -1811,7 +1811,7 @@ async function drawResult(maxScale = 2) {
     if (showMap) x = item(mapImg, 176, 99, t('matchMap'), nm(STAGES[match.map]), match.mapSrc, false);
     if (showMode) { if (showMap) x = Math.max(x, x0 + w / 2 + 20); item(modeImg, 88, 88, t('matchMode'), nm(MODES[match.mode]), match.modeSrc, true); }
   }
-  // 边框：两队卡片拼成一个大长方形。左块 Alpha 黄、右块 Beta 紫，边框线以内填满队伍颜色；
+  // 边框：两队卡片拼成一个大长方形。左块 Alpha 黄、右块 Bravo 紫，边框线以内填满队伍颜色；
   // 中间不画分隔框——紫色块的左边框线带着墨花直接溅进黄色块里
   // FRAME_STYLE：'wavy' = 自绘波浪边框 + 点缀墨汁；'strip' = 抠图边框条拼接（旧方案，保留以便切回）
   const FRAME_STYLE = 'wavy';
