@@ -81,8 +81,9 @@ main,footer{position:relative;z-index:1}
 .top nav a{padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px}
 .top nav a:hover{background:var(--surface-2);color:var(--text)}
 .top nav{align-items:center}
-.theme-btn{margin-left:4px;width:32px;height:32px}
-.theme-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* 深浅 / 语言按钮：写成 .icon-btn.theme-btn 提高优先级，避免被后面的 .icon-btn 尺寸覆盖；去掉按钮默认内边距，图标才能居中 */
+.icon-btn.theme-btn{margin-left:4px;width:32px;height:32px;padding:0}
+.theme-btn svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* 通用线条图标 */
 .ico{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .icon-btn .ico{width:16px;height:16px}
@@ -307,7 +308,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   .pc-task::before{display:none}
   .tag{font-size:9.5px;line-height:14px;padding:0 4px;margin-left:0}
   .top nav a{padding:6px 6px;font-size:12.5px}
-  .theme-btn{margin-left:0;width:30px}
+  .icon-btn.theme-btn{margin-left:0;width:30px;height:30px}
   .brand b{display:none}
   .bp-label{width:58px}
   .bp-box h3{flex-wrap:wrap}
@@ -332,7 +333,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 <div class="ink-side l" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div><div class="ink-side r" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="#draw"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#squid"/></svg></span><b data-i18n="title">斯普拉遁3 随机武器和任务</b></a>
-  <nav><a href="#draw" data-i18n="nav_draw">抽签</a><a href="#weapons" data-i18n="nav_weapons">武器池</a><a href="#stagesSec" data-i18n="nav_stages">地图</a><a href="#tasks" data-i18n="nav_tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button><div class="lang"><button class="icon-btn theme-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleLangMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="langMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M11.6 22.4L16.6 10l5 12.4M13.4 18.3h6.4" stroke="#000" stroke-width="5"/></mask></defs><path mask="url(#langMask)" d="M7.4 1.7l1.3 2M2.4 5.4h11.6M11.2 5.4c-1 4.7-4 8.5-8.6 10.9M5.4 5.4c1.4 4.9 4.6 8.9 9.6 11.3"/><path d="M11.6 22.4L16.6 10l5 12.4M13.4 18.3h6.4"/></svg></button><div class="lang-menu" id="langMenu" role="menu"></div></div></nav>
+  <nav><a href="#draw" data-i18n="nav_draw">抽签</a><a href="#weapons" data-i18n="nav_weapons">武器池</a><a href="#stagesSec" data-i18n="nav_stages">地图</a><a href="#tasks" data-i18n="nav_tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button><div class="lang"><button class="icon-btn theme-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleLangMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="langMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M11.6 22.4L16.6 10l5 12.4M13.4 18.3h6.4" stroke="#000" stroke-width="5"/></mask></defs><g transform="translate(12 12) scale(.87) translate(-12 -12)" style="stroke-width:2.07"><path mask="url(#langMask)" d="M7.4 1.7l1.3 2M2.4 5.4h11.6M11.2 5.4c-1 4.7-4 8.5-8.6 10.9M5.4 5.4c1.4 4.9 4.6 8.9 9.6 11.3"/><path d="M11.6 22.4L16.6 10l5 12.4M13.4 18.3h6.4"/></g></svg></button><div class="lang-menu" id="langMenu" role="menu"></div></div></nav>
 </div></header>
 
 <main class="wrap">
