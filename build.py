@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """把 src/ 里的武器、任务、雪碧图合成单文件 index.html。
 用法：python3 build.py
-- 修改默认任务：编辑 src/tasks.txt（每行一条，行首编号可有可无）
+- 修改默认任务：编辑 src/tasks.txt（每行一条，行首编号可有可无；"# 中文 | English | 日本語" 为分类标题）
 - 修改默认武器池：编辑 src/default_pool.txt（每行一个武器名）
 """
 import base64, io, json, os, re, sys
@@ -43,19 +43,33 @@ for w in out_w:
     tr = NAMES['weapons'][w['n']]
     w['en'], w['ja'] = tr['en'], tr['ja']
 
-tasks = []
+# tasks.txt：以 "# 中文 | English | 日本語" 开头的行是分类标题，其余每行一条任务
+tasks, task_cats, task_cat_of = [], [], {}
 for line in read('tasks.txt').splitlines():
+    if line.lstrip().startswith('#'):
+        parts = [x.strip() for x in line.lstrip()[1:].split('|')]
+        parts += [parts[0]] * (3 - len(parts))
+        task_cats.append({'zh': parts[0], 'en': parts[1], 'ja': parts[2]})
+        continue
     line = re.sub(r'^\s*\d+\s*[.、．)]\s*', '', line).strip()
     if line:
         tasks.append(line)
+        if task_cats:
+            task_cat_of[line] = len(task_cats) - 1
 
-# 默认任务的英文 / 日文翻译：src/tasks_en.txt、tasks_ja.txt，和 tasks.txt 逐行对应
+# 默认任务的英文 / 日文翻译：src/tasks_en.txt、tasks_ja.txt，和 tasks.txt 的任务逐行对应（不含分类标题）
 def _lines(p):
     return [l.strip() for l in read(p).splitlines() if l.strip()]
 tasks_en, tasks_ja = _lines('tasks_en.txt'), _lines('tasks_ja.txt')
 if not (len(tasks_en) == len(tasks_ja) == len(tasks)):
     raise SystemExit('任务翻译行数不一致：zh %d / en %d / ja %d' % (len(tasks), len(tasks_en), len(tasks_ja)))
 task_i18n = {zh: [en, ja] for zh, en, ja in zip(tasks, tasks_en, tasks_ja)}
+
+# 改过措辞的任务：旧文字 -> 新文字，浏览器里保存的旧任务会自动换成新的
+task_renamed = json.loads(read('tasks_renamed.json'))
+for k, v in task_renamed.items():
+    if v not in tasks:
+        raise SystemExit('tasks_renamed.json 的新文字不在 tasks.txt 中：' + v)
 
 pool = []
 for line in read('default_pool.txt').splitlines():
@@ -85,6 +99,9 @@ html = read('template.html')
 html = html.replace('/*__WEAPONS__*/[]', dump(out_w))
 html = html.replace('/*__CATS__*/[]', dump([{'zh': c, 'en': NAMES['cats'][c]['en'], 'ja': NAMES['cats'][c]['ja']} for c in cats]))
 html = html.replace('/*__TASK_I18N__*/{}', dump(task_i18n))
+html = html.replace('/*__TASK_CATS__*/[]', dump(task_cats))
+html = html.replace('/*__TASK_CAT_OF__*/{}', dump(task_cat_of))
+html = html.replace('/*__TASK_RENAMED__*/{}', dump(task_renamed))
 html = html.replace('/*__TASKS__*/[]', json.dumps(tasks, ensure_ascii=False, indent=1))
 html = html.replace('/*__POOL__*/[]', dump(pool))
 html = html.replace('__SPRITE__', sprite)

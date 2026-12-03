@@ -17,10 +17,10 @@
 - Ban & Pick：Ban / Pick 的作用对象可自定义（本队 / 对方 / 两队），上限可调；还可由一队选地图、另一队选模式
 - 地图和模式抽取（默认关闭）：本局两队共用一张地图和一个模式，可自定义抽取范围
 - 复制抽取结果：生成结果图（下载 PNG / 复制图片 / 复制文字），跟随深色 / 浅色模式和当前语言
-- 任务池管理：增删改、批量导入、恢复默认（只保存在当前浏览器）
+- 任务库按类型分类显示；任务池管理：增删改、批量导入、恢复默认（只保存在当前浏览器）
 
 ### 修改默认数据
-1. 默认任务：编辑 `src/tasks.txt`（每行一条），英文和日文译文分别在 `src/tasks_en.txt`、`src/tasks_ja.txt`，逐行对应
+1. 默认任务：编辑 `src/tasks.txt`（每行一条，`# 中文 | English | 日本語` 开头的行是分类标题），英文和日文译文分别在 `src/tasks_en.txt`、`src/tasks_ja.txt`，逐行对应
 2. 默认武器池：编辑 `src/default_pool.txt`（每行一个武器名，须与图鉴一致）
 3. 运行 `python3 build.py` 重新生成 `index.html`
 
@@ -39,10 +39,10 @@ A single-file, offline random draw page for Splatoon 3 private battles: random w
 - Ban & Pick: choose who bans and picks apply to (own team, opponent or both), with adjustable limits; one team can pick the stage and the other the mode
 - Stage and mode draws (off by default): one stage and one mode shared by both teams, with customizable pools
 - Copy results: a shareable result image (download PNG, copy image or copy text) that follows dark/light mode and the current language
-- Task manager: add, edit, delete, bulk import and restore defaults (saved only in your browser)
+- Tasks grouped by type; task manager: add, edit, delete, bulk import and restore defaults (saved only in your browser)
 
 ### Changing the defaults
-1. Default tasks: edit `src/tasks.txt` (one per line); English and Japanese translations are in `src/tasks_en.txt` and `src/tasks_ja.txt`, line by line
+1. Default tasks: edit `src/tasks.txt` (one per line; lines like `# 中文 | English | 日本語` start a category); English and Japanese translations are in `src/tasks_en.txt` and `src/tasks_ja.txt`, line by line
 2. Default weapon pool: edit `src/default_pool.txt` (one weapon name per line)
 3. Run `python3 build.py` to regenerate `index.html`
 
@@ -61,10 +61,10 @@ Weapon, stage and mode names use the official in-game English and Japanese names
 - Ban & Pick：対象（自チーム／相手／両チーム）と上限を自由に設定。片方のチームがステージ、もう片方がルールを指定することも可能
 - ステージとルールの抽選（初期設定はオフ）：両チーム共通で1つずつ、抽選範囲もカスタマイズ可能
 - 結果をコピー：結果画像（PNG保存・画像コピー・テキストコピー）。ダーク／ライトモードと表示言語に対応
-- お題の管理：追加・編集・削除・一括追加・デフォルトに戻す（このブラウザにのみ保存）
+- お題を種類別に表示。お題の管理：追加・編集・削除・一括追加・デフォルトに戻す（このブラウザにのみ保存）
 
 ### デフォルトの変更
-1. デフォルトのお題：`src/tasks.txt` を編集（1行に1件）。英語・日本語訳は `src/tasks_en.txt`、`src/tasks_ja.txt` に行ごとに対応
+1. デフォルトのお題：`src/tasks.txt` を編集（1行に1件。`# 中文 | English | 日本語` の行はカテゴリ見出し）。英語・日本語訳は `src/tasks_en.txt`、`src/tasks_ja.txt` に行ごとに対応
 2. デフォルトのブキ：`src/default_pool.txt` を編集（1行に1つ）
 3. `python3 build.py` を実行して `index.html` を再生成
 

@@ -245,7 +245,11 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .scard .check{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.35)}
 .wcard.dim img{opacity:.4}
 /* tasks */
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-top:14px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.tgroup{margin-top:18px}
+.tgroup:first-child{margin-top:14px}
+.tgroup-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:700}
+.tgroup-h span{font-size:12px;font-weight:500;color:var(--muted);padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
 .tcard{display:flex;gap:10px;align-items:flex-start;padding:10px 10px 10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
 .tnum{flex:none;font-size:12px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums;padding-top:1px;min-width:20px}
 .tcard p{margin:0;flex:1;font-size:13.5px;line-height:1.6;word-break:break-word}
@@ -460,7 +464,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
       <input type="search" id="taskSearch" placeholder="搜索任务" data-i18n-ph="searchT" oninput="renderTasks()">
       <span class="sub" id="taskCount" style="margin:0"></span>
     </div>
-    <div class="tgrid" id="taskGrid"></div>
+    <div id="taskGrid"></div>
     <div class="empty" id="taskEmpty" data-i18n="noTask">没有匹配的任务</div>
   </div>
 </section>
@@ -542,6 +546,11 @@ const DEFAULT_POOL_NAMES = /*__POOL__*/[];
 const DEFAULT_TASKS = /*__TASKS__*/[];
 /* 默认任务的译文：{中文原文: [English, 日本語]} */
 const TASK_I18N = /*__TASK_I18N__*/{};
+const TASK_CATS = /*__TASK_CATS__*/[];   // 任务分类 [{zh,en,ja}]
+const TASK_CAT_OF = /*__TASK_CAT_OF__*/{};   // 默认任务 -> 分类序号
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const taskCat = (s) => own(TASK_CAT_OF, s) ? TASK_CAT_OF[s] : -1;
+const taskCatName = (c) => c < 0 ? t('customTasks') : (TASK_CATS[c][LANG] || TASK_CATS[c].zh);
 /* 地图和模式（图片来自 Inkipedia）：{zh, en, url} / {key, zh, url} */
 const STAGES = /*__STAGES__*/[];
 const MODES = /*__MODES__*/[];
@@ -641,6 +650,7 @@ const STR = {
   allCats: ['全部类别', 'All types', 'すべての種類'],
   wcount: ['当前：{m} · 已选 {n} / {all} 把', 'Current: {m} · {n} / {all} selected', '現在：{m} · {n} / {all} 選択中'], wshown: [' · 显示 {n} 把', ' · showing {n}', ' · {n}件表示'],
   copyTask: ['复制这条任务', 'Copy task', 'お題をコピー'], taskCopied: ['已复制任务', 'Task copied', 'お題をコピーしました'],
+  customTasks: ['自定义任务', 'Custom tasks', 'カスタムのお題'],
   tcountQ: ['{n} / {all} 条', '{n} / {all}', '{n} / {all}件'], tcount: ['共 {n} 条', '{n} tasks', '全{n}件'],
   kind_wb: ['禁用武器', 'Ban weapons', 'ブキをBan'], kind_wp: ['指定武器', 'Pick weapons', 'ブキをPick'], kind_tb: ['禁用任务', 'Ban tasks', 'お題をBan'], kind_tp: ['指定任务', 'Pick tasks', 'お題をPick'],
   wht_w: ['武器', 'weapon', 'ブキ'], wht_t: ['任务', 'task', 'お題'], Wht_w: ['武器', 'Weapon', 'ブキ'], Wht_t: ['任务', 'Task', 'お題'],
@@ -783,13 +793,15 @@ const emptyBP = () => ({wb: [], wp: [], tb: [], tp: []});
 const TARGETS = ['self', 'opp', 'both'];
 
 /* 改过措辞的默认任务：浏览器里保存的旧文字自动换成新文字 */
-const TASK_RENAMED = {
-  '绑定鱿鱼灯对应的敌鱿，击杀对方才算完成任务，在之前不能击杀其他人': '绑定位置对应的敌鱿，击杀对方才算完成任务，在之前不能击杀其他人',
-  '只能打对面鱿鱼灯一号位，其他人一概不碰': '只能打对面一号位，其他人一概不碰',
-  '尾随鱿鱼灯最右边的队鱿一整局，自己在最右则尾随最左': '尾随最右边的队鱿一整局，自己在最右则尾随最左',
-};
-const renTask = (x) => (typeof x === 'string' && TASK_RENAMED[x]) || x;
-let TASKS = (() => { const a = store.get('tasks', null); return Array.isArray(a) && a.length ? [...new Set(a.map(String).map(renTask))] : DEFAULT_TASKS.slice(); })();
+const TASK_RENAMED = /*__TASK_RENAMED__*/{};
+const renTask = (x) => (typeof x === 'string' && own(TASK_RENAMED, x)) ? TASK_RENAMED[x] : x;
+let TASKS = (() => {
+  const a = store.get('tasks', null);
+  if (!Array.isArray(a) || !a.length) return DEFAULT_TASKS.slice();
+  const r = [...new Set(a.map(String).map(renTask))];
+  // 和默认任务完全一样（只是旧顺序）时，直接用新的默认顺序
+  return r.length === DEFAULT_TASKS.length && r.every((x) => taskCat(x) >= 0) ? DEFAULT_TASKS.slice() : r;
+})();
 
 const cfg = (() => {
   const d = store.get('cfg', {}) || {};
@@ -846,7 +858,7 @@ let match = (() => {
    恢复曲线用三次方：前几局恢复得很慢，后面加速（2% → 3% → 8% → 23% → 52% → 100%），让最近 3 局的任务很少再出现。
    r = 第几局（「全部重抽」「只换任务」各算一局）；last[任务] = 最近一次抽到它是第几局 */
 const TASK_K = 5, TASK_MIN = 0.02;
-let taskHist = (() => { const h = store.get('taskHist', null); return h && Number.isInteger(h.r) && h.last && typeof h.last === 'object' ? h : {r: 0, last: {}}; })();
+let taskHist = (() => { const h = store.get('taskHist', null); if (!(h && Number.isInteger(h.r) && h.last && typeof h.last === 'object')) return {r: 0, last: {}}; const last = {}; for (const k in h.last) last[renTask(k)] = h.last[k]; return {r: h.r, last}; })();
 function taskWeight(x) {
   const l = taskHist.last[x];
   if (!Number.isInteger(l)) return 1;
@@ -944,10 +956,13 @@ function renderWeapons() {
 /* ================= 任务库 ================= */
 function renderTasks() {
   const q = $('taskSearch').value.trim().toLowerCase();
-  const list = TASKS.map((text, i) => ({text, id: i + 1})).filter((x) => !q || (x.text + '\n' + taskShow(x.text)).toLowerCase().includes(q));
-  $('taskGrid').innerHTML = list.map((x) => `
-    <article class="tcard"><span class="tnum">${pad2(x.id)}</span><p>${esc(taskShow(x.text))}</p>
-    <button class="icon-btn" type="button" title="${t('copyTask')}" onclick="copyText(taskShow(TASKS[${x.id - 1}]),t('taskCopied'))">${ICO_COPY}</button></article>`).join('');
+  const list = TASKS.map((text, i) => ({text, i, c: taskCat(text)})).filter((x) => !q || (x.text + '\n' + taskShow(x.text)).toLowerCase().includes(q));
+  const groups = [...TASK_CATS.map((_, c) => c), -1].map((c) => ({c, items: list.filter((x) => x.c === c)})).filter((g) => g.items.length);
+  let n = 0;
+  $('taskGrid').innerHTML = groups.map((g) => `
+    <div class="tgroup"><h3 class="tgroup-h">${esc(taskCatName(g.c))}<span>${g.items.length}</span></h3><div class="tgrid">${g.items.map((x) => `
+    <article class="tcard"><span class="tnum">${pad2(++n)}</span><p>${esc(taskShow(x.text))}</p>
+    <button class="icon-btn" type="button" title="${t('copyTask')}" onclick="copyText(taskShow(TASKS[${x.i}]),t('taskCopied'))">${ICO_COPY}</button></article>`).join('')}</div></div>`).join('');
   $('taskCount').textContent = q ? t('tcountQ', {n: list.length, all: TASKS.length}) : t('tcount', {n: TASKS.length});
   $('taskEmpty').classList.toggle('show', list.length === 0);
 }
@@ -1109,7 +1124,7 @@ function renderPicker() {
     html = TASKS.map((x, i) => ({x, i})).filter(({x}) => !q || (x + '\n' + taskShow(x)).toLowerCase().includes(q)).map(({x, i}) => {
       const why = sel.has(x) ? '' : conflictOf(T, k, x);
       const dis = !!why || (full && !sel.has(x));
-      return `<div class="pitem ${sel.has(x) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${i})"><span class="tnum">${pad2(i + 1)}</span><span class="pt">${esc(taskShow(x))}</span>${why ? `<small>${why}</small>` : ''}</div>`;
+      return `<div class="pitem ${sel.has(x) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${i})"><span class="tnum">${pad2(i + 1)}</span><span class="pt">${esc(taskShow(x))}</span><small>${why || esc(taskCatName(taskCat(x)))}</small></div>`;
     }).join('');
   }
   $('pickerList').innerHTML = html || `<div class="empty show">${t('noMatch')}</div>`;
