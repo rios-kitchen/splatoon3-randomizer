@@ -782,7 +782,14 @@ const emptyBP = () => ({wb: [], wp: [], tb: [], tp: []});
 /* Ban/Pick 规则：ban、pick 各自作用于 self(本队) / opp(对方) / both(两队) */
 const TARGETS = ['self', 'opp', 'both'];
 
-let TASKS = (() => { const a = store.get('tasks', null); return Array.isArray(a) && a.length ? a.map(String) : DEFAULT_TASKS.slice(); })();
+/* 改过措辞的默认任务：浏览器里保存的旧文字自动换成新文字 */
+const TASK_RENAMED = {
+  '绑定鱿鱼灯对应的敌鱿，击杀对方才算完成任务，在之前不能击杀其他人': '绑定位置对应的敌鱿，击杀对方才算完成任务，在之前不能击杀其他人',
+  '只能打对面鱿鱼灯一号位，其他人一概不碰': '只能打对面一号位，其他人一概不碰',
+  '尾随鱿鱼灯最右边的队鱿一整局，自己在最右则尾随最左': '尾随最右边的队鱿一整局，自己在最右则尾随最左',
+};
+const renTask = (x) => (typeof x === 'string' && TASK_RENAMED[x]) || x;
+let TASKS = (() => { const a = store.get('tasks', null); return Array.isArray(a) && a.length ? [...new Set(a.map(String).map(renTask))] : DEFAULT_TASKS.slice(); })();
 
 const cfg = (() => {
   const d = store.get('cfg', {}) || {};
@@ -815,7 +822,7 @@ const cfg = (() => {
   }
   for (const T of ['A', 'B']) for (const k of KINDS) {
     const src = bp[T] && Array.isArray(bp[T][k]) ? bp[T][k] : [];
-    c.bp[T][k] = (k[0] === 'w' ? src.filter(okId) : src.filter((s) => typeof s === 'string')).slice(0, c.bp.lim[k]);
+    c.bp[T][k] = (k[0] === 'w' ? src.filter(okId) : src.filter((s) => typeof s === 'string').map(renTask)).slice(0, c.bp.lim[k]);
   }
   return c;
 })();
@@ -825,7 +832,7 @@ let players = (() => {
   const ps = store.get('players', null);
   if (!Array.isArray(ps) || ps.length !== cfg.count) return [];
   const ok = ps.every((p) => p && Number.isInteger(p.weapon) && p.weapon >= 1 && p.weapon <= WEAPONS.length && typeof p.task === 'string');
-  return ok ? ps.map((p) => ({weapon: p.weapon, task: p.task, locked: !!p.locked, wPick: ['A', 'B'].includes(p.wPick) ? p.wPick : false, tPick: ['A', 'B'].includes(p.tPick) ? p.tPick : false, ink: validInk(p.ink) ? p.ink : randInk()})) : [];
+  return ok ? ps.map((p) => ({weapon: p.weapon, task: renTask(p.task), locked: !!p.locked, wPick: ['A', 'B'].includes(p.wPick) ? p.wPick : false, tPick: ['A', 'B'].includes(p.tPick) ? p.tPick : false, ink: validInk(p.ink) ? p.ink : randInk()})) : [];
 })();
 
 /* 本局地图和模式（两队共用）：map / mode 为下标；mapSrc / modeSrc 为指定它的队伍（随机则为 false） */

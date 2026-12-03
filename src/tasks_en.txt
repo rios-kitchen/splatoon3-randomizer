@@ -26,9 +26,9 @@ Move only by jumping
 After your first death, you can only splat the player who splatted you
 When an enemy uses a special, spam "Booyah!" 10 times on the spot
 Your target is the enemy in your matching slot; no splatting anyone else until you get them
-Only attack enemy #1 on the top bar, ignore everyone else
+Only attack enemy #1, ignore everyone else
 Every time you splat an Octoling, jump in the water with them
-Follow the rightmost teammate on the top bar all match (if that's you, the leftmost)
+Follow the rightmost teammate all match (if that's you, the leftmost)
 Every time you respawn, super jump to the frontline teammate
 No turning back (never move or swim backward)
 Move backward only (opposite of where you face)
