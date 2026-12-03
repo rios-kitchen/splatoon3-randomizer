@@ -37,11 +37,25 @@ for i, w in enumerate(weapons):
     t = [ci for s, ci in starts if s <= i][-1]
     out_w.append({'n': w['name'], 'c': w['col'], 'r': w['row'], 't': t})
 
+# 英文 / 日文名称（官方译名，取自 Leanny/splat3 的游戏文本数据），见 src/i18n_names.json
+NAMES = json.loads(read('i18n_names.json'))
+for w in out_w:
+    tr = NAMES['weapons'][w['n']]
+    w['en'], w['ja'] = tr['en'], tr['ja']
+
 tasks = []
 for line in read('tasks.txt').splitlines():
     line = re.sub(r'^\s*\d+\s*[.、．)]\s*', '', line).strip()
     if line:
         tasks.append(line)
+
+# 默认任务的英文 / 日文翻译：src/tasks_en.txt、tasks_ja.txt，和 tasks.txt 逐行对应
+def _lines(p):
+    return [l.strip() for l in read(p).splitlines() if l.strip()]
+tasks_en, tasks_ja = _lines('tasks_en.txt'), _lines('tasks_ja.txt')
+if not (len(tasks_en) == len(tasks_ja) == len(tasks)):
+    raise SystemExit('任务翻译行数不一致：zh %d / en %d / ja %d' % (len(tasks), len(tasks_en), len(tasks_ja)))
+task_i18n = {zh: [en, ja] for zh, en, ja in zip(tasks, tasks_en, tasks_ja)}
 
 pool = []
 for line in read('default_pool.txt').splitlines():
@@ -69,7 +83,8 @@ with open(sticker_path, 'rb') as f:
 dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
 html = read('template.html')
 html = html.replace('/*__WEAPONS__*/[]', dump(out_w))
-html = html.replace('/*__CATS__*/[]', dump(cats))
+html = html.replace('/*__CATS__*/[]', dump([{'zh': c, 'en': NAMES['cats'][c]['en'], 'ja': NAMES['cats'][c]['ja']} for c in cats]))
+html = html.replace('/*__TASK_I18N__*/{}', dump(task_i18n))
 html = html.replace('/*__TASKS__*/[]', json.dumps(tasks, ensure_ascii=False, indent=1))
 html = html.replace('/*__POOL__*/[]', dump(pool))
 html = html.replace('__SPRITE__', sprite)
@@ -131,8 +146,8 @@ html = html.replace('/*__DRIP__*/""', json.dumps(drip_url))
 html = html.replace('/*__FRAMES__*/[]', dump(frames))
 # 地图和模式（Inkipedia 的图片，已压缩成 webp）
 sm = json.loads(read('stages.json'))
-stages_js = [{'zh': s['zh'], 'en': s['en'], 'url': _b64(os.path.join(SRC, 'stages', s['file']))} for s in sm['stages']]
-modes_js = [{'key': m['key'], 'zh': m['zh'], 'url': _b64(os.path.join(SRC, 'modes', m['file']))} for m in sm['modes']]
+stages_js = [{'zh': s['zh'], 'en': s['en'], 'ja': NAMES['stages'][s['zh']]['ja'], 'url': _b64(os.path.join(SRC, 'stages', s['file']))} for s in sm['stages']]
+modes_js = [{'key': m['key'], 'zh': m['zh'], 'en': NAMES['modes'][m['zh']]['en'], 'ja': NAMES['modes'][m['zh']]['ja'], 'url': _b64(os.path.join(SRC, 'modes', m['file']))} for m in sm['modes']]
 html = html.replace('/*__STAGES__*/[]', dump(stages_js))
 html = html.replace('/*__MODES__*/[]', dump(modes_js))
 html = html.replace('/*__DOODLE__*/[]', dump(gen_ink.DOODLE))

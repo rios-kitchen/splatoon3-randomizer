@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>斯普拉遁3 随机武器和任务</title>
+<script>try{var l=JSON.parse(localStorage.getItem("spl3-pp-randomizer:lang")||"null")||((navigator.language||"").slice(0,2)==="ja"?"ja":(navigator.language||"").slice(0,2)==="zh"?"zh":"en");document.documentElement.lang={zh:"zh-CN",en:"en",ja:"ja"}[l]||"zh-CN"}catch(e){}</script>
 <script>try{if(localStorage.getItem("spl3-pp-randomizer:theme")==="\"light\"")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff5fa2' d='M16 1.5C12 4.6 7.6 8.6 3.6 13.4c-.5.6-.1 1.4.7 1.4H9c0 3.2.2 6.2.8 8.7h12.4c.6-2.5.8-5.5.8-8.7h4.7c.8 0 1.2-.8.7-1.4C24.4 8.6 20 4.6 16 1.5z'/%3E%3Cg fill='%23ff5fa2'%3E%3Crect x='10' y='21' width='2.6' height='9' rx='1.3'/%3E%3Crect x='13.5' y='21' width='2.4' height='7.6' rx='1.2'/%3E%3Crect x='16.1' y='21' width='2.4' height='7.6' rx='1.2'/%3E%3Crect x='19.4' y='21' width='2.6' height='9' rx='1.3'/%3E%3C/g%3E%3Crect x='9.3' y='14.6' width='13.4' height='5.6' rx='2.8' fill='%231c1f24'/%3E%3Ccircle cx='13.1' cy='17.4' r='1.9' fill='%23fff'/%3E%3Ccircle cx='18.9' cy='17.4' r='1.9' fill='%23fff'/%3E%3C/svg%3E">
 <style>
@@ -39,6 +40,14 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
 body{margin:0;background:var(--doodle) 0 0/320px 320px,var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+html:lang(ja) body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Segoe UI",sans-serif}
+/* 语言切换：右上角图标 + 下拉菜单 */
+.lang{position:relative}
+.lang-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:150px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);z-index:30}
+.lang-menu.show{display:block}
+.lang-menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:7px 10px;border:0;border-radius:7px;background:none;cursor:pointer;font-size:13.5px;text-align:left;color:var(--text)}
+.lang-menu button:hover{background:var(--surface-2)}
+.lang-menu button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 /* 墨迹只在内容两侧的空白里，不压在内容下面 */
@@ -179,7 +188,7 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .pc-line .icon-btn{margin-top:-2px}
 .pc-wname{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.35;word-break:break-word}
 .pc-task{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.5;color:var(--text);word-break:break-word}
-.pc-task::before{content:"任务";display:inline-block;font-size:10.5px;font-weight:600;color:var(--faint);border:1px solid var(--line-2);border-radius:4px;padding:0 4px;line-height:16px;margin-right:6px;vertical-align:1px}
+.pc-task::before{content:attr(data-tl);display:inline-block;font-size:10.5px;font-weight:600;color:var(--faint);border:1px solid var(--line-2);border-radius:4px;padding:0 4px;line-height:16px;margin-right:6px;vertical-align:1px}
 .tag{display:inline-block;font-size:10.5px;font-weight:600;padding:0 5px;border-radius:4px;line-height:16px;vertical-align:1px;margin-left:4px;white-space:nowrap}
 .tag.pick{color:var(--pick);background:var(--pick-soft)}
 .empty{display:none;padding:40px 0;text-align:center;color:var(--muted);font-size:13.5px}
@@ -296,7 +305,8 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   .pc-task{font-size:11.5px;line-height:1.45}
   .pc-task::before{display:none}
   .tag{font-size:9.5px;line-height:14px;padding:0 4px;margin-left:0}
-  .top nav a{padding:6px 8px}
+  .top nav a{padding:6px 6px;font-size:12.5px}
+  .theme-btn{margin-left:0;width:30px}
   .brand b{display:none}
   .bp-label{width:58px}
   .bp-box h3{flex-wrap:wrap}
@@ -320,48 +330,48 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 </defs></svg>
 <div class="ink-side l" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div><div class="ink-side r" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div>
 <header class="top"><div class="wrap top-in">
-  <a class="brand" href="#draw"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#squid"/></svg></span><b>斯普拉遁3 随机武器和任务</b></a>
-  <nav><a href="#draw">抽签</a><a href="#weapons">武器池</a><a href="#stagesSec">地图</a><a href="#tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button></nav>
+  <a class="brand" href="#draw"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#squid"/></svg></span><b data-i18n="title">斯普拉遁3 随机武器和任务</b></a>
+  <nav><a href="#draw" data-i18n="nav_draw">抽签</a><a href="#weapons" data-i18n="nav_weapons">武器池</a><a href="#stagesSec" data-i18n="nav_stages">地图</a><a href="#tasks" data-i18n="nav_tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button><div class="lang"><button class="icon-btn theme-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleLangMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="langMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M11.6 22.4L16.6 10l5 12.4M13.4 18.3h6.4" stroke="#000" stroke-width="5"/></mask></defs><path mask="url(#langMask)" d="M7.4 1.7l1.3 2M2.4 5.4h11.6M11.2 5.4c-1 4.7-4 8.5-8.6 10.9M5.4 5.4c1.4 4.9 4.6 8.9 9.6 11.3"/><path d="M11.6 22.4L16.6 10l5 12.4M13.4 18.3h6.4"/></svg></button><div class="lang-menu" id="langMenu" role="menu"></div></div></nav>
 </div></header>
 
 <main class="wrap">
 <!-- ============ 抽签 ============ -->
 <section id="draw">
   <div class="sec-head">
-    <div><h1>随机武器、任务、地图</h1><p class="sub" id="stats"></p></div>
+    <div><h1 data-i18n="h1">随机武器、任务、地图</h1><p class="sub" id="stats"></p></div>
   </div>
 
   <div class="panel">
     <div class="row">
-      <label class="field"><span>人数</span>
+      <label class="field"><span data-i18n="players">人数</span>
         <select id="playerSelect" onchange="changePlayers()">
-          <option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option><option value="5">5 人</option>
-          <option value="6">6 人</option><option value="7">7 人</option><option value="8" selected>8 人</option>
+          <option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          <option value="6">6</option><option value="7">7</option><option value="8" selected>8</option>
         </select>
       </label>
-      <div class="field"><span>武器池</span><div class="seg" data-seg></div></div>
-      <div class="field"><span>对位镜像</span>
-        <label class="switch"><span>武器相同</span><input type="checkbox" id="mirrorW" onchange="setMirror('w',this.checked)"></label>
-        <label class="switch"><span>任务相同</span><input type="checkbox" id="mirrorT" onchange="setMirror('t',this.checked)"></label>
+      <div class="field"><span data-i18n="pool">武器池</span><div class="seg" data-seg></div></div>
+      <div class="field"><span data-i18n="mirror">对位镜像</span>
+        <label class="switch"><span data-i18n="sameW">武器相同</span><input type="checkbox" id="mirrorW" onchange="setMirror('w',this.checked)"></label>
+        <label class="switch"><span data-i18n="sameT">任务相同</span><input type="checkbox" id="mirrorT" onchange="setMirror('t',this.checked)"></label>
       </div>
-      <div class="field"><span>地图 / 模式</span>
-        <label class="switch"><span>抽地图</span><input type="checkbox" id="mapOn" onchange="setMatchOpt('map',this.checked)"></label>
-        <label class="switch"><span>抽模式</span><input type="checkbox" id="modeOn" onchange="setMatchOpt('mode',this.checked)"></label>
+      <div class="field"><span data-i18n="mm">地图 / 模式</span>
+        <label class="switch"><span data-i18n="drawMap">抽地图</span><input type="checkbox" id="mapOn" onchange="setMatchOpt('map',this.checked)"></label>
+        <label class="switch"><span data-i18n="drawMode">抽模式</span><input type="checkbox" id="modeOn" onchange="setMatchOpt('mode',this.checked)"></label>
       </div>
     </div>
     <p class="hint" id="mirrorHint" style="display:none"></p>
     <div class="btns">
-      <button class="btn primary" type="button" onclick="rerollAll()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="8.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="8.5" cy="15.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/></svg>全部重抽</button>
-      <button class="btn" type="button" onclick="rerollKind('w')">只换武器</button>
-      <button class="btn" type="button" onclick="rerollKind('t')">只换任务</button>
-      <button class="btn accent" type="button" onclick="openResult()">复制抽取结果</button>
-      <button class="btn ghost" type="button" onclick="clearCards()">清空</button>
+      <button class="btn primary" type="button" onclick="rerollAll()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="8.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="8.5" cy="15.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/></svg><span data-i18n="rerollAll">全部重抽</span></button>
+      <button class="btn" type="button" onclick="rerollKind('w')" data-i18n="onlyW">只换武器</button>
+      <button class="btn" type="button" onclick="rerollKind('t')" data-i18n="onlyT">只换任务</button>
+      <button class="btn accent" type="button" onclick="openResult()" data-i18n="copyRes">复制抽取结果</button>
+      <button class="btn ghost" type="button" onclick="clearCards()" data-i18n="clear">清空</button>
     </div>
   </div>
 
   <div class="match" id="matchArea"></div>
   <div class="teams" id="playerArea"></div>
-  <div class="empty" id="playerEmpty">还没有抽签，点击「全部重抽」开始</div>
+  <div class="empty" id="playerEmpty" data-i18n="emptyDraw">还没有抽签，点击「全部重抽」开始</div>
   <div class="panel" style="margin-top:14px">
     <div class="bp-head">
       <h2>Ban &amp; Pick</h2>
@@ -369,21 +379,21 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
     </div>
     <div id="bpBody">
     <div class="limits">
-      <span>规则</span>
-      <label>Ban 作用于 <select id="bpBanTo" onchange="setCustomRule()"><option value="self">本队</option><option value="opp">对方</option><option value="both">两队</option></select></label>
-      <label>Pick 作用于 <select id="bpPickTo" onchange="setCustomRule()"><option value="self">本队</option><option value="opp">对方</option><option value="both">两队</option></select></label>
+      <span data-i18n="rules">规则</span>
+      <label><span data-i18n="banTo">Ban 作用于</span> <select id="bpBanTo" onchange="setCustomRule()"><option value="self" data-i18n="tgt_self">本队</option><option value="opp" data-i18n="tgt_opp">对方</option><option value="both" data-i18n="tgt_both">两队</option></select></label>
+      <label><span data-i18n="pickTo">Pick 作用于</span> <select id="bpPickTo" onchange="setCustomRule()"><option value="self" data-i18n="tgt_self">本队</option><option value="opp" data-i18n="tgt_opp">对方</option><option value="both" data-i18n="tgt_both">两队</option></select></label>
     </div>
     <p class="hint" id="bpHint"></p>
     <div class="limits">
-      <span>每队上限</span>
-      <label>武器 Ban <input type="number" min="0" max="10" data-lim="wb"></label>
-      <label>武器 Pick <input type="number" min="0" max="4" data-lim="wp"></label>
-      <label>任务 Ban <input type="number" min="0" max="10" data-lim="tb"></label>
-      <label>任务 Pick <input type="number" min="0" max="4" data-lim="tp"></label>
+      <span data-i18n="limits">每队上限</span>
+      <label><span data-i18n="limWB">武器 Ban</span> <input type="number" min="0" max="10" data-lim="wb"></label>
+      <label><span data-i18n="limWP">武器 Pick</span> <input type="number" min="0" max="4" data-lim="wp"></label>
+      <label><span data-i18n="limTB">任务 Ban</span> <input type="number" min="0" max="10" data-lim="tb"></label>
+      <label><span data-i18n="limTP">任务 Pick</span> <input type="number" min="0" max="4" data-lim="tp"></label>
     </div>
     <div class="limits" id="bpMM">
-      <span>地图 / 模式</span>
-      <label class="switch"><span>由两队指定</span><input type="checkbox" id="bpMMOn" onchange="setBPMM(this.checked)"></label>
+      <span data-i18n="mm">地图 / 模式</span>
+      <label class="switch"><span data-i18n="bpMMOn">由两队指定</span><input type="checkbox" id="bpMMOn" onchange="setBPMM(this.checked)"></label>
       <div class="seg" id="bpMapBy"></div>
     </div>
     <p class="hint" id="bpMMHint"></p>
@@ -396,43 +406,43 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 <!-- ============ 武器池 ============ -->
 <section id="weapons" class="fold closed">
   <div class="sec-head">
-    <div><h2 class="fold-title" onclick="toggleFold('weapons')">武器池<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2><p class="sub">选择抽签用的武器范围。在「全部武器」或「默认武器池」下改动勾选，会自动转为自定义。</p></div>
+    <div><h2 class="fold-title" onclick="toggleFold('weapons')"><span data-i18n="secWeapons">武器池</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2><p class="sub" data-i18n="secWeaponsSub">选择抽签用的武器范围。在「全部武器」或「默认武器池」下改动勾选，会自动转为自定义。</p></div>
   </div>
   <div class="panel">
     <div class="toolbar">
       <div class="seg" data-seg></div>
-      <input type="search" id="weaponSearch" placeholder="搜索武器名" oninput="renderWeapons()">
-      <label class="switch"><span>只看已选</span><input type="checkbox" id="onlySel" onchange="renderWeapons()"></label>
+      <input type="search" id="weaponSearch" placeholder="搜索武器名" data-i18n-ph="searchW" oninput="renderWeapons()">
+      <label class="switch"><span data-i18n="onlySel">只看已选</span><input type="checkbox" id="onlySel" onchange="renderWeapons()"></label>
     </div>
     <div class="cats" id="cats"></div>
     <div class="bulk">
       <span class="count" id="weaponCount"></span>
-      <button class="btn sm" type="button" onclick="bulkSelect(true)">勾选当前列表</button>
-      <button class="btn sm" type="button" onclick="bulkSelect(false)">取消当前列表</button>
-      <button class="btn sm" type="button" onclick="customFromDefault()">自定义 = 默认武器池</button>
-      <button class="btn sm ghost" type="button" onclick="clearCustom()">清空自定义</button>
+      <button class="btn sm" type="button" onclick="bulkSelect(true)" data-i18n="bulkOn">勾选当前列表</button>
+      <button class="btn sm" type="button" onclick="bulkSelect(false)" data-i18n="bulkOff">取消当前列表</button>
+      <button class="btn sm" type="button" onclick="customFromDefault()" data-i18n="customDef">自定义 = 默认武器池</button>
+      <button class="btn sm ghost" type="button" onclick="clearCustom()" data-i18n="clearCustom">清空自定义</button>
     </div>
     <div class="wgrid" id="weaponGrid"></div>
-    <div class="empty" id="weaponEmpty">没有匹配的武器</div>
+    <div class="empty" id="weaponEmpty" data-i18n="noWeapon">没有匹配的武器</div>
   </div>
 </section>
 
 <!-- ============ 地图和模式 ============ -->
 <section id="stagesSec" class="fold closed">
   <div class="sec-head">
-    <div><h2 class="fold-title" onclick="toggleFold('stagesSec')">地图和模式<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2><p class="sub">勾选参与随机抽取的模式和地图（需要在抽签设置里打开「抽地图」「抽模式」）。</p></div>
+    <div><h2 class="fold-title" onclick="toggleFold('stagesSec')"><span data-i18n="secStages">地图和模式</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2><p class="sub" data-i18n="secStagesSub">勾选参与随机抽取的模式和地图（需要在抽签设置里打开「抽地图」「抽模式」）。</p></div>
   </div>
   <div class="panel">
     <div class="bulk" style="margin-top:0">
-      <h3 style="margin-right:6px">模式</h3><span class="count" id="modeCount"></span>
-      <button class="btn sm" type="button" onclick="poolAll('mode', true)">全选</button>
-      <button class="btn sm ghost" type="button" onclick="poolAll('mode', false)">全不选</button>
+      <h3 style="margin-right:6px" data-i18n="modesH">模式</h3><span class="count" id="modeCount"></span>
+      <button class="btn sm" type="button" onclick="poolAll('mode', true)" data-i18n="selAll">全选</button>
+      <button class="btn sm ghost" type="button" onclick="poolAll('mode', false)" data-i18n="selNone">全不选</button>
     </div>
     <div class="mgrid" id="modeGrid"></div>
     <div class="bulk" style="margin-top:20px">
-      <h3 style="margin-right:6px">地图</h3><span class="count" id="mapCount"></span>
-      <button class="btn sm" type="button" onclick="poolAll('map', true)">全选</button>
-      <button class="btn sm ghost" type="button" onclick="poolAll('map', false)">全不选</button>
+      <h3 style="margin-right:6px" data-i18n="stagesH">地图</h3><span class="count" id="mapCount"></span>
+      <button class="btn sm" type="button" onclick="poolAll('map', true)" data-i18n="selAll">全选</button>
+      <button class="btn sm ghost" type="button" onclick="poolAll('map', false)" data-i18n="selNone">全不选</button>
     </div>
     <div class="sgrid" id="stageGrid"></div>
   </div>
@@ -441,21 +451,21 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 <!-- ============ 任务库 ============ -->
 <section id="tasks" class="fold closed">
   <div class="sec-head">
-    <div><h2 class="fold-title" onclick="toggleFold('tasks')">任务库<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2><p class="sub">点击右侧的复制按钮可复制单条任务。修改只保存在当前浏览器。</p></div>
-    <button class="btn" type="button" onclick="openAdmin()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20z"/><path d="M13.5 7l3.5 3.5"/></svg>管理任务池</button>
+    <div><h2 class="fold-title" onclick="toggleFold('tasks')"><span data-i18n="secTasks">任务库</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2><p class="sub" data-i18n="secTasksSub">点击右侧的复制按钮可复制单条任务。修改只保存在当前浏览器。</p></div>
+    <button class="btn" type="button" onclick="openAdmin()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20z"/><path d="M13.5 7l3.5 3.5"/></svg><span data-i18n="manage">管理任务池</span></button>
   </div>
   <div class="panel">
     <div class="toolbar">
-      <input type="search" id="taskSearch" placeholder="搜索任务" oninput="renderTasks()">
+      <input type="search" id="taskSearch" placeholder="搜索任务" data-i18n-ph="searchT" oninput="renderTasks()">
       <span class="sub" id="taskCount" style="margin:0"></span>
     </div>
     <div class="tgrid" id="taskGrid"></div>
-    <div class="empty" id="taskEmpty">没有匹配的任务</div>
+    <div class="empty" id="taskEmpty" data-i18n="noTask">没有匹配的任务</div>
   </div>
 </section>
 </main>
 
-<footer>斯普拉遁3 随机武器和任务<br>此网页可离线使用 · 数据仅保存在本机浏览器</footer>
+<footer><span data-i18n="title">斯普拉遁3 随机武器和任务</span><br><span data-i18n="footer">此网页可离线使用 · 数据仅保存在本机浏览器</span></footer>
 
 <!-- 选择器（Ban/Pick） -->
 <div class="modal" id="pickerModal" onclick="if(event.target===this)closeModal('pickerModal')">
@@ -463,38 +473,38 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
     <div class="modal-head"><h3 id="pickerTitle"></h3><button class="icon-btn" type="button" onclick="closeModal('pickerModal')">✕</button></div>
     <div class="modal-body">
       <div class="toolbar">
-        <input type="search" id="pickerSearch" placeholder="搜索" oninput="renderPicker()">
-        <label class="switch" id="pickerPoolWrap"><span>只显示当前武器池</span><input type="checkbox" id="pickerPoolOnly" checked onchange="renderPicker()"></label>
+        <input type="search" id="pickerSearch" placeholder="搜索" data-i18n-ph="search" oninput="renderPicker()">
+        <label class="switch" id="pickerPoolWrap"><span data-i18n="poolOnly">只显示当前武器池</span><input type="checkbox" id="pickerPoolOnly" checked onchange="renderPicker()"></label>
       </div>
       <div class="plist" id="pickerList"></div>
     </div>
-    <div class="modal-foot"><span class="sub" id="pickerCount" style="margin:0 auto 0 0;align-self:center"></span><button class="btn primary" type="button" onclick="closeModal('pickerModal')">完成</button></div>
+    <div class="modal-foot"><span class="sub" id="pickerCount" style="margin:0 auto 0 0;align-self:center"></span><button class="btn primary" type="button" onclick="closeModal('pickerModal')" data-i18n="done">完成</button></div>
   </div>
 </div>
 
 <!-- 任务池管理 -->
 <div class="modal" id="adminModal">
   <div class="modal-card wide">
-    <div class="modal-head"><h3>管理任务池 <small class="sub" id="adminCount"></small></h3><button class="icon-btn" type="button" onclick="closeModal('adminModal')">✕</button></div>
+    <div class="modal-head"><h3><span data-i18n="manage">管理任务池</span> <small class="sub" id="adminCount"></small></h3><button class="icon-btn" type="button" onclick="closeModal('adminModal')">✕</button></div>
     <div class="modal-body">
       <div id="adminRows"></div>
-      <button class="btn sm" type="button" onclick="addTaskRow()">＋ 添加一条</button>
+      <button class="btn sm" type="button" onclick="addTaskRow()" data-i18n="addRow">＋ 添加一条</button>
       <div class="admin-batch">
-        <h3>批量导入</h3>
-        <p class="hint">每行一条，行首的编号（如「01.」「1、」）会自动去掉。</p>
-        <textarea id="batchInput" placeholder="每行一条任务"></textarea>
+        <h3 data-i18n="batch">批量导入</h3>
+        <p class="hint" data-i18n="batchHint">每行一条，行首的编号（如「01.」「1、」）会自动去掉。</p>
+        <textarea id="batchInput" placeholder="每行一条任务" data-i18n-ph="batchPh"></textarea>
         <div class="btns" style="margin-top:8px">
-          <button class="btn sm" type="button" onclick="importBatch(false)">追加导入</button>
-          <button class="btn sm" type="button" onclick="importBatch(true)">替换为导入内容</button>
-          <button class="btn sm ghost" type="button" onclick="$('batchInput').value=''">清空输入框</button>
+          <button class="btn sm" type="button" onclick="importBatch(false)" data-i18n="append">追加导入</button>
+          <button class="btn sm" type="button" onclick="importBatch(true)" data-i18n="replace">替换为导入内容</button>
+          <button class="btn sm ghost" type="button" onclick="$('batchInput').value=''" data-i18n="clearInput">清空输入框</button>
         </div>
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn ghost" type="button" style="margin-right:auto" onclick="resetDefaultTasks()">恢复默认任务</button>
-      <button class="btn" type="button" onclick="copyAllTasks()">复制全部</button>
-      <button class="btn" type="button" onclick="closeModal('adminModal')">取消</button>
-      <button class="btn primary" type="button" onclick="saveAdmin()">保存</button>
+      <button class="btn ghost" type="button" style="margin-right:auto" onclick="resetDefaultTasks()" data-i18n="resetDef">恢复默认任务</button>
+      <button class="btn" type="button" onclick="copyAllTasks()" data-i18n="copyAll">复制全部</button>
+      <button class="btn" type="button" onclick="closeModal('adminModal')" data-i18n="cancel">取消</button>
+      <button class="btn primary" type="button" onclick="saveAdmin()" data-i18n="save">保存</button>
     </div>
   </div>
 </div>
@@ -504,31 +514,33 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   <div class="modal-card wide">
     <div class="modal-head"><h3 id="resultTitle">抽签结果图</h3><button class="icon-btn" type="button" onclick="closeModal('resultModal')">✕</button></div>
     <div class="modal-body">
-      <img id="resultImg" alt="抽签结果图">
+      <img id="resultImg" alt="">
       <div id="resultTextWrap" style="display:none">
         <p class="hint" id="resultTextHint" style="margin:0 0 8px"></p>
         <textarea id="resultTextBox" readonly rows="14" style="width:100%;resize:vertical;font-size:13.5px;line-height:1.6"></textarea>
       </div>
     </div>
     <div class="modal-foot">
-      <button class="btn" type="button" onclick="copyResultText()">复制文字</button>
-      <button class="btn img-only" type="button" onclick="copyResultImage()">复制图片</button>
-      <button class="btn primary img-only" type="button" onclick="downloadResult()">下载 PNG</button>
+      <button class="btn" type="button" onclick="copyResultText()" data-i18n="copyText">复制文字</button>
+      <button class="btn img-only" type="button" onclick="copyResultImage()" data-i18n="copyImg">复制图片</button>
+      <button class="btn primary img-only" type="button" onclick="downloadResult()" data-i18n="download">下载 PNG</button>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
-<button id="toTop" type="button" title="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="toTop" type="button" title="回到顶部" data-i18n-title="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
 
 <script>
 /* ================= 数据 =================
-   WEAPONS: n=武器名, c/r=雪碧图列/行, t=类别下标
+   WEAPONS: n=武器名, en/ja=官方英文/日文名, c/r=雪碧图列/行, t=类别下标；CATS: {zh, en, ja}
    DEFAULT_TASKS / DEFAULT_POOL 可在 src/ 中修改后用 build.py 重新生成 */
 const WEAPONS = /*__WEAPONS__*/[];
 const CATS = /*__CATS__*/[];
 const DEFAULT_POOL_NAMES = /*__POOL__*/[];
 const DEFAULT_TASKS = /*__TASKS__*/[];
+/* 默认任务的译文：{中文原文: [English, 日本語]} */
+const TASK_I18N = /*__TASK_I18N__*/{};
 /* 地图和模式（图片来自 Inkipedia）：{zh, en, url} / {key, zh, url} */
 const STAGES = /*__STAGES__*/[];
 const MODES = /*__MODES__*/[];
@@ -572,7 +584,7 @@ const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 const W = (id) => WEAPONS[id - 1];
 const ALL_IDS = WEAPONS.map((_, i) => i + 1);
 const DEFAULT_POOL = DEFAULT_POOL_NAMES.map((n) => WEAPONS.findIndex((w) => w.n === n) + 1).filter((x) => x > 0);
-const iconHTML = (id, cls = '') => { const w = W(id); return `<span class="wicon ${cls}" role="img" aria-label="${esc(w.n)}" style="--c:${w.c};--r:${w.r}"></span>`; };
+const iconHTML = (id, cls = '') => { const w = W(id); return `<span class="wicon ${cls}" role="img" aria-label="${esc(nm(w))}" style="--c:${w.c};--r:${w.r}"></span>`; };
 
 const LS = 'spl3-pp-randomizer:';
 const store = {
@@ -580,6 +592,157 @@ const store = {
   set(k, v) { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem(LS + k); } catch (e) {} }
 };
+
+/* ================= 多语言 =================
+   STR[key] = [中文, English, 日本語]；{x} 为占位符。武器 / 地图 / 模式用官方译名（由 build.py 注入） */
+const LANGS = [['zh', '简体中文', 'zh-CN'], ['en', 'English', 'en'], ['ja', '日本語', 'ja']];
+const STR = {
+  title: ['斯普拉遁3 随机武器和任务', 'Splatoon 3 Random Weapons & Tasks', 'スプラトゥーン3 ランダムブキ＆お題'],
+  h1: ['随机武器、任务、地图', 'Random weapons, tasks & stages', 'ランダムブキ・お題・ステージ'],
+  nav_draw: ['抽签', 'Draw', '抽選'], nav_weapons: ['武器池', 'Weapons', 'ブキ'], nav_stages: ['地图', 'Stages', 'ステージ'], nav_tasks: ['任务库', 'Tasks', 'お題'],
+  players: ['人数', 'Players', '人数'], nP: ['{n} 人', '{n} players', '{n}人'],
+  pool: ['武器池', 'Weapon pool', 'ブキの範囲'], mirror: ['对位镜像', 'Mirror', 'ミラー'],
+  sameW: ['武器相同', 'Same weapon', '同じブキ'], sameT: ['任务相同', 'Same task', '同じお題'],
+  mm: ['地图 / 模式', 'Stage / mode', 'ステージ / ルール'], drawMap: ['抽地图', 'Stage', 'ステージ'], drawMode: ['抽模式', 'Mode', 'ルール'],
+  rerollAll: ['全部重抽', 'Reroll all', '全部引き直す'], onlyW: ['只换武器', 'Weapons only', 'ブキだけ'], onlyT: ['只换任务', 'Tasks only', 'お題だけ'],
+  copyRes: ['复制抽取结果', 'Copy results', '結果をコピー'], clear: ['清空', 'Clear', 'クリア'],
+  emptyDraw: ['还没有抽签，点击「全部重抽」开始', 'Nothing drawn yet. Press "Reroll all" to start.', 'まだ抽選していません。「全部引き直す」で開始'],
+  bpOff: ['已关闭', 'Off', 'オフ'], bpOn: ['已启用', 'On', 'オン'],
+  rules: ['规则', 'Rules', '適用'], banTo: ['Ban 作用于', 'Ban applies to', 'Banの対象'], pickTo: ['Pick 作用于', 'Pick applies to', 'Pickの対象'],
+  tgt_self: ['本队', 'Own team', '自チーム'], tgt_opp: ['对方', 'Opponent', '相手'], tgt_both: ['两队', 'Both teams', '両チーム'],
+  limits: ['每队上限', 'Limit per team', 'チームごとの上限'],
+  limWB: ['武器 Ban', 'Weapon Ban', 'ブキ Ban'], limWP: ['武器 Pick', 'Weapon Pick', 'ブキ Pick'], limTB: ['任务 Ban', 'Task Ban', 'お題 Ban'], limTP: ['任务 Pick', 'Task Pick', 'お題 Pick'],
+  bpMMOn: ['由两队指定', 'Teams pick', 'チームが指定'],
+  secWeapons: ['武器池', 'Weapon pool', 'ブキの範囲'],
+  secWeaponsSub: ['选择抽签用的武器范围。在「全部武器」或「默认武器池」下改动勾选，会自动转为自定义。', 'Choose which weapons can be drawn. Changing the selection under "All weapons" or "Default pool" switches to Custom.', '抽選に使うブキを選びます。「すべて」や「デフォルト」で選択を変えると「カスタム」に切り替わります。'],
+  searchW: ['搜索武器名', 'Search weapons', 'ブキを検索'], onlySel: ['只看已选', 'Selected only', '選択中のみ'],
+  bulkOn: ['勾选当前列表', 'Select listed', '表示中を選択'], bulkOff: ['取消当前列表', 'Deselect listed', '表示中を解除'],
+  customDef: ['自定义 = 默认武器池', 'Custom = default', 'カスタム＝デフォルト'], clearCustom: ['清空自定义', 'Clear custom', 'カスタムをクリア'],
+  noWeapon: ['没有匹配的武器', 'No matching weapons', '該当するブキがありません'],
+  secStages: ['地图和模式', 'Stages & modes', 'ステージとルール'],
+  secStagesSub: ['勾选参与随机抽取的模式和地图（需要在抽签设置里打开「抽地图」「抽模式」）。', 'Choose which modes and stages can be drawn (turn on Stage / Mode in the draw settings first).', '抽選に使うルールとステージを選びます（先に抽選設定でステージ／ルールをオンに）。'],
+  modesH: ['模式', 'Modes', 'ルール'], stagesH: ['地图', 'Stages', 'ステージ'], selAll: ['全选', 'All', 'すべて選択'], selNone: ['全不选', 'None', 'すべて解除'],
+  secTasks: ['任务库', 'Tasks', 'お題'],
+  secTasksSub: ['点击右侧的复制按钮可复制单条任务。修改只保存在当前浏览器。', 'Use the copy button to copy a single task. Edits are saved only in this browser.', 'コピーボタンで1件ずつコピーできます。編集はこのブラウザにのみ保存されます。'],
+  manage: ['管理任务池', 'Manage tasks', 'お題を管理'], searchT: ['搜索任务', 'Search tasks', 'お題を検索'], noTask: ['没有匹配的任务', 'No matching tasks', '該当するお題がありません'],
+  footer: ['此网页可离线使用 · 数据仅保存在本机浏览器', 'Works offline · Data stays in this browser', 'オフラインで使えます · データはこのブラウザにのみ保存'],
+  search: ['搜索', 'Search', '検索'], poolOnly: ['只显示当前武器池', 'Current pool only', '現在の範囲のみ'], done: ['完成', 'Done', '完了'],
+  addRow: ['＋ 添加一条', '+ Add task', '＋ 追加'], batch: ['批量导入', 'Bulk import', '一括追加'],
+  batchHint: ['每行一条，行首的编号（如「01.」「1、」）会自动去掉。', 'One per line. Leading numbers like "01." are removed.', '1行に1件。行頭の番号（「01.」など）は自動で外れます。'],
+  batchPh: ['每行一条任务', 'One task per line', '1行に1件'], append: ['追加导入', 'Append', '追加'], replace: ['替换为导入内容', 'Replace all', 'すべて置き換え'], clearInput: ['清空输入框', 'Clear box', '入力をクリア'],
+  resetDef: ['恢复默认任务', 'Restore defaults', 'デフォルトに戻す'], copyAll: ['复制全部', 'Copy all', 'すべてコピー'], cancel: ['取消', 'Cancel', 'キャンセル'], save: ['保存', 'Save', '保存'],
+  copyText: ['复制文字', 'Copy text', 'テキストをコピー'], copyImg: ['复制图片', 'Copy image', '画像をコピー'], download: ['下载 PNG', 'Download PNG', 'PNGを保存'],
+  toTop: ['回到顶部', 'Back to top', 'トップへ戻る'], lang: ['语言', 'Language', '言語'],
+  copied: ['已复制', 'Copied', 'コピーしました'], copyFail: ['复制失败，请手动选择复制', "Couldn't copy. Select and copy it manually.", 'コピーできませんでした。手動でコピーしてください'],
+  toCustom: ['已切换为自定义武器池', 'Switched to custom pool', 'カスタムに切り替えました'], customIsDef: ['自定义武器池已设为默认列表', 'Custom pool set to the default list', 'カスタムをデフォルトと同じにしました'], customCleared: ['自定义武器池已清空', 'Custom pool cleared', 'カスタムをクリアしました'],
+  seg_all: ['全部武器', 'All weapons', 'すべて'], seg_default: ['默认武器池', 'Default pool', 'デフォルト'], seg_custom: ['自定义', 'Custom', 'カスタム'],
+  pn_all: ['全部武器', 'all weapons', 'すべてのブキ'], pn_default: ['默认武器池', 'default pool', 'デフォルトのブキ'], pn_custom: ['自定义武器池', 'custom pool', 'カスタムのブキ'],
+  allCats: ['全部类别', 'All types', 'すべての種類'],
+  wcount: ['当前：{m} · 已选 {n} / {all} 把', 'Current: {m} · {n} / {all} selected', '現在：{m} · {n} / {all} 選択中'], wshown: [' · 显示 {n} 把', ' · showing {n}', ' · {n}件表示'],
+  copyTask: ['复制这条任务', 'Copy task', 'お題をコピー'], taskCopied: ['已复制任务', 'Task copied', 'お題をコピーしました'],
+  tcountQ: ['{n} / {all} 条', '{n} / {all}', '{n} / {all}件'], tcount: ['共 {n} 条', '{n} tasks', '全{n}件'],
+  kind_wb: ['禁用武器', 'Ban weapons', 'ブキをBan'], kind_wp: ['指定武器', 'Pick weapons', 'ブキをPick'], kind_tb: ['禁用任务', 'Ban tasks', 'お題をBan'], kind_tp: ['指定任务', 'Pick tasks', 'お題をPick'],
+  wht_w: ['武器', 'weapon', 'ブキ'], wht_t: ['任务', 'task', 'お題'], Wht_w: ['武器', 'Weapon', 'ブキ'], Wht_t: ['任务', 'Task', 'お題'],
+  teamA: ['Alpha 队', 'Team Alpha', 'アルファチーム'], teamB: ['Beta 队', 'Team Bravo', 'ブラボーチーム'], bothTeams: ['Alpha、Beta 两队', 'both teams', '両チーム'],
+  cfPick: ['已被 {t} Pick', 'Already picked by {t}', '{t}がPick済み'], cfBan: ['已被 {t} Ban', 'Already banned by {t}', '{t}がBan済み'], cfPickFor: ['已被 {t} Pick 给 {o}', 'Picked by {t} for {o}', '{t}が{o}にPick済み'],
+  ownPick: ['本队 Pick', 'Own pick', '自チームPick'], teamPick: ['{t}指定', '{t} pick', '{t}指定'],
+  mapBy: ['{a}选地图 · {b}选模式', '{a} stage · {b} mode', '{a}がステージ · {b}がルール'],
+  mmHintOff: ['先在上方抽签设置里打开「抽地图」或「抽模式」。', 'Turn on Stage or Mode in the draw settings above first.', '先に上の抽選設定でステージかルールをオンにしてください。'],
+  mmHint: ['地图和模式对两队同时生效，各只选一次；没有选的话照常随机。在「全部重抽」时生效。', 'Stage and mode are shared by both teams and picked once each; if not picked, they stay random. Applied on "Reroll all".', 'ステージとルールは両チーム共通で、それぞれ1回だけ選びます。選ばなければランダム。「全部引き直す」で反映。'],
+  bpHint: ['<b>Ban</b> = {ban}一定抽不到，<b>Pick</b> = {pick}一定会抽到', '<b>Ban</b>: never drawn for {ban}. <b>Pick</b>: always drawn for {pick}', '<b>Ban</b>＝{ban}には絶対出ない、<b>Pick</b>＝{pick}に必ず出る'],
+  bpHintBoth: ['（两队各有一人抽到）', ' (one player on each team)', '（両チーム1人ずつ）'],
+  bpHint2: ['。Pick 会随机分给目标队伍里未锁定的队员；在「全部重抽 / 只换武器 / 只换任务」时生效。', '. Picks go to random unlocked players on the target team; applied on Reroll all / Weapons only / Tasks only.', '。Pickは対象チームのロックされていないメンバーにランダムで割り当て、「全部引き直す／ブキだけ／お題だけ」で反映。'],
+  remove: ['移除', 'Remove', '削除'], choose: ['＋ 选择', '+ Choose', '＋ 選択'], change: ['更换', 'Change', '変更'],
+  stage: ['地图', 'Stage', 'ステージ'], mode: ['模式', 'Mode', 'ルール'], stageW: ['地图', 'stage', 'ステージ'], modeW: ['模式', 'mode', 'ルール'],
+  bpOf: ['{t}的 Ban &amp; Pick', '{t} Ban &amp; Pick', '{t}のBan &amp; Pick'], limZero: ['上限都为 0', 'All limits are 0', '上限はすべて0'],
+  pickerTitle: ['{t} · {label}（作用于 {target}）', '{t} · {label} (→ {target})', '{t} · {label}（対象：{target}）'],
+  mmPickerTitle: ['{t} · 指定{what}（两队共用）', '{t} · Pick the {what} (shared)', '{t} · {what}を指定（両チーム共通）'],
+  noneRandom: ['未选择（随机）', 'None (random)', '未選択（ランダム）'], selected1: ['已选：{x}', 'Selected: {x}', '選択中：{x}'],
+  noMatch: ['没有匹配项', 'No matches', '該当なし'], selN: ['已选 {n} / {lim}', '{n} / {lim} selected', '選択 {n} / {lim}'],
+  cantBoth: ['{why}，不能同时设置', '{why}, can\'t set both', '{why}のため設定できません'], maxN: ['最多 {n} 个，可在上限里调整', 'Max {n}. Change it in the limits.', '最大{n}件（上限で変更できます）'],
+  rpDropped: ['有 {n} 个指定{w}因目标队伍人数不足未分配', '{n} picked {w}(s) not assigned: target team too small', '指定{w} {n}件はチームの人数不足で未割り当て'],
+  rpBan: ['{w}全被 Ban，已忽略 Ban', 'Every {w} is banned, bans ignored', '{w}がすべてBanされたためBanを無視'],
+  rpDup: ['可用{w}少于人数，出现重复', 'Fewer {w}s than players, some repeat', '{w}が人数より少ないため重複あり'], rpSep: ['；', '; ', '；'],
+  emptyPool: ['当前武器池是空的，请先在「武器池」里勾选武器', 'The weapon pool is empty. Select weapons under "Weapon pool" first.', 'ブキの範囲が空です。先に「ブキの範囲」で選んでください'],
+  emptyTasks: ['任务池是空的', 'The task list is empty', 'お題が空です'], allLocked: ['所有玩家都已锁定', 'All players are locked', '全員ロック中です'],
+  mateLocked: ['对位的 P{p} 已锁定，{w}跟随对方', 'Mirror partner P{p} is locked; the {w} follows them', 'ペアのP{p}がロック中のため、{w}は相手に合わせます'],
+  mirrorOnT: ['已开启，重抽后生效', 'On, applies on next reroll', 'オン（次の抽選から反映）'], mirrorOffT: ['已关闭，重抽后生效', 'Off, applies on next reroll', 'オフ（次の抽選から反映）'],
+  mirrorHint: ['对位镜像（{m}）：{pairs}{odd}。对位的两人抽到相同结果，Ban 对两人都生效。', 'Mirror ({m}): {pairs}{odd}. Paired players get the same result; bans apply to both.', 'ミラー（{m}）：{pairs}{odd}。ペアの2人は同じ結果になり、Banは2人とも有効。'],
+  noMate: ['；P{a} 没有对位', '; P{a} has no partner', '；P{a}はペアなし'], sep: ['、', ', ', '、'],
+  emptyMM: ['{w}范围是空的，这次从全部里抽', 'The {w} pool is empty, drawing from all', '{w}の範囲が空なので全体から抽選'],
+  reroll1: ['换一个', 'Reroll', '引き直す'], mcK: ['本局', '', ''],
+  mate: ['对位 P{p}', 'Mirrors P{p}', 'ペア P{p}'], unlock: ['解锁', 'Unlock', 'ロック解除'], lock: ['锁定：重抽时保持不变', 'Lock: keep on reroll', 'ロック：引き直しても固定'],
+  resetP: ['重置该玩家（武器 + 任务）', 'Reset player (weapon + task)', 'リセット（ブキ＋お題）'], rerollW: ['只重抽武器', 'Reroll weapon', 'ブキを引き直す'], rerollT: ['只重抽任务', 'Reroll task', 'お題を引き直す'],
+  stats: ['图鉴 {w} 把武器 · 任务 {t} 条 · 当前使用{m}（{n} 把）', '{w} weapons · {t} tasks · Using {m} ({n})', 'ブキ {w}種 · お題 {t}件 · 使用中：{m}（{n}種）'],
+  del: ['删除', 'Delete', '削除'], nItems: ['{n} 条', '{n} tasks', '{n}件'], boxEmpty: ['输入框是空的', 'The box is empty', '入力が空です'],
+  replaced: ['已替换为 {n} 条（记得点保存）', 'Replaced with {n} tasks (remember to save)', '{n}件に置き換えました（保存を忘れずに）'],
+  appended: ['已追加 {n} 条（记得点保存）', 'Added {n} tasks (remember to save)', '{n}件追加しました（保存を忘れずに）'],
+  confirmReset: ['恢复为默认任务池？当前修改会被覆盖（需点保存后生效）', 'Restore the default tasks? Your edits will be replaced (after you save).', 'デフォルトのお題に戻しますか？編集内容は上書きされます（保存後に反映）'],
+  allCopied: ['已复制全部任务', 'All tasks copied', 'すべてのお題をコピーしました'], tasksEmptyErr: ['任务池不能为空', "The task list can't be empty", 'お題を空にはできません'],
+  tasksSaved: ['任务池已保存（{n} 条）', 'Tasks saved ({n})', 'お題を保存しました（{n}件）'],
+  spriteErr: ['武器图片加载失败', "Couldn't load weapon images", 'ブキ画像を読み込めませんでした'],
+  bpRule: ['规则：Ban → {ban}，Pick → {pick}', 'Rules: Ban → {ban}, Pick → {pick}', '適用：Ban → {ban}、Pick → {pick}'],
+  bpLine: ['{t} {k} {w}（→ {target}）：', '{t} {k} {w} (→ {target}): ', '{t} {k} {w}（→ {target}）：'],
+  mapPicked: ['{t} 指定地图：{x}', '{t} picked stage: {x}', '{t}指定ステージ：{x}'], modePicked: ['{t} 指定模式：{x}', '{t} picked mode: {x}', '{t}指定ルール：{x}'],
+  resSub: ['{d} · {n} 人 · {m}（{p} 把）', '{d} · {n} players · {m} ({p})', '{d} · {n}人 · {m}（{p}種）'], colon: ['：', ': ', '：'],
+  matchMap: ['本局地图', 'Stage', 'ステージ'], matchMode: ['本局模式', 'Mode', 'ルール'], playerN: ['玩家 {n}', 'Player {n}', 'プレイヤー {n}'],
+  resTask: ['个人任务', 'Task', 'お題'], resFooter: ['加鱿，祝玩得开心', 'Stay fresh and have fun!', 'イカしたバトルを楽しもう！'],
+  drawFirst: ['请先抽签', 'Draw first', '先に抽選してください'], generating: ['正在生成结果图…', 'Creating image…', '画像を作成中…'],
+  errSec: ['浏览器的安全限制禁止导出图片（{e}）', 'The browser\'s security settings blocked the image export ({e})', 'ブラウザのセキュリティ制限で画像を書き出せません（{e}）'],
+  errNoData: ['浏览器没有返回图片数据', 'The browser returned no image data', 'ブラウザが画像データを返しませんでした'],
+  resImg: ['抽签结果图', 'Result image', '結果画像'], resTxt: ['抽签结果（文字版）', 'Results (text)', '結果（テキスト）'],
+  fbOk: ['生成结果图失败（{r}）。已自动复制下面的结果文字，可以直接粘贴发送。', "Couldn't create the image ({r}). The text below was copied, so you can paste it right away.", '画像を作成できませんでした（{r}）。下のテキストをコピーしたので、そのまま貼り付けられます。'],
+  fbNo: ['生成结果图失败（{r}）。浏览器不允许自动复制，请点「复制文字」或长按下面的文字手动复制。', 'Couldn\'t create the image ({r}). The browser blocked auto-copy; press "Copy text" or long-press the text below.', '画像を作成できませんでした（{r}）。自動コピーできないため、「テキストをコピー」を押すか下のテキストを長押ししてください。'],
+  fbToastOk: ['结果图生成失败，已改为复制结果文字', 'Image failed, copied the text instead', '画像の作成に失敗したため、テキストをコピーしました'],
+  fbToastNo: ['结果图生成失败，请手动复制结果文字', 'Image failed, copy the text manually', '画像の作成に失敗しました。テキストを手動でコピーしてください'],
+  fileName: ['斯普拉遁3抽签_{d}.png', 'splatoon3-draw_{d}.png', 'スプラ3抽選_{d}.png'],
+  imgCopied: ['图片已复制', 'Image copied', '画像をコピーしました'], imgCopyNo: ['当前浏览器不支持复制图片，请下载 PNG 或长按图片保存', "This browser can't copy images. Download the PNG or long-press to save.", 'このブラウザは画像をコピーできません。PNGを保存するか長押しで保存してください'],
+  paren: ['（{x}）', ' ({x})', '（{x}）'], bracket: ['【{x}】', '[{x}]', '【{x}】'], resTextCopied: ['结果文字已复制', 'Result text copied', '結果テキストをコピーしました'],
+  toDark: ['切换到深色模式', 'Switch to dark mode', 'ダークモードにする'], toLight: ['切换到浅色模式', 'Switch to light mode', 'ライトモードにする'],
+};
+let LANG = (() => {
+  const l = store.get('lang', null);
+  if (LANGS.some((x) => x[0] === l)) return l;
+  const n = (navigator.language || '').slice(0, 2);
+  return n === 'ja' ? 'ja' : n === 'zh' ? 'zh' : 'en';
+})();
+const LI = () => ({zh: 0, en: 1, ja: 2}[LANG]);
+function t(k, v) {
+  const e = STR[k]; let s = e ? (e[LI()] !== undefined ? e[LI()] : e[0]) : k;
+  if (v) s = s.replace(/\{(\w+)\}/g, (m, x) => (v[x] !== undefined ? v[x] : m));
+  return s;
+}
+/* 名称显示：武器 / 类别 / 地图 / 模式对象都有 zh(n)、en、ja 字段 */
+const nm = (o) => (LANG === 'zh' ? (o.zh || o.n) : (o[LANG] || o.zh || o.n));
+const wn = (id) => nm(W(id));
+const catName = (i) => nm(CATS[i]);
+/* 地图 / 模式的副标题：中文、日文界面显示英文名，英文界面不显示 */
+const subName = (o) => (LANG === 'en' ? '' : o.en || '');
+/* 任务：默认任务按语言显示译文；自己添加的任务原样显示。内部仍用中文原文作为 ID */
+const taskShow = (s) => { if (LANG === 'zh') return s; const tr = TASK_I18N[s]; return tr ? tr[LANG === 'en' ? 0 : 1] : s; };
+const taskKey = (s) => { if (LANG === 'zh') return s; const i = LANG === 'en' ? 0 : 1; for (const zh in TASK_I18N) if (TASK_I18N[zh][i] === s) return zh; return s; };
+const allNames = (o) => [o.zh || o.n, o.en, o.ja].filter(Boolean).join('\n').toLowerCase();
+function applyStatic() {
+  document.documentElement.lang = LANGS.find((x) => x[0] === LANG)[2];
+  document.title = t('title');
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+  [...$('playerSelect').options].forEach((o) => { o.textContent = t('nP', {n: o.value}); });
+  $('langBtn').title = t('lang'); $('langBtn').setAttribute('aria-label', t('lang'));
+  $('langMenu').innerHTML = LANGS.map(([k, label]) => `<button type="button" role="menuitemradio" aria-checked="${k === LANG}" class="${k === LANG ? 'on' : ''}" onclick="setLang('${k}')">${label}${k === LANG ? '<span>✓</span>' : ''}</button>`).join('');
+}
+function toggleLangMenu(open) {
+  const m = $('langMenu'), on = open === undefined ? !m.classList.contains('show') : open;
+  m.classList.toggle('show', on); $('langBtn').setAttribute('aria-expanded', on);
+}
+function setLang(l) {
+  LANG = l; store.set('lang', l); toggleLangMenu(false);
+  applyStatic(); renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch(); renderStagePools();
+  if ($('adminModal').classList.contains('show')) openAdmin();
+  if ($('resultModal').classList.contains('show')) closeModal('resultModal');
+}
+document.addEventListener('click', (e) => { if (!e.target.closest('.lang')) toggleLangMenu(false); });
 
 let toastTimer;
 function toast(msg) {
@@ -598,12 +761,12 @@ function tryCopy(text) {
   if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, legacy);
   return Promise.resolve(legacy());
 }
-function copyText(text, okMsg = '已复制') {
+function copyText(text, okMsg = t('copied')) {
   const fallback = () => {
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
-    ta.remove(); toast(ok ? okMsg : '复制失败，请手动选择复制');
+    ta.remove(); toast(ok ? okMsg : t('copyFail'));
   };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => toast(okMsg), fallback);
   else fallback();
@@ -691,7 +854,7 @@ function setPoolMode(mode) {
 function ensureCustom() {
   if (cfg.poolMode !== 'custom') {
     cfg.custom = poolIds(); cfg.poolMode = 'custom';
-    toast('已切换为自定义武器池');
+    toast(t('toCustom'));
   }
 }
 function toggleWeapon(id) {
@@ -708,11 +871,11 @@ function bulkSelect(on) {
   ids.forEach((id) => on ? s.add(id) : s.delete(id));
   cfg.custom = [...s]; saveCfg(); renderAll();
 }
-function customFromDefault() { cfg.custom = DEFAULT_POOL.slice(); cfg.poolMode = 'custom'; saveCfg(); renderAll(); toast('自定义武器池已设为默认列表'); }
-function clearCustom() { cfg.custom = []; cfg.poolMode = 'custom'; saveCfg(); renderAll(); toast('自定义武器池已清空'); }
+function customFromDefault() { cfg.custom = DEFAULT_POOL.slice(); cfg.poolMode = 'custom'; saveCfg(); renderAll(); toast(t('customIsDef')); }
+function clearCustom() { cfg.custom = []; cfg.poolMode = 'custom'; saveCfg(); renderAll(); toast(t('customCleared')); }
 
 function renderSeg() {
-  const modes = [['all', '全部武器', WEAPONS.length], ['default', '默认武器池', DEFAULT_POOL.length], ['custom', '自定义', cfg.custom.length]];
+  const modes = [['all', t('seg_all'), WEAPONS.length], ['default', t('seg_default'), DEFAULT_POOL.length], ['custom', t('seg_custom'), cfg.custom.length]];
   document.querySelectorAll('[data-seg]').forEach((el) => {
     el.innerHTML = modes.map(([m, label, n]) => `<button type="button" class="${cfg.poolMode === m ? 'on' : ''}" onclick="setPoolMode('${m}')">${label}<b>${n}</b></button>`).join('');
   });
@@ -720,8 +883,8 @@ function renderSeg() {
 
 let catFilter = -1;
 function renderCats() {
-  $('cats').innerHTML = [`<button type="button" class="${catFilter < 0 ? 'on' : ''}" onclick="setCat(-1)">全部类别</button>`]
-    .concat(CATS.map((c, i) => `<button type="button" class="${catFilter === i ? 'on' : ''}" onclick="setCat(${i})">${esc(c)}</button>`)).join('');
+  $('cats').innerHTML = [`<button type="button" class="${catFilter < 0 ? 'on' : ''}" onclick="setCat(-1)">${t('allCats')}</button>`]
+    .concat(CATS.map((c, i) => `<button type="button" class="${catFilter === i ? 'on' : ''}" onclick="setCat(${i})">${esc(nm(c))}</button>`)).join('');
 }
 function setCat(i) { catFilter = i; renderCats(); renderWeapons(); }
 function filteredWeapons() {
@@ -729,33 +892,32 @@ function filteredWeapons() {
   const sel = new Set(poolIds());
   const only = $('onlySel').checked;
   return WEAPONS.map((w, i) => ({...w, id: i + 1})).filter((w) =>
-    (catFilter < 0 || w.t === catFilter) && (!q || w.n.toLowerCase().includes(q)) && (!only || sel.has(w.id)));
+    (catFilter < 0 || w.t === catFilter) && (!q || allNames(w).includes(q)) && (!only || sel.has(w.id)));
 }
 function renderWeapons() {
   const sel = new Set(poolIds());
   const list = filteredWeapons();
   $('weaponGrid').innerHTML = list.map((w) => {
     const on = sel.has(w.id);
-    return `<label class="wcard ${on ? 'on' : 'dim'}" title="${esc(w.n)}">
+    return `<label class="wcard ${on ? 'on' : 'dim'}" title="${esc(nm(w))}">
       <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleWeapon(${w.id})">
       ${iconHTML(w.id)}
-      <div class="wc-text"><span class="wc-index">${pad3(w.id)} · ${esc(CATS[w.t])}</span><div class="wc-name">${esc(w.n)}</div></div>
+      <div class="wc-text"><span class="wc-index">${pad3(w.id)} · ${esc(catName(w.t))}</span><div class="wc-name">${esc(nm(w))}</div></div>
       <span class="check">✓</span>
     </label>`;
   }).join('');
-  const modeName = {all: '全部武器', default: '默认武器池', custom: '自定义'}[cfg.poolMode];
-  $('weaponCount').textContent = `当前：${modeName} · 已选 ${sel.size} / ${WEAPONS.length} 把` + (list.length !== WEAPONS.length ? ` · 显示 ${list.length} 把` : '');
+  $('weaponCount').textContent = t('wcount', {m: t('seg_' + cfg.poolMode), n: sel.size, all: WEAPONS.length}) + (list.length !== WEAPONS.length ? t('wshown', {n: list.length}) : '');
   $('weaponEmpty').classList.toggle('show', list.length === 0);
 }
 
 /* ================= 任务库 ================= */
 function renderTasks() {
   const q = $('taskSearch').value.trim().toLowerCase();
-  const list = TASKS.map((text, i) => ({text, id: i + 1})).filter((t) => !q || t.text.toLowerCase().includes(q));
-  $('taskGrid').innerHTML = list.map((t) => `
-    <article class="tcard"><span class="tnum">${pad2(t.id)}</span><p>${esc(t.text)}</p>
-    <button class="icon-btn" type="button" title="复制这条任务" onclick="copyText(TASKS[${t.id - 1}],'已复制任务')">${ICO_COPY}</button></article>`).join('');
-  $('taskCount').textContent = q ? `${list.length} / ${TASKS.length} 条` : `共 ${TASKS.length} 条`;
+  const list = TASKS.map((text, i) => ({text, id: i + 1})).filter((x) => !q || (x.text + '\n' + taskShow(x.text)).toLowerCase().includes(q));
+  $('taskGrid').innerHTML = list.map((x) => `
+    <article class="tcard"><span class="tnum">${pad2(x.id)}</span><p>${esc(taskShow(x.text))}</p>
+    <button class="icon-btn" type="button" title="${t('copyTask')}" onclick="copyText(taskShow(TASKS[${x.id - 1}]),t('taskCopied'))">${ICO_COPY}</button></article>`).join('');
+  $('taskCount').textContent = q ? t('tcountQ', {n: list.length, all: TASKS.length}) : t('tcount', {n: TASKS.length});
   $('taskEmpty').classList.toggle('show', list.length === 0);
 }
 
@@ -764,20 +926,18 @@ const teamOf = (i, n = players.length || cfg.count) => (i < Math.ceil(n / 2) ? '
 const opp = (T) => (T === 'A' ? 'B' : 'A');
 const teamRange = (T, n = cfg.count) => { const h = Math.ceil(n / 2); return T === 'A' ? (h === 1 ? 'P1' : `P1–P${h}`) : (h + 1 === n ? `P${n}` : `P${h + 1}–P${n}`); };
 const KIND_INFO = {
-  wb: {label: '禁用武器', cls: 'ban', k: 'Ban', what: '武器'},
-  wp: {label: '指定武器', cls: 'pick', k: 'Pick', what: '武器'},
-  tb: {label: '禁用任务', cls: 'ban', k: 'Ban', what: '任务'},
-  tp: {label: '指定任务', cls: 'pick', k: 'Pick', what: '任务'}
+  wb: {cls: 'ban', k: 'Ban'}, wp: {cls: 'pick', k: 'Pick'},
+  tb: {cls: 'ban', k: 'Ban'}, tp: {cls: 'pick', k: 'Pick'}
 };
-const TARGET_NAME = {self: '本队', opp: '对方', both: '两队'};
+const kindWhat = (k) => t('Wht_' + k[0]);
+const TARGET_NAME = new Proxy({}, {get: (_, x) => t('tgt_' + String(x))});
 const rule = () => cfg.bp.rule;
 const targetTeams = (S, t) => ({self: [S], opp: [opp(S)], both: [S, opp(S)]}[t]);
 /* 设置方 S 的 Ban 作用于哪些队 / Pick 作用于哪个队 */
 const banTeams = (S) => targetTeams(S, rule().ban);
 const pickTeams = (S) => targetTeams(S, rule().pick);
-const TEAM_NAME = {A: 'Alpha 队', B: 'Beta 队'};
-const tn = (T) => TEAM_NAME[T];
-const teamsText = (arr) => (arr.length === 2 ? 'Alpha、Beta 两队' : tn(arr[0]));
+const tn = (T) => t('team' + T);
+const teamsText = (arr) => (arr.length === 2 ? t('bothTeams') : tn(arr[0]));
 /* 作用于队 P 的 Ban 集合 / Pick 列表（[{x, src}]） */
 function bansFor(P, kind) {
   const s = new Set();
@@ -794,20 +954,20 @@ function conflictOf(S, k, v) {
   const kind = k[0];
   if (k[1] === 'b') {
     const hit = banTeams(S);
-    for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'p'].includes(v) && pickTeams(S2).some((P) => hit.includes(P))) return `已被 ${tn(S2)} Pick`;
+    for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'p'].includes(v) && pickTeams(S2).some((P) => hit.includes(P))) return t('cfPick', {t: tn(S2)});
   } else {
     const hit = pickTeams(S);
-    for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'b'].includes(v) && banTeams(S2).some((P) => hit.includes(P))) return `已被 ${tn(S2)} Ban`;
+    for (const S2 of ['A', 'B']) if (cfg.bp[S2][kind + 'b'].includes(v) && banTeams(S2).some((P) => hit.includes(P))) return t('cfBan', {t: tn(S2)});
     // 两队不重复：同一项不能被 Pick 给不同的队伍（Pick 作用于两队时除外）
     if (rule().pick !== 'both') for (const S2 of ['A', 'B']) {
       if (S2 === S || !cfg.bp[S2][kind + 'p'].includes(v)) continue;
       const other = pickTeams(S2).find((P) => !hit.includes(P));
-      if (other) return `已被 ${tn(S2)} Pick 给 ${tn(other)}`;
+      if (other) return t('cfPickFor', {t: tn(S2), o: tn(other)});
     }
   }
   return '';
 }
-const pickTag = (src, T) => (src === T ? '本队 Pick' : `${tn(src)}指定`);
+const pickTag = (src, T) => (src === T ? t('ownPick') : t('teamPick', {t: tn(src)}));
 
 function toggleBP(on) { cfg.bp.on = on; saveCfg(); renderBP(); }
 function setCustomRule() { cfg.bp.rule = {ban: $('bpBanTo').value, pick: $('bpPickTo').value}; saveCfg(); renderBP(); }
@@ -828,14 +988,13 @@ function renderBP() {
   $('bpBody').style.display = cfg.bp.on ? '' : 'none';   // 关闭时折叠
   $('bpMMOn').checked = cfg.bp.mm;
   $('bpMapBy').style.display = cfg.bp.mm ? '' : 'none';
-  $('bpMapBy').innerHTML = ['A', 'B'].map((T) => `<button type="button" class="${cfg.bp.mapBy === T ? 'on' : ''}" onclick="setMapBy('${T}')">${tn(T)}选地图 · ${tn(opp(T))}选模式</button>`).join('');
+  $('bpMapBy').innerHTML = ['A', 'B'].map((T) => `<button type="button" class="${cfg.bp.mapBy === T ? 'on' : ''}" onclick="setMapBy('${T}')">${t('mapBy', {a: tn(T), b: tn(opp(T))})}</button>`).join('');
   $('bpMMHint').style.display = cfg.bp.mm ? '' : 'none';
-  $('bpMMHint').textContent = !cfg.mapOn && !cfg.modeOn ? '先在上方抽签设置里打开「抽地图」或「抽模式」。'
-    : '地图和模式对两队同时生效，各只选一次；没有选的话照常随机。在「全部重抽」时生效。';
-  $('bpOnText').textContent = cfg.bp.on ? '已启用' : '已关闭';
+  $('bpMMHint').textContent = !cfg.mapOn && !cfg.modeOn ? t('mmHintOff') : t('mmHint');
+  $('bpOnText').textContent = cfg.bp.on ? t('bpOn') : t('bpOff');
   $('bpBanTo').value = cfg.bp.rule.ban; $('bpPickTo').value = cfg.bp.rule.pick;
   const r = rule();
-  $('bpHint').innerHTML = `<b>Ban</b> = ${TARGET_NAME[r.ban]}一定抽不到，<b>Pick</b> = ${TARGET_NAME[r.pick]}一定会抽到` + (r.pick === 'both' ? '（两队各有一人抽到）' : '') + '。Pick 会随机分给目标队伍里未锁定的队员；在「全部重抽 / 只换武器 / 只换任务」时生效。';
+  $('bpHint').innerHTML = t('bpHint', {ban: TARGET_NAME[r.ban], pick: TARGET_NAME[r.pick]}) + (r.pick === 'both' ? t('bpHintBoth') : '') + t('bpHint2');
   document.querySelectorAll('[data-lim]').forEach((el) => { el.value = cfg.bp.lim[el.dataset.lim]; });
   $('bpGrid').classList.toggle('off', !cfg.bp.on);
   $('bpGrid').innerHTML = ['A', 'B'].map((T) => {
@@ -844,11 +1003,11 @@ function renderBP() {
       if (lim === 0) return '';
       const target = k[1] === 'b' ? teamsText(banTeams(T)) : teamsText(pickTeams(T));
       const chips = list.map((x, i) => k[0] === 'w'
-        ? `<span class="chip ${info.cls}">${iconHTML(x, 'sm')}<span>${esc(W(x).n)}</span><button type="button" title="移除" onclick="removeBP('${T}','${k}',${i})">✕</button></span>`
-        : `<span class="chip t ${info.cls}" title="${esc(x)}"><span>${esc(x)}</span><button type="button" title="移除" onclick="removeBP('${T}','${k}',${i})">✕</button></span>`).join('');
+        ? `<span class="chip ${info.cls}">${iconHTML(x, 'sm')}<span>${esc(wn(x))}</span><button type="button" title="${t('remove')}" onclick="removeBP('${T}','${k}',${i})">✕</button></span>`
+        : `<span class="chip t ${info.cls}" title="${esc(taskShow(x))}"><span>${esc(taskShow(x))}</span><button type="button" title="${t('remove')}" onclick="removeBP('${T}','${k}',${i})">✕</button></span>`).join('');
       return `<div class="bp-row">
-        <div class="bp-label"><span class="k ${info.cls}">${info.k}</span> ${info.what}<small>→ ${target}</small><small>${list.length} / ${lim}</small></div>
-        <div class="chips">${chips}<button class="add-chip" type="button" ${list.length >= lim ? 'disabled' : ''} onclick="openPicker('${T}','${k}')">＋ 选择</button></div>
+        <div class="bp-label"><span class="k ${info.cls}">${info.k}</span> ${kindWhat(k)}<small>→ ${target}</small><small>${list.length} / ${lim}</small></div>
+        <div class="chips">${chips}<button class="add-chip" type="button" ${list.length >= lim ? 'disabled' : ''} onclick="openPicker('${T}','${k}')">${t('choose')}</button></div>
       </div>`;
     }).join('');
     // 地图 / 模式：一队选地图，另一队选模式
@@ -858,17 +1017,17 @@ function renderBP() {
       if (kind === 'map' ? cfg.mapOn : cfg.modeOn) {
         const v = cfg.bp[kind + 'Pick'];
         const chip = v === null ? '' : kind === 'map'
-          ? `<span class="chip pick"><img class="pick-chip-img" src="${STAGES[v].url}" alt=""><span>${esc(STAGES[v].zh)}</span><button type="button" title="移除" onclick="clearMMPick('map')">✕</button></span>`
-          : `<span class="chip pick"><img class="pick-chip-ico" src="${MODES[v].url}" alt=""><span>${esc(MODES[v].zh)}</span><button type="button" title="移除" onclick="clearMMPick('mode')">✕</button></span>`;
+          ? `<span class="chip pick"><img class="pick-chip-img" src="${STAGES[v].url}" alt=""><span>${esc(nm(STAGES[v]))}</span><button type="button" title="${t('remove')}" onclick="clearMMPick('map')">✕</button></span>`
+          : `<span class="chip pick"><img class="pick-chip-ico" src="${MODES[v].url}" alt=""><span>${esc(nm(MODES[v]))}</span><button type="button" title="${t('remove')}" onclick="clearMMPick('mode')">✕</button></span>`;
         mm = `<div class="bp-row">
-          <div class="bp-label"><span class="k pick">Pick</span> ${kind === 'map' ? '地图' : '模式'}<small>→ 两队</small></div>
-          <div class="chips">${chip}<button class="add-chip" type="button" onclick="openMMPicker('${kind}')">${v === null ? '＋ 选择' : '更换'}</button></div>
+          <div class="bp-label"><span class="k pick">Pick</span> ${t(kind === 'map' ? 'stage' : 'mode')}<small>→ ${t('tgt_both')}</small></div>
+          <div class="chips">${chip}<button class="add-chip" type="button" onclick="openMMPicker('${kind}')">${v === null ? t('choose') : t('change')}</button></div>
         </div>`;
       }
     }
     return `<div class="bp-box" style="--tc:var(--team-${T.toLowerCase()});--tt:var(--team-${T.toLowerCase()}-text)">
-      <h3>${tn(T)}的 Ban &amp; Pick <small>${teamRange(T)}</small></h3>
-      ${mm}${rows || (mm ? '' : '<p class="hint">上限都为 0</p>')}
+      <h3>${t('bpOf', {t: tn(T)})} <small>${teamRange(T)}</small></h3>
+      ${mm}${rows || (mm ? '' : `<p class="hint">${t('limZero')}</p>`)}
     </div>`;
   }).join('');
 }
@@ -877,9 +1036,8 @@ function renderBP() {
 let picker = null;
 function openPicker(T, k) {
   picker = {T, k};
-  const info = KIND_INFO[k];
   const target = k[1] === 'b' ? teamsText(banTeams(T)) : teamsText(pickTeams(T));
-  $('pickerTitle').textContent = `${tn(T)} · ${info.label}（作用于 ${target}）`;
+  $('pickerTitle').textContent = t('pickerTitle', {t: tn(T), label: t('kind_' + k), target});
   $('pickerSearch').value = '';
   $('pickerPoolWrap').style.display = k[0] === 'w' ? '' : 'none';
   renderPicker(); openModal('pickerModal');
@@ -888,7 +1046,7 @@ function openPicker(T, k) {
 function openMMPicker(kind) {
   picker = {mm: kind};
   const T = kind === 'map' ? cfg.bp.mapBy : modeBy();
-  $('pickerTitle').textContent = `${tn(T)} · 指定${kind === 'map' ? '地图' : '模式'}（两队共用）`;
+  $('pickerTitle').textContent = t('mmPickerTitle', {t: tn(T), what: t(kind === 'map' ? 'stageW' : 'modeW')});
   $('pickerSearch').value = '';
   $('pickerPoolWrap').style.display = 'none';
   renderPicker(); openModal('pickerModal');
@@ -898,9 +1056,9 @@ function renderPicker() {
   if (picker.mm) {
     const kind = picker.mm, cur = cfg.bp[kind + 'Pick'], q = $('pickerSearch').value.trim().toLowerCase();
     const list = kind === 'map' ? STAGES : MODES;
-    $('pickerList').innerHTML = list.map((s, i) => ({s, i})).filter(({s}) => !q || s.zh.toLowerCase().includes(q) || (s.en || '').toLowerCase().includes(q)).map(({s, i}) =>
-      `<div class="pitem ${cur === i ? 'on' : ''}" onclick="pickMM(${i})"><img class="${kind === 'map' ? 'stage-thumb' : 'mode-thumb'}" src="${s.url}" alt=""><span class="pt">${esc(s.zh)}</span>${s.en ? `<small>${esc(s.en)}</small>` : ''}</div>`).join('');
-    $('pickerCount').textContent = cur === null ? '未选择（随机）' : '已选：' + list[cur].zh;
+    $('pickerList').innerHTML = list.map((s, i) => ({s, i})).filter(({s}) => !q || allNames(s).includes(q)).map(({s, i}) =>
+      `<div class="pitem ${cur === i ? 'on' : ''}" onclick="pickMM(${i})"><img class="${kind === 'map' ? 'stage-thumb' : 'mode-thumb'}" src="${s.url}" alt=""><span class="pt">${esc(nm(s))}</span>${subName(s) ? `<small>${esc(subName(s))}</small>` : ''}</div>`).join('');
+    $('pickerCount').textContent = cur === null ? t('noneRandom') : t('selected1', {x: nm(list[cur])});
     return;
   }
   const {T, k} = picker;
@@ -911,20 +1069,20 @@ function renderPicker() {
   let html;
   if (k[0] === 'w') {
     const pool = $('pickerPoolOnly').checked ? poolIds() : ALL_IDS;
-    html = pool.filter((id) => !q || W(id).n.toLowerCase().includes(q)).map((id) => {
+    html = pool.filter((id) => !q || allNames(W(id)).includes(q)).map((id) => {
       const why = sel.has(id) ? '' : conflictOf(T, k, id);
       const dis = !!why || (full && !sel.has(id));
-      return `<div class="pitem ${sel.has(id) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${id})">${iconHTML(id, 'md')}<span class="pt">${esc(W(id).n)}</span><small>${why || esc(CATS[W(id).t])}</small></div>`;
+      return `<div class="pitem ${sel.has(id) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${id})">${iconHTML(id, 'md')}<span class="pt">${esc(wn(id))}</span><small>${why || esc(catName(W(id).t))}</small></div>`;
     }).join('');
   } else {
-    html = TASKS.map((t, i) => ({t, i})).filter(({t}) => !q || t.toLowerCase().includes(q)).map(({t, i}) => {
-      const why = sel.has(t) ? '' : conflictOf(T, k, t);
-      const dis = !!why || (full && !sel.has(t));
-      return `<div class="pitem ${sel.has(t) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${i})"><span class="tnum">${pad2(i + 1)}</span><span class="pt">${esc(t)}</span>${why ? `<small>${why}</small>` : ''}</div>`;
+    html = TASKS.map((x, i) => ({x, i})).filter(({x}) => !q || (x + '\n' + taskShow(x)).toLowerCase().includes(q)).map(({x, i}) => {
+      const why = sel.has(x) ? '' : conflictOf(T, k, x);
+      const dis = !!why || (full && !sel.has(x));
+      return `<div class="pitem ${sel.has(x) ? 'on' : ''} ${dis ? 'dis' : ''}" onclick="pickToggle(${i})"><span class="tnum">${pad2(i + 1)}</span><span class="pt">${esc(taskShow(x))}</span>${why ? `<small>${why}</small>` : ''}</div>`;
     }).join('');
   }
-  $('pickerList').innerHTML = html || '<div class="empty show">没有匹配项</div>';
-  $('pickerCount').textContent = `已选 ${list.length} / ${lim}`;
+  $('pickerList').innerHTML = html || `<div class="empty show">${t('noMatch')}</div>`;
+  $('pickerCount').textContent = t('selN', {n: list.length, lim});
 }
 function pickMM(i) {
   const kind = picker.mm;
@@ -939,8 +1097,8 @@ function pickToggle(v) {
   if (i >= 0) list.splice(i, 1);
   else {
     const why = conflictOf(T, k, v);
-    if (why) { toast(why + '，不能同时设置'); return; }
-    if (list.length >= cfg.bp.lim[k]) { toast(`最多 ${cfg.bp.lim[k]} 个，可在上限里调整`); return; }
+    if (why) { toast(t('cantBoth', {why})); return; }
+    if (list.length >= cfg.bp.lim[k]) { toast(t('maxN', {n: cfg.bp.lim[k]})); return; }
     list.push(v);
   }
   saveCfg(); renderPicker(); renderBP();
@@ -1039,26 +1197,26 @@ function assign(kind, idxs) {
 function report(infos) {
   const msgs = [];
   for (const [kind, inf] of infos) {
-    const what = kind === 'w' ? '武器' : '任务';
-    if (inf.dropped) msgs.push(`有 ${inf.dropped} 个指定${what}因目标队伍人数不足未分配`);
-    if (inf.banFallback) msgs.push(`${what}全被 Ban，已忽略 Ban`);
-    if (inf.dup) msgs.push(`可用${what}少于人数，出现重复`);
+    const w = t('wht_' + kind);
+    if (inf.dropped) msgs.push(t('rpDropped', {n: inf.dropped, w}));
+    if (inf.banFallback) msgs.push(t('rpBan', {w}));
+    if (inf.dup) msgs.push(t('rpDup', {w}));
   }
-  if (msgs.length) toast(msgs.join('；'));
+  if (msgs.length) toast(msgs.join(t('rpSep')));
 }
 function canDrawWeapons() {
-  if (!poolIds().length) { toast('当前武器池是空的，请先在「武器池」里勾选武器'); return false; }
+  if (!poolIds().length) { toast(t('emptyPool')); return false; }
   return true;
 }
 function canDrawTasks() {
-  if (!TASKS.length) { toast('任务池是空的'); return false; }
+  if (!TASKS.length) { toast(t('emptyTasks')); return false; }
   return true;
 }
 function rerollAll() {
   if (!canDrawWeapons() || !canDrawTasks()) return;
   ensurePlayers();
   const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
-  if (!idxs.length) { toast('所有玩家都已锁定'); return; }
+  if (!idxs.length) { toast(t('allLocked')); return; }
   report([['w', assign('w', idxs)], ['t', assign('t', idxs)]]);
   idxs.forEach((i) => { players[i].ink = randInk(); });
   drawMatch(['map', 'mode']);
@@ -1068,7 +1226,7 @@ function rerollKind(kind) {
   if (!players.length) { rerollAll(); return; }
   if (kind === 'w' ? !canDrawWeapons() : !canDrawTasks()) return;
   const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
-  if (!idxs.length) { toast('所有玩家都已锁定'); return; }
+  if (!idxs.length) { toast(t('allLocked')); return; }
   report([[kind, assign(kind, idxs)]]);
   idxs.forEach((i) => { players[i].ink = randInk(); });
   renderPlayers(); savePlayers();
@@ -1079,7 +1237,7 @@ function rerollOne(i, kind) {
   const n = players.length;
   const key = kind === 'w' ? 'weapon' : 'task';
   const j = cfg.mirror[kind] ? partnerOf(i, n) : -1;
-  if (j >= 0 && players[j].locked) { toast(`对位的 P${j + 1} 已锁定，${kind === 'w' ? '武器' : '任务'}跟随对方`); return; }
+  if (j >= 0 && players[j].locked) { toast(t('mateLocked', {p: j + 1, w: t('wht_' + kind)})); return; }
   const u = j >= 0 ? [i, j] : [i];
   const base = kind === 'w' ? poolIds() : TASKS.slice();
   const others = new Set(players.filter((_, k) => !u.includes(k)).map((p) => p[key]));
@@ -1097,17 +1255,17 @@ function resetSingle(i) {
   rerollOne(i, 'w'); rerollOne(i, 't');
 }
 const mirrorOn = () => cfg.mirror.w || cfg.mirror.t;
-const mirrorText = () => [cfg.mirror.w && '武器', cfg.mirror.t && '任务'].filter(Boolean).join(' + ');
+const mirrorText = () => [cfg.mirror.w && t('Wht_w'), cfg.mirror.t && t('Wht_t')].filter(Boolean).join(' + ');
 function setMirror(kind, on) {
   cfg.mirror[kind] = on; saveCfg(); renderMirror(); renderPlayers();
-  if (players.length) toast(on ? '已开启，重抽后生效' : '已关闭，重抽后生效');
+  if (players.length) toast(on ? t('mirrorOnT') : t('mirrorOffT'));
 }
 function renderMirror() {
   $('mirrorW').checked = cfg.mirror.w; $('mirrorT').checked = cfg.mirror.t;
   const h = $('mirrorHint');
   h.style.display = mirrorOn() ? '' : 'none';
-  const n = cfg.count, a = Math.ceil(n / 2), pairs = Array.from({length: n - a}, (_, k) => `P${k + 1}↔P${a + k + 1}`).join('、');
-  h.textContent = `对位镜像（${mirrorText()}）：${pairs}${n % 2 ? `；P${a} 没有对位` : ''}。对位的两人抽到相同结果，Ban 对两人都生效。`;
+  const n = cfg.count, a = Math.ceil(n / 2), pairs = Array.from({length: n - a}, (_, k) => `P${k + 1}↔P${a + k + 1}`).join(t('sep'));
+  h.textContent = t('mirrorHint', {m: mirrorText(), pairs, odd: n % 2 ? t('noMate', {a}) : ''});
 }
 function toggleLock(i) { if (!players[i]) return; players[i].locked = !players[i].locked; renderPlayers(); savePlayers(); }
 function changePlayers() { cfg.count = +$('playerSelect').value; saveCfg(); players = []; renderBP(); renderMirror(); rerollAll(); }
@@ -1118,7 +1276,7 @@ const matchOn = () => cfg.mapOn || cfg.modeOn;
 function randomOther(pool, cur) { if (pool.length < 2) return pool[0]; let v; do { v = pickOne(pool); } while (v === cur); return v; }
 function matchPool(kind) {
   const all = (kind === 'map' ? STAGES : MODES).map((_, i) => i), pool = cfg[kind + 'Pool'];
-  if (!pool.length) { toast(`${kind === 'map' ? '地图' : '模式'}范围是空的，这次从全部里抽`); return all; }
+  if (!pool.length) { toast(t('emptyMM', {w: t(kind === 'map' ? 'stageW' : 'modeW')})); return all; }
   return pool;
 }
 /* useBP=true：Ban & Pick 里指定了就用指定的；false：单独换一个随机的 */
@@ -1143,17 +1301,17 @@ function poolAll(kind, on) { cfg[kind + 'Pool'] = on ? (kind === 'map' ? STAGES 
 function renderStagePools() {
   const card = (kind, i, s) => {
     const on = cfg[kind + 'Pool'].includes(i);
-    return `<label class="wcard ${on ? 'on' : 'dim'} ${kind === 'map' ? 'scard' : 'mcard'}" title="${esc(s.zh)}">
+    return `<label class="wcard ${on ? 'on' : 'dim'} ${kind === 'map' ? 'scard' : 'mcard'}" title="${esc(nm(s))}">
       <input type="checkbox" ${on ? 'checked' : ''} onchange="togglePool('${kind}', ${i})">
       <img src="${s.url}" alt="">
-      <div class="wc-text"><div class="wc-name">${esc(s.zh)}</div>${s.en ? `<span class="wc-index">${esc(s.en)}</span>` : ''}</div>
+      <div class="wc-text"><div class="wc-name">${esc(nm(s))}</div>${subName(s) ? `<span class="wc-index">${esc(subName(s))}</span>` : ''}</div>
       <span class="check">✓</span>
     </label>`;
   };
   $('modeGrid').innerHTML = MODES.map((m, i) => card('mode', i, m)).join('');
   $('stageGrid').innerHTML = STAGES.map((s, i) => card('map', i, s)).join('');
-  $('modeCount').textContent = `已选 ${cfg.modePool.length} / ${MODES.length}`;
-  $('mapCount').textContent = `已选 ${cfg.mapPool.length} / ${STAGES.length}`;
+  $('modeCount').textContent = t('selN', {n: cfg.modePool.length, lim: MODES.length});
+  $('mapCount').textContent = t('selN', {n: cfg.mapPool.length, lim: STAGES.length});
 }
 function setMatchOpt(kind, on) {
   cfg[kind + 'On'] = on; saveCfg();
@@ -1165,13 +1323,13 @@ function renderMatch() {
   const el = $('matchArea'), show = matchOn() && players.length;
   el.classList.toggle('show', !!show);
   if (!show) { el.innerHTML = ''; return; }
-  const tag = (src) => (src ? ` <span class="tag pick">${tn(src)}指定</span>` : '');
-  const re = (kind) => `<button class="icon-btn" type="button" title="换一个" onclick="drawMatch(['${kind}'], false)">↻</button>`;
+  const tag = (src) => (src ? ` <span class="tag pick">${t('teamPick', {t: tn(src)})}</span>` : '');
+  const re = (kind) => `<button class="icon-btn" type="button" title="${t('reroll1')}" onclick="drawMatch(['${kind}'], false)">↻</button>`;
   let h = '';
   if (cfg.mapOn && match.map !== null) { const s = STAGES[match.map];
-    h += `<div class="mc-item mc-map"><img src="${s.url}" alt=""><div class="mc-text"><span class="pc-label"><span class="mc-k">本局</span>地图${tag(match.mapSrc)}</span><b>${esc(s.zh)}</b></div>${re('map')}</div>`; }
+    h += `<div class="mc-item mc-map"><img src="${s.url}" alt=""><div class="mc-text"><span class="pc-label"><span class="mc-k">${t('mcK')}</span>${t('stage')}${tag(match.mapSrc)}</span><b>${esc(nm(s))}</b></div>${re('map')}</div>`; }
   if (cfg.modeOn && match.mode !== null) { const m = MODES[match.mode];
-    h += `<div class="mc-item mc-mode"><img src="${m.url}" alt=""><div class="mc-text"><span class="pc-label"><span class="mc-k">本局</span>模式${tag(match.modeSrc)}</span><b>${esc(m.zh)}</b></div>${re('mode')}</div>`; }
+    h += `<div class="mc-item mc-mode"><img src="${m.url}" alt=""><div class="mc-text"><span class="pc-label"><span class="mc-k">${t('mcK')}</span>${t('mode')}${tag(match.modeSrc)}</span><b>${esc(nm(m))}</b></div>${re('mode')}</div>`; }
   el.innerHTML = h;
   if (!h) el.classList.remove('show');
 }
@@ -1229,19 +1387,19 @@ const cardInkStyle = (i) => { const c = (players[i] && validInk(players[i].ink))
 function playerCard(p, i) {
   const T = teamOf(i);
   const w = W(p.weapon);
-  const mate = mirrorOn() && partnerOf(i) >= 0 ? `对位 P${partnerOf(i) + 1}` : '';
+  const mate = mirrorOn() && partnerOf(i) >= 0 ? t('mate', {p: partnerOf(i) + 1}) : '';
   return `<article class="pcard ${p.locked ? 'locked' : ''}" style="--tc:var(--team-${T.toLowerCase()});--tt:var(--team-${T.toLowerCase()}-text);${cardInkStyle(i)}">
     <div class="pc-head">
       <span class="pc-num">P${i + 1}</span><span class="pc-name">${mate}</span>
-      <button class="icon-btn ${p.locked ? 'on' : ''}" type="button" title="${p.locked ? '解锁' : '锁定：重抽时保持不变'}" onclick="toggleLock(${i})">${p.locked ? ICO_LOCK : ICO_UNLOCK}</button>
-      <button class="icon-btn" type="button" title="重置该玩家（武器 + 任务）" onclick="resetSingle(${i})">⟲</button>
+      <button class="icon-btn ${p.locked ? 'on' : ''}" type="button" title="${p.locked ? t('unlock') : t('lock')}" onclick="toggleLock(${i})">${p.locked ? ICO_LOCK : ICO_UNLOCK}</button>
+      <button class="icon-btn" type="button" title="${t('resetP')}" onclick="resetSingle(${i})">⟲</button>
     </div>
     <div class="pc-main">
       ${iconHTML(p.weapon)}
-      <div class="pc-line"><div class="pc-wname">${esc(w.n)}${p.wPick ? ` <span class="tag pick">${pickTag(p.wPick, T)}</span>` : ''}</div>
-        <button class="icon-btn" type="button" title="只重抽武器" onclick="rerollOne(${i},'w')">↻</button></div>
-      <div class="pc-line pc-tline"><p class="pc-task">${esc(p.task)}${p.tPick ? ` <span class="tag pick">${pickTag(p.tPick, T)}</span>` : ''}</p>
-        <button class="icon-btn" type="button" title="只重抽任务" onclick="rerollOne(${i},'t')">↻</button></div>
+      <div class="pc-line"><div class="pc-wname">${esc(nm(w))}${p.wPick ? ` <span class="tag pick">${pickTag(p.wPick, T)}</span>` : ''}</div>
+        <button class="icon-btn" type="button" title="${t('rerollW')}" onclick="rerollOne(${i},'w')">↻</button></div>
+      <div class="pc-line pc-tline"><p class="pc-task" data-tl="${t('Wht_t')}">${esc(taskShow(p.task))}${p.tPick ? ` <span class="tag pick">${pickTag(p.tPick, T)}</span>` : ''}</p>
+        <button class="icon-btn" type="button" title="${t('rerollT')}" onclick="rerollOne(${i},'t')">↻</button></div>
     </div>
   </article>`;
 }
@@ -1257,19 +1415,18 @@ function renderPlayers() {
 }
 
 function renderStats() {
-  const modeName = {all: '全部武器', default: '默认武器池', custom: '自定义武器池'}[cfg.poolMode];
-  $('stats').textContent = `图鉴 ${WEAPONS.length} 把武器 · 任务 ${TASKS.length} 条 · 当前使用${modeName}（${poolIds().length} 把）`;
+  $('stats').textContent = t('stats', {w: WEAPONS.length, t: TASKS.length, m: t('pn_' + cfg.poolMode), n: poolIds().length});
 }
 function renderAll() { renderSeg(); renderStats(); renderWeapons(); renderBP(); if (picker && $('pickerModal').classList.contains('show')) renderPicker(); }
 
 /* ================= 任务池管理 ================= */
 let draft = [];
-function openAdmin() { draft = TASKS.slice(); renderAdminRows(); $('batchInput').value = ''; openModal('adminModal'); }
+function openAdmin() { draft = TASKS.map(taskShow); renderAdminRows(); $('batchInput').value = ''; openModal('adminModal'); }
 function renderAdminRows() {
-  $('adminRows').innerHTML = draft.map((t, i) => `<div class="admin-row"><span class="tnum">${pad2(i + 1)}</span>
-    <input type="text" value="${esc(t)}" oninput="draft[${i}]=this.value">
-    <button class="icon-btn" type="button" title="删除" onclick="draft.splice(${i},1);renderAdminRows()">✕</button></div>`).join('');
-  $('adminCount').textContent = `${draft.length} 条`;
+  $('adminRows').innerHTML = draft.map((x, i) => `<div class="admin-row"><span class="tnum">${pad2(i + 1)}</span>
+    <input type="text" value="${esc(x)}" oninput="draft[${i}]=this.value">
+    <button class="icon-btn" type="button" title="${t('del')}" onclick="draft.splice(${i},1);renderAdminRows()">✕</button></div>`).join('');
+  $('adminCount').textContent = t('nItems', {n: draft.length});
 }
 function addTaskRow() {
   draft.push(''); renderAdminRows();
@@ -1279,23 +1436,23 @@ function addTaskRow() {
 function parseLines(text) { return text.split(/\r?\n/).map((l) => l.replace(/^\s*\d+\s*[.、．)]\s*/, '').trim()).filter(Boolean); }
 function importBatch(replace) {
   const lines = parseLines($('batchInput').value);
-  if (!lines.length) { toast('输入框是空的'); return; }
+  if (!lines.length) { toast(t('boxEmpty')); return; }
   draft = replace ? lines : draft.concat(lines);
-  renderAdminRows(); toast(`${replace ? '已替换为' : '已追加'} ${lines.length} 条（记得点保存）`);
+  renderAdminRows(); toast(t(replace ? 'replaced' : 'appended', {n: lines.length}));
 }
 function resetDefaultTasks() {
-  if (!confirm('恢复为默认任务池？当前修改会被覆盖（需点保存后生效）')) return;
-  draft = DEFAULT_TASKS.slice(); renderAdminRows();
+  if (!confirm(t('confirmReset'))) return;
+  draft = DEFAULT_TASKS.map(taskShow); renderAdminRows();
 }
-function copyAllTasks() { copyText(draft.map((t) => t.trim()).filter(Boolean).join('\n'), '已复制全部任务'); }
+function copyAllTasks() { copyText(draft.map((x) => x.trim()).filter(Boolean).join('\n'), t('allCopied')); }
 function saveAdmin() {
-  const list = [...new Set(draft.map((t) => t.trim()).filter(Boolean))];
-  if (!list.length) { toast('任务池不能为空'); return; }
+  const list = [...new Set(draft.map((x) => taskKey(x.trim())).filter(Boolean))];
+  if (!list.length) { toast(t('tasksEmptyErr')); return; }
   TASKS = list;
   store.set('tasks', TASKS);
   pruneBPTasks(); saveCfg();
   closeModal('adminModal'); renderTasks(); renderStats(); renderBP();
-  toast(`任务池已保存（${TASKS.length} 条）`);
+  toast(t('tasksSaved', {n: TASKS.length}));
 }
 
 /* ================= 结果图 ================= */
@@ -1305,23 +1462,30 @@ function loadSprite() {
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => { spriteImg = img; res(img); };
-    img.onerror = () => rej(new Error('武器图片加载失败'));
+    img.onerror = () => rej(new Error(t('spriteErr')));
     img.src = SPRITE_URL;
   });
 }
 function wrap(ctx, text, maxW) {
+  // 中日文逐字换行；英文等按单词换行（单词太长时再逐字断开）
+  const tokens = String(text).match(/[A-Za-z0-9'’.,!?:;()\-\/"“”+&#%]+\s*|\s+|[^\s]/g) || [];
   const lines = []; let line = '';
-  for (const ch of String(text)) {
-    if (ctx.measureText(line + ch).width > maxW && line) { lines.push(line); line = ch; } else line += ch;
+  for (const tok of tokens) {
+    if (ctx.measureText(line + tok.trimEnd()).width <= maxW || !line.trim()) {
+      if (ctx.measureText(line + tok.trimEnd()).width > maxW) {   // 单个单词比一行还长：逐字断开
+        for (const ch of tok) { if (ctx.measureText(line + ch).width > maxW && line) { lines.push(line.trimEnd()); line = ''; } line += ch; }
+      } else line += tok;
+    } else { lines.push(line.trimEnd()); line = tok.trimStart(); }
   }
-  if (line) lines.push(line);
+  if (line.trim()) lines.push(line.trimEnd());
   return lines;
 }
 function rr(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
-const FONT = '-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif';
+let FONT = '-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif';
+const FONT_ZH = FONT, FONT_JA = '-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Segoe UI",sans-serif';
 /* 结果图配色：跟随网页的深色 / 浅色模式 */
 const C_DARK = {bg: '#111317', card: '#181b20', line: 'rgba(255,255,255,.09)', text: '#eef0f3', sub: '#c9cdd3', muted: '#9aa1ab', faint: '#6f7782', taskBg: 'rgba(255,255,255,.05)', tile: '#2a2f37', A: '#e6f53c', B: '#6a4bff', At: '#e6f53c', Bt: '#a18fff', pick: '#63d97a', glow: 'rgba(10,11,14,.95)', doodle: 'rgba(255,255,255,.055)'};
 const C_LIGHT = {bg: '#f4f5f7', card: '#ffffff', line: 'rgba(0,0,0,.09)', text: '#1c1f24', sub: '#4b5260', muted: '#6b7280', faint: '#9aa1ab', taskBg: '#f0f2f5', tile: '#dde2e8', A: '#d9e82a', B: '#5c38f8', At: '#7c8700', Bt: '#5c38f8', pick: '#2b8a3e', glow: 'rgba(255,255,255,.95)', doodle: 'rgba(0,0,0,.05)'};
@@ -1375,12 +1539,12 @@ function bpSummary() {
   for (const T of ['A', 'B']) for (const k of KINDS) {
     const l = cfg.bp[T][k]; if (!l.length) continue;
     const target = k[1] === 'b' ? teamsText(banTeams(T)) : teamsText(pickTeams(T));
-    out.push(`${tn(T)} ${KIND_INFO[k].k} ${KIND_INFO[k].what}（→ ${target}）：` + l.map((x) => (k[0] === 'w' ? W(x).n : x)).join('、'));
+    out.push(t('bpLine', {t: tn(T), k: KIND_INFO[k].k, w: kindWhat(k), target}) + l.map((x) => (k[0] === 'w' ? wn(x) : taskShow(x))).join(t('sep')));
   }
-  if (out.length) { const r = rule(); out.unshift(`规则：Ban → ${TARGET_NAME[r.ban]}，Pick → ${TARGET_NAME[r.pick]}`); }
+  if (out.length) { const r = rule(); out.unshift(t('bpRule', {ban: TARGET_NAME[r.ban], pick: TARGET_NAME[r.pick]})); }
   if (cfg.bp.mm) {
-    if (cfg.mapOn && cfg.bp.mapPick !== null) out.push(`${tn(cfg.bp.mapBy)} 指定地图：${STAGES[cfg.bp.mapPick].zh}`);
-    if (cfg.modeOn && cfg.bp.modePick !== null) out.push(`${tn(modeBy())} 指定模式：${MODES[cfg.bp.modePick].zh}`);
+    if (cfg.mapOn && cfg.bp.mapPick !== null) out.push(t('mapPicked', {t: tn(cfg.bp.mapBy), x: nm(STAGES[cfg.bp.mapPick])}));
+    if (cfg.modeOn && cfg.bp.modePick !== null) out.push(t('modePicked', {t: tn(modeBy()), x: nm(MODES[cfg.bp.modePick])}));
   }
   return out;
 }
@@ -1512,6 +1676,7 @@ function drawWavyPanel(ctx, r, color, splats, drip, opts = {}) {
 }
 async function drawResult(maxScale = 2) {
   C = document.documentElement.dataset.theme === 'light' ? C_LIGHT : C_DARK;
+  FONT = LANG === 'ja' ? FONT_JA : FONT_ZH;
   const img = await loadSprite();
   const ink = await loadInk();
   const INK = ink.splats.length ? ink.splats : [];
@@ -1523,7 +1688,7 @@ async function drawResult(maxScale = 2) {
   const taskW = colW - PAD * 2 - 28;
   const taskH = (lines) => 14 + 18 + 12 + lines.length * LH + 8;
   const measured = players.map((p) => {
-    const lines = wrap(ctx, p.task, taskW);
+    const lines = wrap(ctx, taskShow(p.task), taskW);
     return {lines, h: PAD + 30 + 14 + ICON + 16 + taskH(lines) + PAD};
   });
   const cols = {A: [], B: []};
@@ -1554,16 +1719,15 @@ async function drawResult(maxScale = 2) {
   const glow = (on) => { ctx.shadowColor = on ? C.glow : 'transparent'; ctx.shadowBlur = on ? 14 : 0; };
   glow(true);
   ctx.fillStyle = C.text; ctx.font = `900 50px ${FONT}`; ctx.textBaseline = 'alphabetic';
-  ctx.fillText('斯普拉遁3 随机武器和任务', M, 82);
+  ctx.fillText(t('title'), M, 82);
   ctx.fillStyle = C.sub; ctx.font = `500 20px ${FONT}`;
-  const modeName = {all: '全部武器', default: '默认武器池', custom: '自定义武器池'}[cfg.poolMode];
-  ctx.fillText(`${todayStr()} · ${n} 人 · ${modeName}（${poolIds().length} 把）` + (mirrorOn() ? ` · 对位镜像：${mirrorText()}` : ''), M, 118);
+  ctx.fillText(t('resSub', {d: todayStr(), n, m: t('pn_' + cfg.poolMode), p: poolIds().length}) + (mirrorOn() ? ` · ${t('mirror')}${t('colon')}${mirrorText()}` : ''), M, 118);
   glow(false);
   if (MATCH_H) {
     const y0 = 150, h = MATCH_H - 26, x0 = M - 20, w = Wd - (M - 20) * 2;
     ctx.fillStyle = C.card; rr(ctx, x0, y0, w, h, 18); ctx.fill();
     ctx.strokeStyle = C.line; ctx.lineWidth = 1; rr(ctx, x0 + .5, y0 + .5, w - 1, h - 1, 18); ctx.stroke();
-    const tag = (src) => (src ? `${tn(src)}指定` : '');
+    const tag = (src) => (src ? t('teamPick', {t: tn(src)}) : '');
     let x = x0 + 16;
     const item = (img, iw, ih, label, name, src, fit) => {
       if (img) {
@@ -1579,8 +1743,8 @@ async function drawResult(maxScale = 2) {
       ctx.fillStyle = C.text; ctx.font = `900 32px ${FONT}`; ctx.fillText(name, tx, y0 + h / 2 + 26);
       return tx + Math.max(ctx.measureText(name).width, 120) + 40;
     };
-    if (showMap) x = item(mapImg, 176, 99, '本局地图', STAGES[match.map].zh, match.mapSrc, false);
-    if (showMode) { if (showMap) x = Math.max(x, x0 + w / 2 + 20); item(modeImg, 88, 88, '本局模式', MODES[match.mode].zh, match.modeSrc, true); }
+    if (showMap) x = item(mapImg, 176, 99, t('matchMap'), nm(STAGES[match.map]), match.mapSrc, false);
+    if (showMode) { if (showMap) x = Math.max(x, x0 + w / 2 + 20); item(modeImg, 88, 88, t('matchMode'), nm(MODES[match.mode]), match.modeSrc, true); }
   }
   // 边框：两队卡片拼成一个大长方形。左块 Alpha 黄、右块 Beta 紫，边框线以内填满队伍颜色；
   // 中间不画分隔框——紫色块的左边框线带着墨花直接溅进黄色块里
@@ -1627,22 +1791,24 @@ async function drawResult(maxScale = 2) {
       let cy = y + PAD;
       ctx.fillStyle = C[T + 't']; ctx.font = `900 28px ${FONT}`; ctx.fillText(`P${i + 1}`, lx, cy + 26);
       const pw2 = ctx.measureText(`P${i + 1}`).width;
-      const mate = mirrorOn() && partnerOf(i, n) >= 0 ? ` · 对位 P${partnerOf(i, n) + 1}` : '';
-      ctx.fillStyle = C.muted; ctx.font = `500 19px ${FONT}`; ctx.fillText(`玩家 ${i + 1}${mate}`, lx + pw2 + 12, cy + 25);
+      const mate = mirrorOn() && partnerOf(i, n) >= 0 ? ' · ' + t('mate', {p: partnerOf(i, n) + 1}) : '';
+      ctx.fillStyle = C.muted; ctx.font = `500 19px ${FONT}`; ctx.fillText(t('playerN', {n: i + 1}) + mate, lx + pw2 + 12, cy + 25);
       cy += 30 + 14;
       ctx.fillStyle = C.tile; rr(ctx, lx, cy, ICON, ICON, 16); ctx.fill();
       ctx.drawImage(img, w.c * 256, w.r * 256, 256, 256, lx, cy, ICON, ICON);
       const tx = lx + ICON + 20;
-      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText('武器', tx, cy + 48);
-      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.wPick, T), tx + 50, cy + 48); }
+      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText(t('Wht_w'), tx, cy + 48);
+      const wlw = ctx.measureText(t('Wht_w')).width;
+      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.wPick, T), tx + wlw + 14, cy + 48); }
       ctx.fillStyle = C.text; ctx.font = `900 34px ${FONT}`;
-      const wl = wrap(ctx, w.n, colW - (tx - x) - PAD);
+      const wl = wrap(ctx, nm(w), colW - (tx - x) - PAD);
       wl.slice(0, 2).forEach((l, j) => ctx.fillText(l, tx, cy + 92 + j * 38));
       cy += ICON + 16;
       const th = taskH(m.lines);
       ctx.fillStyle = C.taskBg; rr(ctx, lx, cy, colW - (lx - x) - PAD, th, 12); ctx.fill();
-      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText('个人任务', lx + 14, cy + 14 + 18);
-      if (p.tPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.tPick, T), lx + 14 + 88, cy + 14 + 18); }
+      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText(t('resTask'), lx + 14, cy + 14 + 18);
+      const tlw = ctx.measureText(t('resTask')).width;
+      if (p.tPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.tPick, T), lx + 14 + tlw + 14, cy + 14 + 18); }
       ctx.fillStyle = C.text; ctx.font = `500 25px ${FONT}`;
       m.lines.forEach((l, j) => ctx.fillText(l, lx + 14, cy + 14 + 18 + 12 + 26 + j * LH));
       y += m.h + 16;
@@ -1661,7 +1827,7 @@ async function drawResult(maxScale = 2) {
   }
   glow(true);
   ctx.fillStyle = C.sub; ctx.font = `500 18px ${FONT}`; ctx.textAlign = 'center';
-  ctx.fillText('加鱿，祝玩得开心', Wd / 2, H - 26);
+  ctx.fillText(t('resFooter'), Wd / 2, H - 26);
   glow(false);
   const blob = await canvasToBlob(cv);
   cv.width = cv.height = 0;  // 立即释放画布内存，避免连续生成时超出手机浏览器的限制
@@ -1681,15 +1847,15 @@ function canvasToBlob(cv) {
   });
 }
 async function openResult() {
-  if (!players.length) { toast('请先抽签'); return; }
+  if (!players.length) { toast(t('drawFirst')); return; }
   try {
-    toast('正在生成结果图…');
+    toast(t('generating'));
     let blob = await drawResult(2);
     if (!blob || !blob.size) blob = await drawResult(1);  // 失败时降到 1 倍分辨率再试
     if (!blob || !blob.size) {
       const e = lastExportError;
-      if (e && e.name === 'SecurityError') throw new Error('浏览器的安全限制禁止导出图片（' + e.name + '）');
-      throw new Error(e ? (e.name + '：' + e.message) : '浏览器没有返回图片数据');
+      if (e && e.name === 'SecurityError') throw new Error(t('errSec', {e: e.name}));
+      throw new Error(e ? (e.name + ': ' + e.message) : t('errNoData'));
     }
     resultBlob = blob;
     if (resultURL) URL.revokeObjectURL(resultURL);
@@ -1705,7 +1871,7 @@ async function openResult() {
 /* 结果弹窗：image = 显示结果图；text = 显示结果文字 */
 function showResultMode(mode) {
   const img = mode === 'image';
-  $('resultTitle').textContent = img ? '抽签结果图' : '抽签结果（文字版）';
+  $('resultTitle').textContent = img ? t('resImg') : t('resTxt');
   $('resultImg').style.display = img ? '' : 'none';
   $('resultTextWrap').style.display = img ? 'none' : '';
   document.querySelectorAll('#resultModal .img-only').forEach((b) => { b.style.display = img ? '' : 'none'; });
@@ -1716,41 +1882,41 @@ async function resultFallback(reason) {
   const ok = await tryCopy(text);
   $('resultTextBox').value = text;
   $('resultTextHint').textContent = ok
-    ? `生成结果图失败（${reason}）。已自动复制下面的结果文字，可以直接粘贴发送。`
-    : `生成结果图失败（${reason}）。浏览器不允许自动复制，请点「复制文字」或长按下面的文字手动复制。`;
+    ? t('fbOk', {r: reason}) : t('fbNo', {r: reason});
   showResultMode('text');
   openModal('resultModal');
-  toast(ok ? '结果图生成失败，已改为复制结果文字' : '结果图生成失败，请手动复制结果文字');
+  toast(ok ? t('fbToastOk') : t('fbToastNo'));
 }
 function downloadResult() {
   if (!resultURL) return;
-  const a = document.createElement('a'); a.href = resultURL; a.download = `斯普拉遁3抽签_${todayStr()}.png`;
+  const a = document.createElement('a'); a.href = resultURL; a.download = t('fileName', {d: todayStr()});
   document.body.appendChild(a); a.click(); a.remove();
 }
 async function copyResultImage() {
   try {
     if (!resultBlob || !navigator.clipboard || !window.ClipboardItem) throw new Error('unsupported');
     await navigator.clipboard.write([new ClipboardItem({'image/png': resultBlob})]);
-    toast('图片已复制');
-  } catch (e) { toast('当前浏览器不支持复制图片，请下载 PNG 或长按图片保存'); }
+    toast(t('imgCopied'));
+  } catch (e) { toast(t('imgCopyNo')); }
 }
 function resultText() {
   const n = players.length;
-  const out = [`斯普拉遁3 私房抽签 ${todayStr()}` + (mirrorOn() ? `（对位镜像：${mirrorText()}）` : '')];
-  if (cfg.mapOn && match.map !== null) out.push(`地图：${STAGES[match.map].zh}` + (match.mapSrc ? `（${tn(match.mapSrc)}指定）` : ''));
-  if (cfg.modeOn && match.mode !== null) out.push(`模式：${MODES[match.mode].zh}` + (match.modeSrc ? `（${tn(match.modeSrc)}指定）` : ''));
+  const P = (x) => t('paren', {x}), C2 = t('colon');
+  const out = [`${t('title')} ${todayStr()}` + (mirrorOn() ? P(t('mirror') + C2 + mirrorText()) : '')];
+  if (cfg.mapOn && match.map !== null) out.push(t('stage') + C2 + nm(STAGES[match.map]) + (match.mapSrc ? P(t('teamPick', {t: tn(match.mapSrc)})) : ''));
+  if (cfg.modeOn && match.mode !== null) out.push(t('mode') + C2 + nm(MODES[match.mode]) + (match.modeSrc ? P(t('teamPick', {t: tn(match.modeSrc)})) : ''));
   for (const T of ['A', 'B']) {
-    out.push('', `【${tn(T)}】`);
+    out.push('', t('bracket', {x: tn(T)}));
     players.forEach((p, i) => {
       if (teamOf(i, n) !== T) return;
-      out.push(`P${i + 1}  武器：${W(p.weapon).n}${p.wPick ? `（${pickTag(p.wPick, T)}）` : ''}`, `    任务：${p.task}${p.tPick ? `（${pickTag(p.tPick, T)}）` : ''}`);
+      out.push(`P${i + 1}  ${t('Wht_w')}${C2}${wn(p.weapon)}${p.wPick ? P(pickTag(p.wPick, T)) : ''}`, `    ${t('Wht_t')}${C2}${taskShow(p.task)}${p.tPick ? P(pickTag(p.tPick, T)) : ''}`);
     });
   }
   const bp = bpSummary();
-  if (bp.length) out.push('', '【Ban & Pick】', ...bp);
+  if (bp.length) out.push('', t('bracket', {x: 'Ban & Pick'}), ...bp);
   return out.join('\n');
 }
-function copyResultText() { copyText(resultText(), '结果文字已复制'); }
+function copyResultText() { copyText(resultText(), t('resTextCopied')); }
 
 /* ================= 主题（默认深色） ================= */
 function renderThemeBtn() {
@@ -1759,7 +1925,7 @@ function renderThemeBtn() {
   const sun = '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>';
   const moon = '<path d="M20 14.2A8.2 8.2 0 1 1 9.8 4a6.6 6.6 0 0 0 10.2 10.2z"/><circle cx="15.2" cy="6.2" r=".6"/><circle cx="19" cy="9.6" r=".5"/>';
   $('themeBtn').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${light ? moon : sun}</svg>`;
-  $('themeBtn').title = light ? '切换到深色模式' : '切换到浅色模式';
+  $('themeBtn').title = light ? t('toDark') : t('toLight');
 }
 function toggleTheme() {
   const light = document.documentElement.dataset.theme !== 'light';
@@ -1770,9 +1936,9 @@ function toggleTheme() {
 /* ================= 启动 ================= */
 document.querySelectorAll('[data-lim]').forEach((el) => el.addEventListener('change', () => setLimit(el.dataset.lim, el.value)));
 $('playerSelect').value = cfg.count;
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ['pickerModal', 'resultModal', 'adminModal'].forEach(closeModal); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ['pickerModal', 'resultModal', 'adminModal'].forEach(closeModal); toggleLangMenu(false); } });
 addEventListener('scroll', () => $('toTop').classList.toggle('show', scrollY > 500), {passive: true});
-renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch(); renderStagePools();
+applyStatic(); renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch(); renderStagePools();
 randomizeSideInk();
 // 右上角跳到武器池 / 任务库时自动展开
 document.querySelectorAll('.top nav a[href="#weapons"], .top nav a[href="#stagesSec"], .top nav a[href="#tasks"]').forEach((a) =>

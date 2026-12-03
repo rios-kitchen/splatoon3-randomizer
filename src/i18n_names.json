@@ -1,0 +1,814 @@
+{
+ "weapons": {
+  "广域标记枪": {
+   "en": "Sploosh-o-matic",
+   "ja": "ボールドマーカー"
+  },
+  "广域标记枪 新型": {
+   "en": "Neo Sploosh-o-matic",
+   "ja": "ボールドマーカーネオ"
+  },
+  "新叶射击枪": {
+   "en": "Splattershot Jr.",
+   "ja": "わかばシューター"
+  },
+  "枫叶射击枪": {
+   "en": "Custom Splattershot Jr.",
+   "ja": "もみじシューター"
+  },
+  "窄域标记枪": {
+   "en": "Splash-o-matic",
+   "ja": "シャープマーカー"
+  },
+  "窄域标记枪 新型": {
+   "en": "Neo Splash-o-matic",
+   "ja": "シャープマーカーネオ"
+  },
+  "窄域标记枪GECK": {
+   "en": "Splash-o-matic GCK-O",
+   "ja": "シャープマーカーGECK"
+  },
+  "专业模型枪MG": {
+   "en": "Aerospray MG",
+   "ja": "プロモデラーMG"
+  },
+  "专业模型枪RG": {
+   "en": "Aerospray RG",
+   "ja": "プロモデラーRG"
+  },
+  "专业模型枪 彩": {
+   "en": "Colorz Aerospray",
+   "ja": "プロモデラー彩"
+  },
+  "斯普拉射击枪": {
+   "en": "Splattershot",
+   "ja": "スプラシューター"
+  },
+  "斯普拉射击枪 联名": {
+   "en": "Tentatek Splattershot",
+   "ja": "スプラシューターコラボ"
+  },
+  "斯普拉射击枪 煌": {
+   "en": "Glamorz Splattershot",
+   "ja": "スプラシューター煌"
+  },
+  ".52加仑": {
+   "en": ".52 Gal",
+   "ja": ".52ガロン"
+  },
+  ".52加仑 装饰": {
+   "en": ".52 Gal Deco",
+   "ja": ".52ガロンデコ"
+  },
+  "N-ZAP85": {
+   "en": "N-ZAP '85",
+   "ja": "N-ZAP85"
+  },
+  "N-ZAP89": {
+   "en": "N-ZAP '89",
+   "ja": "N-ZAP89"
+  },
+  "顶尖射击枪": {
+   "en": "Splattershot Pro",
+   "ja": "プライムシューター"
+  },
+  "顶尖射击枪 联名": {
+   "en": "Forge Splattershot Pro",
+   "ja": "プライムシューターコラボ"
+  },
+  "顶尖射击枪FRZN": {
+   "en": "Splattershot Pro FRZ-N",
+   "ja": "プライムシューターFRZN"
+  },
+  ".96加仑": {
+   "en": ".96 Gal",
+   "ja": ".96ガロン"
+  },
+  ".96加仑 装饰": {
+   "en": ".96 Gal Deco",
+   "ja": ".96ガロンデコ"
+  },
+  ".96加仑 爪": {
+   "en": "Clawz .96 Gal",
+   "ja": ".96ガロン爪"
+  },
+  "喷射清洁枪": {
+   "en": "Jet Squelcher",
+   "ja": "ジェットスイーパー"
+  },
+  "喷射清洁枪 改装": {
+   "en": "Custom Jet Squelcher",
+   "ja": "ジェットスイーパーカスタム"
+  },
+  "喷射清洁枪COBR": {
+   "en": "Jet Squelcher COB-R",
+   "ja": "ジェットスイーパーCOBR"
+  },
+  "太空射击枪": {
+   "en": "Splattershot Nova",
+   "ja": "スペースシューター"
+  },
+  "太空射击枪 联名": {
+   "en": "Annaki Splattershot Nova",
+   "ja": "スペースシューターコラボ"
+  },
+  "新星爆破枪": {
+   "en": "Luna Blaster",
+   "ja": "ノヴァブラスター"
+  },
+  "新星爆破枪 新型": {
+   "en": "Luna Blaster Neo",
+   "ja": "ノヴァブラスターネオ"
+  },
+  "火热爆破枪": {
+   "en": "Blaster",
+   "ja": "ホットブラスター"
+  },
+  "火热爆破枪 改装": {
+   "en": "Custom Blaster",
+   "ja": "ホットブラスターカスタム"
+  },
+  "火热爆破枪 艳": {
+   "en": "Gleamz Blaster",
+   "ja": "ホットブラスター艶"
+  },
+  "远距爆破枪": {
+   "en": "Range Blaster",
+   "ja": "ロングブラスター"
+  },
+  "远距爆破枪 改装": {
+   "en": "Custom Range Blaster",
+   "ja": "ロングブラスターカスタム"
+  },
+  "冲涂爆破枪": {
+   "en": "Clash Blaster",
+   "ja": "クラッシュブラスター"
+  },
+  "冲涂爆破枪 新型": {
+   "en": "Clash Blaster Neo",
+   "ja": "クラッシュブラスターネオ"
+  },
+  "快速爆破枪": {
+   "en": "Rapid Blaster",
+   "ja": "ラピッドブラスター"
+  },
+  "快速爆破枪 装饰": {
+   "en": "Rapid Blaster Deco",
+   "ja": "ラピッドブラスターデコ"
+  },
+  "快速爆破枪 精英": {
+   "en": "Rapid Blaster Pro",
+   "ja": "Rブラスターエリート"
+  },
+  "快速爆破枪 精英装饰": {
+   "en": "Rapid Blaster Pro Deco",
+   "ja": "Rブラスターエリートデコ"
+  },
+  "快速爆破枪 精英WNTR": {
+   "en": "Rapid Blaster Pro WNT-R",
+   "ja": "RブラスターエリートWNTR"
+  },
+  "S-BLAST92": {
+   "en": "S-BLAST '92",
+   "ja": "S-BLAST92"
+  },
+  "S-BLAST91": {
+   "en": "S-BLAST '91",
+   "ja": "S-BLAST91"
+  },
+  "L3卷管枪": {
+   "en": "L-3 Nozzlenose",
+   "ja": "L3リールガン"
+  },
+  "L3卷管枪D": {
+   "en": "L-3 Nozzlenose D",
+   "ja": "L3リールガンD"
+  },
+  "L3卷管枪 箔": {
+   "en": "Glitterz L-3 Nozzlenose",
+   "ja": "L3リールガン箔"
+  },
+  "H3卷管枪": {
+   "en": "H-3 Nozzlenose",
+   "ja": "H3リールガン"
+  },
+  "H3卷管枪D": {
+   "en": "H-3 Nozzlenose D",
+   "ja": "H3リールガンD"
+  },
+  "H3卷管枪SNAK": {
+   "en": "H-3 Nozzlenose VIP-R",
+   "ja": "H3リールガンSNAK"
+  },
+  "开瓶喷泉枪": {
+   "en": "Squeezer",
+   "ja": "ボトルガイザー"
+  },
+  "开瓶喷泉枪 金属箔": {
+   "en": "Foil Squeezer",
+   "ja": "ボトルガイザーフォイル"
+  },
+  "碳纤维滚筒": {
+   "en": "Carbon Roller",
+   "ja": "カーボンローラー"
+  },
+  "碳纤维滚筒 装饰": {
+   "en": "Carbon Roller Deco",
+   "ja": "カーボンローラーデコ"
+  },
+  "碳纤维滚筒ANGL": {
+   "en": "Carbon Roller ANG-L",
+   "ja": "カーボンローラーANGL"
+  },
+  "斯普拉滚筒": {
+   "en": "Splat Roller",
+   "ja": "スプラローラー"
+  },
+  "斯普拉滚筒 联名": {
+   "en": "Krak-On Splat Roller",
+   "ja": "スプラローラーコラボ"
+  },
+  "电动马达滚筒": {
+   "en": "Dynamo Roller",
+   "ja": "ダイナモローラー"
+  },
+  "电动马达滚筒 高磁波": {
+   "en": "Gold Dynamo Roller",
+   "ja": "ダイナモローラーテスラ"
+  },
+  "电动马达滚筒 冥": {
+   "en": "Starz Dynamo Roller",
+   "ja": "ダイナモローラー冥"
+  },
+  "可变式滚筒": {
+   "en": "Flingza Roller",
+   "ja": "ヴァリアブルローラー"
+  },
+  "可变式滚筒 金属箔": {
+   "en": "Foil Flingza Roller",
+   "ja": "ヴァリアブルローラーフォイル"
+  },
+  "宽滚筒": {
+   "en": "Big Swig Roller",
+   "ja": "ワイドローラー"
+  },
+  "宽滚筒 联名": {
+   "en": "Big Swig Roller Express",
+   "ja": "ワイドローラーコラボ"
+  },
+  "宽滚筒 惑": {
+   "en": "Planetz Big Swig Roller",
+   "ja": "ワイドローラー惑"
+  },
+  "巴勃罗": {
+   "en": "Inkbrush",
+   "ja": "パブロ"
+  },
+  "巴勃罗·新艺术": {
+   "en": "Inkbrush Nouveau",
+   "ja": "パブロ・ヒュー"
+  },
+  "北斋": {
+   "en": "Octobrush",
+   "ja": "ホクサイ"
+  },
+  "北斋·新艺术": {
+   "en": "Octobrush Nouveau",
+   "ja": "ホクサイ・ヒュー"
+  },
+  "北斋 慧": {
+   "en": "Cometz Octobrush",
+   "ja": "ホクサイ彗"
+  },
+  "文森": {
+   "en": "Painbrush",
+   "ja": "フィンセント"
+  },
+  "文森·新艺术": {
+   "en": "Painbrush Nouveau",
+   "ja": "フィンセント・ヒュー"
+  },
+  "文森BRNZ": {
+   "en": "Painbrush BRN-Z",
+   "ja": "フィンセントBRNZ"
+  },
+  "鱿快洁α": {
+   "en": "Classic Squiffer",
+   "ja": "スクイックリンα"
+  },
+  "鱿快洁β": {
+   "en": "New Squiffer",
+   "ja": "スクイックリンβ"
+  },
+  "斯普拉蓄力狙击枪": {
+   "en": "Splat Charger",
+   "ja": "スプラチャージャー"
+  },
+  "斯普拉蓄力狙击枪 联名": {
+   "en": "Z+F Splat Charger",
+   "ja": "スプラチャージャーコラボ"
+  },
+  "斯普拉蓄力狙击枪FRST": {
+   "en": "Splat Charger CAM-O",
+   "ja": "スプラチャージャーFRST"
+  },
+  "斯普拉准星枪": {
+   "en": "Splatterscope",
+   "ja": "スプラスコープ"
+  },
+  "斯普拉准星枪 联名": {
+   "en": "Z+F Splatterscope",
+   "ja": "スプラスコープコラボ"
+  },
+  "斯普拉准星枪FRST": {
+   "en": "Splatterscope CAM-O",
+   "ja": "スプラスコープFRST"
+  },
+  "公升4K": {
+   "en": "E-liter 4K",
+   "ja": "リッター4K"
+  },
+  "公升4K 改装": {
+   "en": "Custom E-liter 4K",
+   "ja": "リッター4Kカスタム"
+  },
+  "4K准星枪": {
+   "en": "E-liter 4K Scope",
+   "ja": "4Kスコープ"
+  },
+  "4K准星枪 改装": {
+   "en": "Custom E-liter 4K Scope",
+   "ja": "4Kスコープカスタム"
+  },
+  "14式竹筒枪·甲": {
+   "en": "Bamboozler 14 Mk I",
+   "ja": "14式竹筒銃・甲"
+  },
+  "14式竹筒枪·乙": {
+   "en": "Bamboozler 14 Mk II",
+   "ja": "14式竹筒銃・乙"
+  },
+  "高压油管枪": {
+   "en": "Goo Tuber",
+   "ja": "ソイチューバー"
+  },
+  "高压油管枪 改装": {
+   "en": "Custom Goo Tuber",
+   "ja": "ソイチューバーカスタム"
+  },
+  "R-PEN/5H": {
+   "en": "Snipewriter 5H",
+   "ja": "R-PEN/5H"
+  },
+  "R-PEN/5B": {
+   "en": "Snipewriter 5B",
+   "ja": "R-PEN/5B"
+  },
+  "飞溅泼桶": {
+   "en": "Slosher",
+   "ja": "バケットスロッシャー"
+  },
+  "飞溅泼桶 装饰": {
+   "en": "Slosher Deco",
+   "ja": "バケットスロッシャーデコ"
+  },
+  "洗笔桶": {
+   "en": "Tri-Slosher",
+   "ja": "ヒッセン"
+  },
+  "洗笔桶·新艺术": {
+   "en": "Tri-Slosher Nouveau",
+   "ja": "ヒッセン・ヒュー"
+  },
+  "洗笔桶ASH": {
+   "en": "Tri-Slosher ASH-N",
+   "ja": "ヒッセンASH"
+  },
+  "回旋泼桶": {
+   "en": "Sloshing Machine",
+   "ja": "スクリュースロッシャー"
+  },
+  "回旋泼桶 新型": {
+   "en": "Sloshing Machine Neo",
+   "ja": "スクリュースロッシャーネオ"
+  },
+  "满溢泡澡泼桶": {
+   "en": "Bloblobber",
+   "ja": "オーバーフロッシャー"
+  },
+  "满溢泡澡泼桶 装饰": {
+   "en": "Bloblobber Deco",
+   "ja": "オーバーフロッシャーデコ"
+  },
+  "爆炸泼桶": {
+   "en": "Explosher",
+   "ja": "エクスプロッシャー"
+  },
+  "爆炸泼桶 改装": {
+   "en": "Custom Explosher",
+   "ja": "エクスプロッシャーカスタム"
+  },
+  "墨瀑淋": {
+   "en": "Dread Wringer",
+   "ja": "モップリン"
+  },
+  "墨瀑淋D": {
+   "en": "Dread Wringer D",
+   "ja": "モップリンD"
+  },
+  "墨瀑淋 角": {
+   "en": "Hornz Dread Wringer",
+   "ja": "モップリン角"
+  },
+  "斯普拉旋转枪": {
+   "en": "Mini Splatling",
+   "ja": "スプラスピナー"
+  },
+  "斯普拉旋转枪 联名": {
+   "en": "Zink Mini Splatling",
+   "ja": "スプラスピナーコラボ"
+  },
+  "斯普拉旋转枪PYTN": {
+   "en": "Mini Splatling RTL-R",
+   "ja": "スプラスピナーPYTN"
+  },
+  "桶装旋转枪": {
+   "en": "Heavy Splatling",
+   "ja": "バレルスピナー"
+  },
+  "桶装旋转枪 装饰": {
+   "en": "Heavy Splatling Deco",
+   "ja": "バレルスピナーデコ"
+  },
+  "消防栓旋转枪": {
+   "en": "Hydra Splatling",
+   "ja": "ハイドラント"
+  },
+  "消防栓旋转枪 改装": {
+   "en": "Custom Hydra Splatling",
+   "ja": "ハイドラントカスタム"
+  },
+  "消防栓旋转枪 压": {
+   "en": "Torrentz Hydra Splatling",
+   "ja": "ハイドラント圧"
+  },
+  "圆珠笔": {
+   "en": "Ballpoint Splatling",
+   "ja": "クーゲルシュライバー"
+  },
+  "圆珠笔·新艺术": {
+   "en": "Ballpoint Splatling Nouveau",
+   "ja": "クーゲルシュライバー・ヒュー"
+  },
+  "鹦鹉螺号47": {
+   "en": "Nautilus 47",
+   "ja": "ノーチラス47"
+  },
+  "鹦鹉螺号79": {
+   "en": "Nautilus 79",
+   "ja": "ノーチラス79"
+  },
+  "审查者": {
+   "en": "Heavy Edit Splatling",
+   "ja": "イグザミナー"
+  },
+  "审查者·新艺术": {
+   "en": "Heavy Edit Splatling Nouveau",
+   "ja": "イグザミナー・ヒュー"
+  },
+  "溅镀枪": {
+   "en": "Dapple Dualies",
+   "ja": "スパッタリー"
+  },
+  "溅镀枪·新艺术": {
+   "en": "Dapple Dualies Nouveau",
+   "ja": "スパッタリー・ヒュー"
+  },
+  "溅镀枪OWL": {
+   "en": "Dapple Dualies NOC-T",
+   "ja": "スパッタリーOWL"
+  },
+  "斯普拉机动枪": {
+   "en": "Splat Dualies",
+   "ja": "スプラマニューバー"
+  },
+  "斯普拉机动枪 联名": {
+   "en": "Enperry Splat Dualies",
+   "ja": "スプラマニューバーコラボ"
+  },
+  "斯普拉机动枪 耀": {
+   "en": "Twinklez Splat Dualies",
+   "ja": "スプラマニューバー耀"
+  },
+  "开尔文525": {
+   "en": "Glooga Dualies",
+   "ja": "ケルビン525"
+  },
+  "开尔文525 装饰": {
+   "en": "Glooga Dualies Deco",
+   "ja": "ケルビン525デコ"
+  },
+  "双重清洁枪": {
+   "en": "Dualie Squelchers",
+   "ja": "デュアルスイーパー"
+  },
+  "双重清洁枪 改装": {
+   "en": "Custom Dualie Squelchers",
+   "ja": "デュアルスイーパーカスタム"
+  },
+  "双重清洁枪 蹄": {
+   "en": "Hoofz Dualie Squelchers",
+   "ja": "デュアルスイーパー蹄"
+  },
+  "四重弹跳手枪 黑": {
+   "en": "Dark Tetra Dualies",
+   "ja": "クアッドホッパーブラック"
+  },
+  "四重弹跳手枪 白": {
+   "en": "Light Tetra Dualies",
+   "ja": "クアッドホッパーホワイト"
+  },
+  "灭熄FF": {
+   "en": "Douser Dualies FF",
+   "ja": "ガエンFF"
+  },
+  "灭熄FF 改装": {
+   "en": "Custom Douser Dualies FF",
+   "ja": "ガエンFFカスタム"
+  },
+  "遮阳防空伞": {
+   "en": "Splat Brella",
+   "ja": "パラシェルター"
+  },
+  "遮阳防空伞 姐妹": {
+   "en": "Sorella Brella",
+   "ja": "パラシェルターソレーラ"
+  },
+  "露营防空伞": {
+   "en": "Tenta Brella",
+   "ja": "キャンピングシェルター"
+  },
+  "露营防空伞 姐妹": {
+   "en": "Tenta Sorella Brella",
+   "ja": "キャンピングシェルターソレーラ"
+  },
+  "露营防空伞CREM": {
+   "en": "Tenta Brella CRE-M",
+   "ja": "キャンピングシェルターCREM"
+  },
+  "特工配件": {
+   "en": "Undercover Brella",
+   "ja": "スパイガジェット"
+  },
+  "特工配件 姐妹": {
+   "en": "Undercover Sorella Brella",
+   "ja": "スパイガジェットソレーラ"
+  },
+  "特工配件 缭": {
+   "en": "Patternz Undercover Brella",
+   "ja": "スパイガジェット繚"
+  },
+  "24式可替换伞·甲": {
+   "en": "Recycled Brella 24 Mk I",
+   "ja": "24式張替傘・甲"
+  },
+  "24式可替换伞·乙": {
+   "en": "Recycled Brella 24 Mk II",
+   "ja": "24式張替傘・乙"
+  },
+  "三发猎鱼弓": {
+   "en": "Tri-Stringer",
+   "ja": "トライストリンガー"
+  },
+  "三发猎鱼弓 联名": {
+   "en": "Inkline Tri-Stringer",
+   "ja": "トライストリンガーコラボ"
+  },
+  "三发猎鱼弓 灯": {
+   "en": "Bulbz Tri-Stringer",
+   "ja": "トライストリンガー燈"
+  },
+  "LACT-450": {
+   "en": "REEF-LUX 450",
+   "ja": "LACT-450"
+  },
+  "LACT-450 装饰": {
+   "en": "REEF-LUX 450 Deco",
+   "ja": "LACT-450デコ"
+  },
+  "LACT-450MILK": {
+   "en": "REEF-LUX 450 MIL-K",
+   "ja": "LACT-450MILK"
+  },
+  "邦普V": {
+   "en": "Wellstring V",
+   "ja": "フルイドV"
+  },
+  "邦普V 改装": {
+   "en": "Custom Wellstring V",
+   "ja": "フルイドVカスタム"
+  },
+  "工作刮水刀": {
+   "en": "Splatana Stamper",
+   "ja": "ジムワイパー"
+  },
+  "工作刮水刀·新艺术": {
+   "en": "Splatana Stamper Nouveau",
+   "ja": "ジムワイパー・ヒュー"
+  },
+  "工作刮水刀 封": {
+   "en": "Stickerz Splatana Stamper",
+   "ja": "ジムワイパー封"
+  },
+  "雨刷刮水刀": {
+   "en": "Splatana Wiper",
+   "ja": "ドライブワイパー"
+  },
+  "雨刷刮水刀 装饰": {
+   "en": "Splatana Wiper Deco",
+   "ja": "ドライブワイパーデコ"
+  },
+  "雨刷刮水刀RUST": {
+   "en": "Splatana Wiper RUS-T",
+   "ja": "ドライブワイパーRUST"
+  },
+  "巨齿刮水刀 薄荷": {
+   "en": "Mint Decavitator",
+   "ja": "デンタルワイパーミント"
+  },
+  "巨齿刮水刀 墨黑": {
+   "en": "Charcoal Decavitator",
+   "ja": "デンタルワイパースミ"
+  }
+ },
+ "stages": {
+  "温泉花大峡谷": {
+   "en": "Scorch Gorge",
+   "ja": "ユノハナ大渓谷"
+  },
+  "鳗鲶区": {
+   "en": "Eeltail Alley",
+   "ja": "ゴンズイ地区"
+  },
+  "烟管鱼市场": {
+   "en": "Hagglefish Market",
+   "ja": "ヤガラ市場"
+  },
+  "竹蛏疏洪道": {
+   "en": "Undertow Spillway",
+   "ja": "マテガイ放水路"
+  },
+  "鱼肉碎金属": {
+   "en": "Mincemeat Metalworks",
+   "ja": "ナメロウ金属"
+  },
+  "真鲭跨海大桥": {
+   "en": "Hammerhead Bridge",
+   "ja": "マサバ海峡大橋"
+  },
+  "金眼鲷美术馆": {
+   "en": "Museum d'Alfonsino",
+   "ja": "キンメダイ美術館"
+  },
+  "鬼头刀SPA度假区": {
+   "en": "Mahi-Mahi Resort",
+   "ja": "マヒマヒリゾート＆スパ"
+  },
+  "海女美术大学": {
+   "en": "Inkblot Art Academy",
+   "ja": "海女美術大学"
+  },
+  "鲟鱼造船厂": {
+   "en": "Sturgeon Shipyard",
+   "ja": "チョウザメ造船"
+  },
+  "座头购物中心": {
+   "en": "MakoMart",
+   "ja": "ザトウマーケット"
+  },
+  "醋饭海洋世界": {
+   "en": "Wahoo World",
+   "ja": "スメーシーワールド"
+  },
+  "臭鱼干温泉": {
+   "en": "Brinewater Springs",
+   "ja": "クサヤ温泉"
+  },
+  "比目鱼住宅区": {
+   "en": "Flounder Heights",
+   "ja": "ヒラメが丘団地"
+  },
+  "鱼露遗迹": {
+   "en": "Um'ami Ruins",
+   "ja": "ナンプラー遺跡"
+  },
+  "鬼蝠鲼玛利亚号": {
+   "en": "Manta Maria",
+   "ja": "マンタマリア号"
+  },
+  "塔拉波特购物公园": {
+   "en": "Barnacle & Dime",
+   "ja": "タラポートショッピングパーク"
+  },
+  "昆布赛道": {
+   "en": "Humpback Pump Track",
+   "ja": "コンブトラック"
+  },
+  "高脚经济特区": {
+   "en": "Crableg Capital",
+   "ja": "タカアシ経済特区"
+  },
+  "大比目鱼海运中心": {
+   "en": "Shipshape Cargo Co.",
+   "ja": "オヒョウ海運"
+  },
+  "贝见亭": {
+   "en": "Robo ROM-en",
+   "ja": "バイガイ亭"
+  },
+  "葱鲔鱼煤矿场": {
+   "en": "Bluefin Depot",
+   "ja": "ネギトロ炭鉱"
+  },
+  "旗鱼机场": {
+   "en": "Marlin Airport",
+   "ja": "カジキ空港"
+  },
+  "龙宫转运站": {
+   "en": "Lemuria Hub",
+   "ja": "リュウグウターミナル"
+  },
+  "十路通高架桥下": {
+   "en": "Urchin Underpass",
+   "ja": "デカライン高架下"
+  }
+ },
+ "modes": {
+  "占地对战": {
+   "en": "Turf War",
+   "ja": "ナワバリバトル"
+  },
+  "真格区域": {
+   "en": "Splat Zones",
+   "ja": "ガチエリア"
+  },
+  "真格塔楼": {
+   "en": "Tower Control",
+   "ja": "ガチヤグラ"
+  },
+  "真格鱼虎": {
+   "en": "Rainmaker",
+   "ja": "ガチホコバトル"
+  },
+  "真格蛤蜊": {
+   "en": "Clam Blitz",
+   "ja": "ガチアサリ"
+  }
+ },
+ "cats": {
+  "射击枪": {
+   "en": "Shooters",
+   "ja": "シューター"
+  },
+  "爆破枪": {
+   "en": "Blasters",
+   "ja": "ブラスター"
+  },
+  "滚筒": {
+   "en": "Rollers",
+   "ja": "ローラー"
+  },
+  "笔刷": {
+   "en": "Brushes",
+   "ja": "フデ"
+  },
+  "狙击枪": {
+   "en": "Chargers",
+   "ja": "チャージャー"
+  },
+  "泼桶": {
+   "en": "Sloshers",
+   "ja": "スロッシャー"
+  },
+  "旋转枪": {
+   "en": "Splatlings",
+   "ja": "スピナー"
+  },
+  "双枪": {
+   "en": "Dualies",
+   "ja": "マニューバー"
+  },
+  "伞": {
+   "en": "Brellas",
+   "ja": "シェルター"
+  },
+  "弓": {
+   "en": "Stringers",
+   "ja": "ストリンガー"
+  },
+  "刮水刀": {
+   "en": "Splatanas",
+   "ja": "ワイパー"
+  }
+ }
+}
