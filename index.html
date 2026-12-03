@@ -906,6 +906,29 @@ let match = (() => {
   return {map: ok(m.map, STAGES.length), mode: ok(m.mode, MODES.length),
     mapSrc: ['A', 'B'].includes(m.mapSrc) ? m.mapSrc : false, modeSrc: ['A', 'B'].includes(m.modeSrc) ? m.modeSrc : false};
 })();
+/* 任务冷却：刚抽到的任务下一局出现概率降到最低（TASK_MIN，相对普通任务），之后每抽一局恢复一点，TASK_K 局后和其他任务一样。
+   恢复曲线用三次方：前几局恢复得很慢，后面加速（2% → 3% → 8% → 23% → 52% → 100%），让最近 3 局的任务很少再出现。
+   r = 第几局（「全部重抽」「只换任务」各算一局）；last[任务] = 最近一次抽到它是第几局 */
+const TASK_K = 5, TASK_MIN = 0.02;
+let taskHist = (() => { const h = store.get('taskHist', null); return h && Number.isInteger(h.r) && h.last && typeof h.last === 'object' ? h : {r: 0, last: {}}; })();
+function taskWeight(x) {
+  const l = taskHist.last[x];
+  if (!Number.isInteger(l)) return 1;
+  const age = taskHist.r - 1 - l;   // 抽到之后又过了几局（上一局刚抽到 = 0）
+  return Math.max(TASK_MIN, Math.min(1, TASK_MIN + (1 - TASK_MIN) * Math.pow(Math.max(0, age) / TASK_K, 3)));
+}
+function markTasks(list) {
+  list.forEach((x) => { if (typeof x === 'string') taskHist.last[x] = taskHist.r; });
+  for (const x in taskHist.last) if (taskHist.r - taskHist.last[x] > TASK_K + 1) delete taskHist.last[x];
+  store.set('taskHist', taskHist);
+}
+/* 按权重随机取一个 */
+function weightedPick(arr, wf) {
+  const ws = arr.map(wf), sum = ws.reduce((a, b) => a + b, 0);
+  let r = Math.random() * sum;
+  for (let i = 0; i < arr.length; i++) { r -= ws[i]; if (r < 0) return arr[i]; }
+  return arr[arr.length - 1];
+}
 function saveMatch() { store.set('match', match); }
 function saveCfg() { store.set('cfg', cfg); }
 function savePlayers() { if (players.length) store.set('players', players); else store.del('players'); }
@@ -1224,6 +1247,7 @@ function assign(kind, idxs) {
   const base = kind === 'w' ? poolIds() : TASKS.slice();
   const fill = new Set(idxs);
   const info = {dropped: 0, banFallback: false, dup: false};
+  if (kind === 't') taskHist.r++;   // 新的一局
   idxs.forEach((i) => { players[i][pk] = false; });
   const done = new Set(players.map((_, i) => i).filter((i) => !fill.has(i)));
   const set = (u, x, src) => u.forEach((i) => { players[i][key] = x; players[i][pk] = src; done.add(i); });
@@ -1261,9 +1285,10 @@ function assign(kind, idxs) {
     const pool = candidatePool(base, unitBans(u, kind, n), foeBlock(u, kind, n), info);
     let cand = pool.filter((x) => !taken.has(x));
     if (!cand.length) { cand = pool; info.dup = true; }
-    const x = pickOne(cand);
+    const x = kind === 't' ? weightedPick(cand, taskWeight) : pickOne(cand);
     set(u, x, false); taken.add(x);
   }
+  if (kind === 't') markTasks(idxs.map((i) => players[i].task));
   return info;
 }
 function report(infos) {
@@ -1317,7 +1342,8 @@ function rerollOne(i, kind) {
   let cand = pool.filter((x) => !others.has(x) && x !== players[i][key]);
   if (!cand.length) cand = pool.filter((x) => !others.has(x));
   if (!cand.length) cand = pool;
-  const x = pickOne(cand);
+  const x = kind === 't' ? weightedPick(cand, taskWeight) : pickOne(cand);
+  if (kind === 't') markTasks([x]);
   u.forEach((k) => { players[k][key] = x; players[k][kind === 'w' ? 'wPick' : 'tPick'] = false; players[k].ink = randInk(); });
   renderPlayers(); savePlayers();
 }
