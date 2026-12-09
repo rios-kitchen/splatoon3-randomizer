@@ -13,8 +13,9 @@
   --text:#1c1f24;--muted:#6b7280;--faint:#9aa1ab;
   --accent:#3b5bdb;--accent-soft:rgba(59,91,219,.10);
   /* 队伍颜色：Alpha 黄、Bravo 蓝紫（取自游戏墨水配色）；-text 用于文字，保证浅色背景下可读 */
-  --team-a:#d9e82a;--team-a-text:#7c8700;
-  --team-b:#5c38f8;--team-b-text:#5c38f8;
+  /* 队伍颜色：斯普拉遁3 官方宣传配色 YellowBlue（游戏数据：黄 #d0be08、蓝 #3a0ccd），保持色相，按深浅模式调整亮度 */
+  --team-a:#e6cf0a;--team-a-text:#857300;
+  --team-b:#3a0ccd;--team-b-text:#3a0ccd;
   --ban:#c92a2a;--ban-soft:rgba(201,42,42,.09);
   --pick:#2b8a3e;--pick-soft:rgba(43,138,62,.10);
   --tile:#dde2e8;--btn-primary-bg:#1c1f24;--btn-primary-fg:#fff;
@@ -30,8 +31,8 @@
     --bg:#111317;--surface:#1a1d22;--surface-2:#22262c;--line:#2b3037;--line-2:#3a4048;
     --text:#e7e9ec;--muted:#9aa1ab;--faint:#6b727c;
     --accent:#748ffc;--accent-soft:rgba(116,143,252,.14);
-    --team-a:#e6f53c;--team-a-text:#e6f53c;
-    --team-b:#6a4bff;--team-b-text:#937dff;
+    --team-a:#f2dc10;--team-a-text:#f2dc10;
+    --team-b:#4a1ee0;--team-b-text:#9585ff;
     --ban:#ff6b6b;--ban-soft:rgba(255,107,107,.12);
     --pick:#51cf66;--pick-soft:rgba(81,207,102,.12);
     --tile:#2a2f37;--btn-primary-bg:#e7e9ec;--btn-primary-fg:#111317;
@@ -246,7 +247,8 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
   background:var(--ab) center/86% no-repeat padding-box,radial-gradient(circle at 50% 35%,#2b2e35,#15171b) padding-box,#fff border-box;
   box-shadow:0 1px 1.5px rgba(0,0,0,.45),0 0 1px rgba(0,0,0,.3)}
 .pc-ab{display:flex;gap:4px;flex:none;padding:0;margin:-3px 0 0;border:0;background:none;cursor:pointer;border-radius:999px}
-.pc-ab:hover .ab{filter:brightness(1.15)}
+.pc-ab:not(:disabled):hover .ab{filter:brightness(1.15)}
+.pc-ab:disabled{cursor:default;opacity:1}
 /* 宽屏：技能图标紧跟在武器名右边（左对齐），重抽按钮仍靠右 */
 .pc-wline .pc-wname{flex:0 1 auto}
 .pc-wline .pc-ab{margin-left:6px}
@@ -977,22 +979,36 @@ let match = (() => {
   return {map: ok(m.map, STAGES.length), mode: ok(m.mode, MODES.length),
     mapSrc: ['A', 'B'].includes(m.mapSrc) ? m.mapSrc : false, modeSrc: ['A', 'B'].includes(m.modeSrc) ? m.modeSrc : false};
 })();
-/* 任务冷却：刚抽到的任务下一局出现概率降到最低（TASK_MIN，相对普通任务），之后每抽一局恢复一点，TASK_K 局后和其他任务一样。
-   恢复曲线用三次方：前几局恢复得很慢，后面加速（2% → 3% → 8% → 23% → 52% → 100%），让最近 3 局的任务很少再出现。
-   r = 第几局（「全部重抽」「只换任务」各算一局）；last[任务] = 最近一次抽到它是第几局 */
-const TASK_K = 5, TASK_MIN = 0.02;
-let taskHist = (() => { const h = store.get('taskHist', null); if (!(h && Number.isInteger(h.r) && h.last && typeof h.last === 'object')) return {r: 0, last: {}}; const last = {}; for (const k in h.last) last[renTask(k)] = h.last[k]; return {r: h.r, last}; })();
-function taskWeight(x) {
-  const l = taskHist.last[x];
+/* 抽取冷却（武器、任务、地图、模式、帽子 / 衣服 / 鞋子技能各自独立记录）：
+   刚抽到的内容下一局出现概率降到最低（COOL_MIN，相对普通内容），之后每抽一局恢复一点，COOL_K 局后和其他内容一样。
+   恢复曲线用三次方：前几局恢复得很慢，后面加速（2% → 3% → 8% → 23% → 52% → 100%），让最近 3 局抽到的很少再出现。
+   r = 第几局（「全部重抽」「只换 xx」各算一局；单独重抽一项不算新的一局）；last[内容] = 最近一次抽到它是第几局 */
+const COOL_K = 5, COOL_MIN = 0.02;
+const HIST_KINDS = ['w', 't', 'map', 'mode', 'head', 'body', 'shoes'];
+const drawHist = (() => {
+  const d = store.get('drawHist', null) || {}, out = {};
+  const ok = (h) => h && Number.isInteger(h.r) && h.last && typeof h.last === 'object';
+  for (const k of HIST_KINDS) out[k] = ok(d[k]) ? {r: d[k].r, last: {...d[k].last}} : {r: 0, last: {}};
+  // 旧版只记录任务（taskHist）
+  const old = store.get('taskHist', null);
+  if (!ok(d.t) && ok(old)) out.t = {r: old.r, last: {...old.last}};
+  const tl = {}; for (const x in out.t.last) tl[renTask(x)] = out.t.last[x]; out.t.last = tl;
+  return out;
+})();
+function coolWeight(kind, x) {
+  const h = drawHist[kind], l = h.last[String(x)];
   if (!Number.isInteger(l)) return 1;
-  const age = taskHist.r - 1 - l;   // 抽到之后又过了几局（上一局刚抽到 = 0）
-  return Math.max(TASK_MIN, Math.min(1, TASK_MIN + (1 - TASK_MIN) * Math.pow(Math.max(0, age) / TASK_K, 3)));
+  const age = h.r - 1 - l;   // 抽到之后又过了几局（上一局刚抽到 = 0）
+  return Math.max(COOL_MIN, Math.min(1, COOL_MIN + (1 - COOL_MIN) * Math.pow(Math.max(0, age) / COOL_K, 3)));
 }
-function markTasks(list) {
-  list.forEach((x) => { if (typeof x === 'string') taskHist.last[x] = taskHist.r; });
-  for (const x in taskHist.last) if (taskHist.r - taskHist.last[x] > TASK_K + 1) delete taskHist.last[x];
-  store.set('taskHist', taskHist);
+const newRound = (kind) => { drawHist[kind].r++; };
+function markDrawn(kind, list) {
+  const h = drawHist[kind];
+  list.forEach((x) => { if (x !== null && x !== undefined) h.last[String(x)] = h.r; });
+  for (const x in h.last) if (h.r - h.last[x] > COOL_K + 1) delete h.last[x];
+  store.set('drawHist', drawHist);
 }
+const taskWeight = (x) => coolWeight('t', x);
 /* 按权重随机取一个 */
 function weightedPick(arr, wf) {
   const ws = arr.map(wf), sum = ws.reduce((a, b) => a + b, 0);
@@ -1321,7 +1337,7 @@ function assign(kind, idxs) {
   const base = kind === 'w' ? poolIds() : TASKS.slice();
   const fill = new Set(idxs);
   const info = {dropped: 0, banFallback: false, dup: false};
-  if (kind === 't') taskHist.r++;   // 新的一局
+  newRound(kind);   // 新的一局
   idxs.forEach((i) => { players[i][pk] = false; });
   const done = new Set(players.map((_, i) => i).filter((i) => !fill.has(i)));
   const set = (u, x, src) => u.forEach((i) => { players[i][key] = x; players[i][pk] = src; done.add(i); });
@@ -1359,10 +1375,10 @@ function assign(kind, idxs) {
     const pool = candidatePool(base, unitBans(u, kind, n), foeBlock(u, kind, n), info);
     let cand = pool.filter((x) => !taken.has(x));
     if (!cand.length) { cand = pool; info.dup = true; }
-    const x = kind === 't' ? weightedPick(cand, taskWeight) : pickOne(cand);
+    const x = weightedPick(cand, (v) => coolWeight(kind, v));
     set(u, x, false); taken.add(x);
   }
-  if (kind === 't') markTasks(idxs.map((i) => players[i].task));
+  markDrawn(kind, idxs.map((i) => players[i][key]));
   return info;
 }
 function report(infos) {
@@ -1390,7 +1406,7 @@ function drawAb() {
   if (cfg.abSame) {
     let cand = ABILITIES.filter((a) => a.s === 'any' && pool.has(a.k));
     if (!cand.length) cand = ABILITIES.filter((a) => a.s === 'any');
-    const k = pickOne(cand).k;
+    const k = weightedPick(cand, (a) => Math.min(...SLOTS.map((s) => coolWeight(s, a.k)))).k;
     return [k, k, k];
   }
   const used = new Set();
@@ -1398,21 +1414,23 @@ function drawAb() {
     let cand = ABILITIES.filter((a) => abFits(a, slot) && pool.has(a.k));
     if (!cand.length) cand = ABILITIES.filter((a) => abFits(a, slot) && !AB_DEFAULT_OFF.includes(a.k));
     const fresh = cand.filter((a) => !used.has(a.k));
-    const k = pickOne(fresh.length ? fresh : cand).k;
+    const k = weightedPick(fresh.length ? fresh : cand, (a) => coolWeight(slot, a.k)).k;
     used.add(k); return k;
   });
 }
 /* 给 idxs 这些玩家抽技能；对位镜像“武器相同”时，对位两人技能也相同（一方不在 idxs 里时跟随对方） */
-function assignAb(idxs) {
+function assignAb(idxs, round = true) {
   const fill = new Set(idxs);
+  if (round) SLOTS.forEach(newRound);
   for (const u of unitsFor('w', players.length)) {
     if (!u.some((i) => fill.has(i))) continue;
     const keep = u.find((i) => !fill.has(i) && players[i].ab);
     const ab = keep !== undefined ? players[keep].ab : drawAb();
     u.forEach((i) => { if (fill.has(i)) players[i].ab = ab.slice(); });
   }
+  SLOTS.forEach((s, j) => markDrawn(s, idxs.map((i) => players[i].ab && players[i].ab[j])));
 }
-const fillMissingAb = () => { if (cfg.abOn) assignAb(players.map((_, i) => i).filter((i) => !players[i].ab)); };
+const fillMissingAb = () => { if (!cfg.abOn) return; const m = players.map((_, i) => i).filter((i) => !players[i].ab); if (m.length) assignAb(m, false); };
 function setAbSame(on) {
   cfg.abSame = on; saveCfg(); renderAbOpt();
   const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
@@ -1453,9 +1471,10 @@ function rerollKind(kind) {
 function rerollOne(i, kind) {
   if (!players[i]) return;
   if (kind === 'a') {
+    if (players[i].locked) return;   // 锁定的卡片：点技能图标不重抽
     const j = cfg.mirror.w ? partnerOf(i, players.length) : -1;
     if (j >= 0 && players[j].locked) { toast(t('mateLocked', {p: j + 1, w: t('wht_a')})); return; }
-    assignAb(j >= 0 ? [i, j] : [i]); renderPlayers(); savePlayers(); return;
+    assignAb(j >= 0 ? [i, j] : [i], false); renderPlayers(); savePlayers(); return;
   }
   if (kind === 'w' ? !canDrawWeapons() : !canDrawTasks()) return;
   const n = players.length;
@@ -1469,8 +1488,8 @@ function rerollOne(i, kind) {
   let cand = pool.filter((x) => !others.has(x) && x !== players[i][key]);
   if (!cand.length) cand = pool.filter((x) => !others.has(x));
   if (!cand.length) cand = pool;
-  const x = kind === 't' ? weightedPick(cand, taskWeight) : pickOne(cand);
-  if (kind === 't') markTasks([x]);
+  const x = weightedPick(cand, (v) => coolWeight(kind, v));
+  markDrawn(kind, [x]);
   u.forEach((k) => { players[k][key] = x; players[k][kind === 'w' ? 'wPick' : 'tPick'] = false; players[k].ink = randInk(); });
   renderPlayers(); savePlayers();
 }
@@ -1498,8 +1517,6 @@ function changePlayers() { cfg.count = +$('playerSelect').value; saveCfg(); play
 function clearCards() { players = []; savePlayers(); match = {map: null, mode: null, mapSrc: false, modeSrc: false}; saveMatch(); renderPlayers(); }
 /* ===== 本局地图和模式（两队共用，只抽一次） ===== */
 const matchOn = () => cfg.mapOn || cfg.modeOn;
-/* 从 pool（下标列表）里随机取一个，尽量和当前不同 */
-function randomOther(pool, cur) { if (pool.length < 2) return pool[0]; let v; do { v = pickOne(pool); } while (v === cur); return v; }
 function matchPool(kind) {
   const all = (kind === 'map' ? STAGES : MODES).map((_, i) => i), pool = cfg[kind + 'Pool'];
   if (!pool.length) { toast(t('emptyMM', {w: t(kind === 'map' ? 'stageW' : 'modeW')})); return all; }
@@ -1514,8 +1531,11 @@ function drawMatch(kinds, useBP = true) {
     if (useBP && cfg.bp.on && cfg.bp.mm && pick !== null) {
       match[kind] = pick; match[kind + 'Src'] = kind === 'map' ? cfg.bp.mapBy : modeBy();
     } else {
-      match[kind] = randomOther(matchPool(kind), match[kind]); match[kind + 'Src'] = false;
+      if (useBP) newRound(kind);
+      const pool = matchPool(kind), others = pool.filter((v) => v !== match[kind]);
+      match[kind] = weightedPick(others.length ? others : pool, (v) => coolWeight(kind, v)); match[kind + 'Src'] = false;
     }
+    markDrawn(kind, [match[kind]]);
   }
   saveMatch(); renderMatch();
 }
@@ -1559,7 +1579,7 @@ function renderAbPool() {
 }
 /* 技能图标：每个技能一条 CSS 规则，卡片里只用 class，避免重复嵌入图片 */
 (() => { const st = document.createElement('style'); st.textContent = ABILITIES.map((a) => `.ab-${a.k}{--ab:url("${a.url}")}`).join('\n'); document.head.appendChild(st); })();
-const abHTML = (p, i) => (cfg.abOn && p.ab ? `<button class="pc-ab" type="button" title="${t('rerollA')}" onclick="rerollOne(${i},'a')">${p.ab.map((k, j) => `<i class="ab ab-${k}" role="img" aria-label="${esc(t('slot_' + SLOTS[j]) + t('colon') + nm(AB[k]))}" title="${esc(t('slot_' + SLOTS[j]) + t('colon') + nm(AB[k]))}"></i>`).join('')}</button>` : '');
+const abHTML = (p, i) => (cfg.abOn && p.ab ? `<button class="pc-ab" type="button" ${p.locked ? 'disabled' : `title="${t('rerollA')}" onclick="rerollOne(${i},'a')"`}>${p.ab.map((k, j) => `<i class="ab ab-${k}" role="img" aria-label="${esc(t('slot_' + SLOTS[j]) + t('colon') + nm(AB[k]))}" title="${esc(t('slot_' + SLOTS[j]) + t('colon') + nm(AB[k]))}"></i>`).join('')}</button>` : '');
 function setMatchOpt(kind, on) {
   cfg[kind + 'On'] = on; saveCfg();
   if (players.length) drawMatch([kind]); else renderMatch();
@@ -1734,8 +1754,8 @@ function rr(ctx, x, y, w, h, r) {
 let FONT = '-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif';
 const FONT_ZH = FONT, FONT_JA = '-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Segoe UI",sans-serif';
 /* 结果图配色：跟随网页的深色 / 浅色模式 */
-const C_DARK = {bg: '#111317', card: '#181b20', line: 'rgba(255,255,255,.09)', text: '#eef0f3', sub: '#c9cdd3', muted: '#9aa1ab', faint: '#6f7782', taskBg: 'rgba(255,255,255,.05)', tile: '#2a2f37', A: '#e6f53c', B: '#6a4bff', At: '#e6f53c', Bt: '#a18fff', pick: '#63d97a', glow: 'rgba(10,11,14,.95)', doodle: 'rgba(255,255,255,.055)'};
-const C_LIGHT = {bg: '#f4f5f7', card: '#ffffff', line: 'rgba(0,0,0,.09)', text: '#1c1f24', sub: '#4b5260', muted: '#6b7280', faint: '#9aa1ab', taskBg: '#f0f2f5', tile: '#dde2e8', A: '#d9e82a', B: '#5c38f8', At: '#7c8700', Bt: '#5c38f8', pick: '#2b8a3e', glow: 'rgba(255,255,255,.95)', doodle: 'rgba(0,0,0,.05)'};
+const C_DARK = {bg: '#111317', card: '#181b20', line: 'rgba(255,255,255,.09)', text: '#eef0f3', sub: '#c9cdd3', muted: '#9aa1ab', faint: '#6f7782', taskBg: 'rgba(255,255,255,.05)', tile: '#2a2f37', A: '#f2dc10', B: '#4a1ee0', At: '#f2dc10', Bt: '#9585ff', pick: '#63d97a', glow: 'rgba(10,11,14,.95)', doodle: 'rgba(255,255,255,.055)'};
+const C_LIGHT = {bg: '#f4f5f7', card: '#ffffff', line: 'rgba(0,0,0,.09)', text: '#1c1f24', sub: '#4b5260', muted: '#6b7280', faint: '#9aa1ab', taskBg: '#f0f2f5', tile: '#dde2e8', A: '#e6cf0a', B: '#3a0ccd', At: '#857300', Bt: '#3a0ccd', pick: '#2b8a3e', glow: 'rgba(255,255,255,.95)', doodle: 'rgba(0,0,0,.05)'};
 let C = C_DARK;
 /* 墨水图片：加载一次；上色后的结果按颜色缓存 */
 let inkImgs = null;
