@@ -262,7 +262,7 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .modal-body{padding:14px 16px;overflow:auto;flex:1}
 .modal-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--line)}
-.modal-body img{display:block;max-width:100%;max-height:62vh;margin:0 auto;border-radius:8px;border:1px solid var(--line)}
+.modal-body img{display:block;-webkit-touch-callout:default;max-width:100%;max-height:62vh;margin:0 auto;border-radius:8px;border:1px solid var(--line)}
 .plist{display:flex;flex-direction:column;gap:4px;margin-top:10px}
 .pitem{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
 .pitem:hover{background:var(--surface-2)}
@@ -289,10 +289,11 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   .mc-item .icon-btn{width:20px;height:20px;font-size:11.5px}
   .mc-map img{width:52px;height:29px;border-radius:5px}
   .mc-mode img{width:28px;height:28px}
-  .mc-k{display:none}
+  .mc-k,.mc-w{display:none}
+  .mc-text .pc-label.no-tag{display:none}
   .mc-text .pc-label{font-size:10px}
   .mc-text .tag{font-size:9px;line-height:13px;padding:0 3px}
-  .mc-text b{font-size:12.5px}
+  .mc-text b{font-size:12.5px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
   /* 手机上两队并排，8 人一屏 */
   .teams{gap:6px}
   .team-col{gap:6px}
@@ -520,6 +521,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   <div class="modal-card wide">
     <div class="modal-head"><h3 id="resultTitle">抽签结果图</h3><button class="icon-btn" type="button" onclick="closeModal('resultModal')">✕</button></div>
     <div class="modal-body">
+      <p class="hint" id="resultImgHint" style="display:none;margin:0 0 8px"></p>
       <img id="resultImg" alt="">
       <div id="resultTextWrap" style="display:none">
         <p class="hint" id="resultTextHint" style="margin:0 0 8px"></p>
@@ -771,6 +773,7 @@ const STR = {
   fbToastOk: ['结果图生成失败，已改为复制结果文字', 'Image failed, copied the text instead', '画像の作成に失敗したため、テキストをコピーしました'],
   fbToastNo: ['结果图生成失败，请手动复制结果文字', 'Image failed, copy the text manually', '画像の作成に失敗しました。テキストを手動でコピーしてください'],
   fileName: ['斯普拉遁3抽签_{d}.png', 'splatoon3-draw_{d}.png', 'スプラ3抽選_{d}.png'],
+  inAppHint: ['当前是微信等 App 内置浏览器，不能直接下载或复制图片：请长按图片，选择保存或发送给朋友。也可以点右上角「···」在浏览器中打开。', "In-app browsers (e.g. WeChat) can't download or copy images. Long-press the image to save or share it, or open this page in your browser from the ··· menu.", 'アプリ内ブラウザ（WeChatなど）では画像の保存・コピーができません。画像を長押しして保存・送信するか、右上の「···」からブラウザで開いてください。'],
   imgCopied: ['图片已复制', 'Image copied', '画像をコピーしました'], imgCopyNo: ['当前浏览器不支持复制图片，请下载 PNG 或长按图片保存', "This browser can't copy images. Download the PNG or long-press to save.", 'このブラウザは画像をコピーできません。PNGを保存するか長押しで保存してください'],
   paren: ['（{x}）', ' ({x})', '（{x}）'], bracket: ['【{x}】', '[{x}]', '【{x}】'], resTextCopied: ['结果文字已复制', 'Result text copied', '結果テキストをコピーしました'],
   toDark: ['切换到深色模式', 'Switch to dark mode', 'ダークモードにする'], toLight: ['切换到浅色模式', 'Switch to light mode', 'ライトモードにする'],
@@ -1440,9 +1443,9 @@ function renderMatch() {
   const re = (kind) => `<button class="icon-btn" type="button" title="${t('reroll1')}" onclick="drawMatch(['${kind}'], false)">↻</button>`;
   let h = '';
   if (cfg.mapOn && match.map !== null) { const s = STAGES[match.map];
-    h += `<div class="mc-item mc-map"><img src="${s.url}" alt=""><div class="mc-text"><span class="pc-label"><span class="mc-k">${t('mcK')}</span>${t('stage')}${tag(match.mapSrc)}</span><b>${esc(nm(s))}</b></div>${re('map')}</div>`; }
+    h += `<div class="mc-item mc-map"><img src="${s.url}" alt=""><div class="mc-text"><span class="pc-label${match.mapSrc ? '' : ' no-tag'}"><span class="mc-k">${t('mcK')}</span><span class="mc-w">${t('stage')}</span>${tag(match.mapSrc)}</span><b>${esc(nm(s))}</b></div>${re('map')}</div>`; }
   if (cfg.modeOn && match.mode !== null) { const m = MODES[match.mode];
-    h += `<div class="mc-item mc-mode"><img src="${m.url}" alt=""><div class="mc-text"><span class="pc-label"><span class="mc-k">${t('mcK')}</span>${t('mode')}${tag(match.modeSrc)}</span><b>${esc(nm(m))}</b></div>${re('mode')}</div>`; }
+    h += `<div class="mc-item mc-mode"><img src="${m.url}" alt=""><div class="mc-text"><span class="pc-label${match.modeSrc ? '' : ' no-tag'}"><span class="mc-k">${t('mcK')}</span><span class="mc-w">${t('mode')}</span>${tag(match.modeSrc)}</span><b>${esc(nm(m))}</b></div>${re('mode')}</div>`; }
   el.innerHTML = h;
   if (!h) el.classList.remove('show');
 }
@@ -1947,6 +1950,9 @@ async function drawResult(maxScale = 2) {
   return blob;
 }
 let lastExportError = null;
+/* 微信等内置浏览器不支持下载文件和复制图片，只能长按图片保存或转发 */
+const IN_APP = /MicroMessenger|QQ\/|WeiBo|DingTalk|Lark|Feishu/i.test(navigator.userAgent);
+const blobToDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(null); r.readAsDataURL(b); });
 function canvasToBlob(cv) {
   lastExportError = null;
   return new Promise((res) => {
@@ -1974,7 +1980,8 @@ async function openResult() {
     if (resultURL) URL.revokeObjectURL(resultURL);
     resultURL = URL.createObjectURL(resultBlob);
     showResultMode('image');
-    $('resultImg').src = resultURL;
+    // 内置浏览器长按 blob: 图片常常无法保存，换成 data URL
+    $('resultImg').src = (IN_APP && await blobToDataURL(resultBlob)) || resultURL;
     openModal('resultModal');
   } catch (e) {
     console.error(e);
@@ -1987,7 +1994,9 @@ function showResultMode(mode) {
   $('resultTitle').textContent = img ? t('resImg') : t('resTxt');
   $('resultImg').style.display = img ? '' : 'none';
   $('resultTextWrap').style.display = img ? 'none' : '';
-  document.querySelectorAll('#resultModal .img-only').forEach((b) => { b.style.display = img ? '' : 'none'; });
+  document.querySelectorAll('#resultModal .img-only').forEach((b) => { b.style.display = img && !IN_APP ? '' : 'none'; });
+  $('resultImgHint').style.display = img && IN_APP ? '' : 'none';
+  $('resultImgHint').textContent = t('inAppHint');
 }
 /* 生成结果图失败：自动复制结果文字，并在弹窗里显示文字版，复制不了也能手动复制 */
 async function resultFallback(reason) {
