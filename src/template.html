@@ -1871,7 +1871,7 @@ async function drawResult(maxScale = 2) {
   const taskW = colW - PAD * 2 - 28;
   const taskH = (lines) => 14 + 18 + 12 + lines.length * LH + 8;
   // 技能图标排在武器名下方一行；名称两行时卡片相应加高
-  const AB_D = 48, AB_G = 10, nameW = colW - (PAD + 6 + ICON + 20) - PAD;
+  const AB_D = 58, AB_G = 10, nameW = colW - (PAD + 6 + ICON + 20) - PAD;
   const measured = players.map((p) => {
     const lines = wrap(ctx, taskShow(p.task), taskW);
     ctx.font = `900 34px ${FONT}`;
