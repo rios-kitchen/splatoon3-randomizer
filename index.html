@@ -332,7 +332,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   .pc-task{font-size:11.5px;line-height:1.45}
   .pc-task::before{display:none}
   .tag{font-size:9.5px;line-height:14px;padding:0 4px;margin-left:0}
-  .top nav a{padding:6px 6px;font-size:12.5px}
+  .top nav a{padding:6px 4px;font-size:12px;white-space:nowrap}
   .icon-btn.theme-btn{margin-left:0;width:30px;height:30px}
   .brand b{display:none}
   .bp-label{width:58px}
@@ -358,7 +358,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
 <div class="ink-side l" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div><div class="ink-side r" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i></div>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="#draw"><span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#squid"/></svg></span><b data-i18n="title">斯普拉遁3 随机武器和任务</b></a>
-  <nav><a href="#draw" data-i18n="nav_draw">抽签</a><a href="#weapons" data-i18n="nav_weapons">武器池</a><a href="#stagesSec" data-i18n="nav_stages">地图</a><a href="#tasks" data-i18n="nav_tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button><div class="lang"><button class="icon-btn theme-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleLangMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="langMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M11.6 22.4L16.6 10l5 12.4M13.4 18.3h6.4" stroke="#000" stroke-width="5"/></mask></defs><g transform="translate(12 12) scale(.87) translate(-12 -12)" style="stroke-width:2.07"><path mask="url(#langMask)" d="M7.4 1.7l1.3 2M2.4 5.4h11.6M11.2 5.4c-1 4.7-4 8.5-8.6 10.9M5.4 5.4c1.4 4.9 4.6 8.9 9.6 11.3"/><path d="M11.6 22.4L16.6 10l5 12.4M13.4 18.3h6.4"/></g></svg></button><div class="lang-menu" id="langMenu" role="menu"></div></div></nav>
+  <nav><a href="#draw" data-i18n="nav_draw">抽签</a><a href="#weapons" data-i18n="nav_weapons">武器池</a><a href="#stagesSec" data-i18n="nav_stages">地图</a><a href="#abSec" data-i18n="nav_ab">技能库</a><a href="#tasks" data-i18n="nav_tasks">任务库</a><button class="icon-btn theme-btn" id="themeBtn" type="button" onclick="toggleTheme()"></button><div class="lang"><button class="icon-btn theme-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleLangMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="langMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M11.6 22.4L16.6 10l5 12.4M13.4 18.3h6.4" stroke="#000" stroke-width="5"/></mask></defs><g transform="translate(12 12) scale(.87) translate(-12 -12)" style="stroke-width:2.07"><path mask="url(#langMask)" d="M7.4 1.7l1.3 2M2.4 5.4h11.6M11.2 5.4c-1 4.7-4 8.5-8.6 10.9M5.4 5.4c1.4 4.9 4.6 8.9 9.6 11.3"/><path d="M11.6 22.4L16.6 10l5 12.4M13.4 18.3h6.4"/></g></svg></button><div class="lang-menu" id="langMenu" role="menu"></div></div></nav>
 </div></header>
 
 <main class="wrap">
@@ -721,7 +721,7 @@ const LANGS = [['zh', '简体中文', 'zh-CN'], ['en', 'English', 'en'], ['ja', 
 const STR = {
   title: ['斯普拉遁3 随机武器和任务', 'Splatoon 3 Random Weapons & Tasks', 'スプラトゥーン3 ランダムブキ＆お題'],
   h1: ['随机武器、任务、地图', 'Random weapons, tasks & stages', 'ランダムブキ・お題・ステージ'],
-  nav_draw: ['抽签', 'Draw', '抽選'], nav_weapons: ['武器池', 'Weapons', 'ブキ'], nav_stages: ['地图', 'Stages', 'ステージ'], nav_tasks: ['任务库', 'Tasks', 'お題'],
+  nav_draw: ['抽签', 'Draw', '抽選'], nav_weapons: ['武器池', 'Weapons', 'ブキ'], nav_stages: ['地图', 'Stages', 'ステージ'], nav_ab: ['技能库', 'Abilities', 'ギアパワー'], nav_tasks: ['任务库', 'Tasks', 'お題'],
   players: ['人数', 'Players', '人数'], nP: ['{n} 人', '{n} players', '{n}人'],
   pool: ['武器池', 'Weapon pool', 'ブキの範囲'], mirror: ['对位镜像', 'Mirror', 'ミラー'],
   sameW: ['武器相同', 'Same weapon', '同じブキ'], sameT: ['任务相同', 'Same task', '同じお題'],
@@ -2220,9 +2220,9 @@ fillMissingAb(); savePlayers();
 applyStatic(); renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch(); renderStagePools(); renderAbPool(); renderAbOpt();
 randomizeSideInk();
 // 右上角跳到武器池 / 任务库时自动展开
-document.querySelectorAll('.top nav a[href="#weapons"], .top nav a[href="#stagesSec"], .top nav a[href="#tasks"]').forEach((a) =>
+document.querySelectorAll('.top nav a[href="#weapons"], .top nav a[href="#stagesSec"], .top nav a[href="#abSec"], .top nav a[href="#tasks"]').forEach((a) =>
   a.addEventListener('click', () => toggleFold(a.getAttribute('href').slice(1), true)));
-if (['#weapons', '#stagesSec', '#tasks'].includes(location.hash)) { toggleFold(location.hash.slice(1), true); setTimeout(() => $(location.hash.slice(1)).scrollIntoView(), 0); }
+if (['#weapons', '#stagesSec', '#abSec', '#tasks'].includes(location.hash)) { toggleFold(location.hash.slice(1), true); setTimeout(() => $(location.hash.slice(1)).scrollIntoView(), 0); }
 </script>
 </body>
 </html>
