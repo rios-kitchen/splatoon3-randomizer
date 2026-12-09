@@ -1,0 +1,213 @@
+{
+ "_note": "装备主技能。slot：any = 帽子/衣服/鞋子都能出现；head / body / shoes = 该部位独有。名称取自 Leanny/splat3 游戏文本，图标取自 Inkipedia。",
+ "abilities": [
+  {
+   "key": "MainInk_Save",
+   "slot": "any",
+   "zh": "提升墨汁效率（主要武器）",
+   "en": "Ink Saver (Main)",
+   "ja": "インク効率アップ(メイン)",
+   "file": "MainInk_Save.webp"
+  },
+  {
+   "key": "SubInk_Save",
+   "slot": "any",
+   "zh": "提升墨汁效率（次要武器）",
+   "en": "Ink Saver (Sub)",
+   "ja": "インク効率アップ(サブ)",
+   "file": "SubInk_Save.webp"
+  },
+  {
+   "key": "InkRecovery_Up",
+   "slot": "any",
+   "zh": "提升墨汁回复力",
+   "en": "Ink Recovery Up",
+   "ja": "インク回復力アップ",
+   "file": "InkRecovery_Up.webp"
+  },
+  {
+   "key": "HumanMove_Up",
+   "slot": "any",
+   "zh": "提升人类移动速度",
+   "en": "Run Speed Up",
+   "ja": "ヒト移動速度アップ",
+   "file": "HumanMove_Up.webp"
+  },
+  {
+   "key": "SquidMove_Up",
+   "slot": "any",
+   "zh": "提升鱿鱼冲刺速度",
+   "en": "Swim Speed Up",
+   "ja": "イカダッシュ速度アップ",
+   "file": "SquidMove_Up.webp"
+  },
+  {
+   "key": "SpecialIncrease_Up",
+   "slot": "any",
+   "zh": "提升特殊武器增加量",
+   "en": "Special Charge Up",
+   "ja": "スペシャル増加量アップ",
+   "file": "SpecialIncrease_Up.webp"
+  },
+  {
+   "key": "RespawnSpecialGauge_Save",
+   "slot": "any",
+   "zh": "降低特殊武器减少量",
+   "en": "Special Saver",
+   "ja": "スペシャル減少量ダウン",
+   "file": "RespawnSpecialGauge_Save.webp"
+  },
+  {
+   "key": "SpecialSpec_Up",
+   "slot": "any",
+   "zh": "提升特殊武器性能",
+   "en": "Special Power Up",
+   "ja": "スペシャル性能アップ",
+   "file": "SpecialSpec_Up.webp"
+  },
+  {
+   "key": "RespawnTime_Save",
+   "slot": "any",
+   "zh": "缩短复活时间",
+   "en": "Quick Respawn",
+   "ja": "復活時間短縮",
+   "file": "RespawnTime_Save.webp"
+  },
+  {
+   "key": "JumpTime_Save",
+   "slot": "any",
+   "zh": "缩短超级跳跃时间",
+   "en": "Quick Super Jump",
+   "ja": "スーパージャンプ時間短縮",
+   "file": "JumpTime_Save.webp"
+  },
+  {
+   "key": "SubSpec_Up",
+   "slot": "any",
+   "zh": "提升次要武器性能",
+   "en": "Sub Power Up",
+   "ja": "サブ性能アップ",
+   "file": "SubSpec_Up.webp"
+  },
+  {
+   "key": "OpInkEffect_Reduction",
+   "slot": "any",
+   "zh": "减轻对手墨汁影响",
+   "en": "Ink Resistance Up",
+   "ja": "相手インク影響軽減",
+   "file": "OpInkEffect_Reduction.webp"
+  },
+  {
+   "key": "SubEffect_Reduction",
+   "slot": "any",
+   "zh": "减轻次要武器影响",
+   "en": "Sub Resistance Up",
+   "ja": "サブ影響軽減",
+   "file": "SubEffect_Reduction.webp"
+  },
+  {
+   "key": "Action_Up",
+   "slot": "any",
+   "zh": "行动强化",
+   "en": "Intensify Action",
+   "ja": "アクション強化",
+   "file": "Action_Up.webp"
+  },
+  {
+   "key": "StartAllUp",
+   "slot": "head",
+   "zh": "最初冲刺",
+   "en": "Opening Gambit",
+   "ja": "スタートダッシュ",
+   "file": "StartAllUp.webp"
+  },
+  {
+   "key": "EndAllUp",
+   "slot": "head",
+   "zh": "最后冲刺",
+   "en": "Last-Ditch Effort",
+   "ja": "ラストスパート",
+   "file": "EndAllUp.webp"
+  },
+  {
+   "key": "MinorityUp",
+   "slot": "head",
+   "zh": "逆境强化",
+   "en": "Tenacity",
+   "ja": "逆境強化",
+   "file": "MinorityUp.webp"
+  },
+  {
+   "key": "ComeBack",
+   "slot": "head",
+   "zh": "回归",
+   "en": "Comeback",
+   "ja": "カムバック",
+   "file": "ComeBack.webp"
+  },
+  {
+   "key": "SquidMoveSpatter_Reduction",
+   "slot": "body",
+   "zh": "鱿鱼忍者",
+   "en": "Ninja Squid",
+   "ja": "イカニンジャ",
+   "file": "SquidMoveSpatter_Reduction.webp"
+  },
+  {
+   "key": "DeathMarking",
+   "slot": "body",
+   "zh": "复仇",
+   "en": "Haunt",
+   "ja": "リベンジ",
+   "file": "DeathMarking.webp"
+  },
+  {
+   "key": "ThermalInk",
+   "slot": "body",
+   "zh": "热力墨汁",
+   "en": "Thermal Ink",
+   "ja": "サーマルインク",
+   "file": "ThermalInk.webp"
+  },
+  {
+   "key": "Exorcist",
+   "slot": "body",
+   "zh": "提升复活惩罚",
+   "en": "Respawn Punisher",
+   "ja": "復活ペナルティアップ",
+   "file": "Exorcist.webp"
+  },
+  {
+   "key": "ExSkillDouble",
+   "slot": "body",
+   "zh": "追加装备能力增倍",
+   "en": "Ability Doubler",
+   "ja": "追加ギアパワー倍化",
+   "file": "ExSkillDouble.webp"
+  },
+  {
+   "key": "SuperJumpSign_Hide",
+   "slot": "shoes",
+   "zh": "隐身跳跃",
+   "en": "Stealth Jump",
+   "ja": "ステルスジャンプ",
+   "file": "SuperJumpSign_Hide.webp"
+  },
+  {
+   "key": "ObjectEffect_Up",
+   "slot": "shoes",
+   "zh": "提升对物体攻击力",
+   "en": "Object Shredder",
+   "ja": "対物攻撃力アップ",
+   "file": "ObjectEffect_Up.webp"
+  },
+  {
+   "key": "SomersaultLanding",
+   "slot": "shoes",
+   "zh": "受身术",
+   "en": "Drop Roller",
+   "ja": "受け身術",
+   "file": "SomersaultLanding.webp"
+  }
+ ]
+}

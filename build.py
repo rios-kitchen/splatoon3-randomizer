@@ -167,6 +167,9 @@ stages_js = [{'zh': s['zh'], 'en': s['en'], 'ja': NAMES['stages'][s['zh']]['ja']
 modes_js = [{'key': m['key'], 'zh': m['zh'], 'en': NAMES['modes'][m['zh']]['en'], 'ja': NAMES['modes'][m['zh']]['ja'], 'url': _b64(os.path.join(SRC, 'modes', m['file']))} for m in sm['modes']]
 html = html.replace('/*__STAGES__*/[]', dump(stages_js))
 html = html.replace('/*__MODES__*/[]', dump(modes_js))
+# 装备主技能：图标在 src/abilities/（Inkipedia），名称和可出现的部位见 src/abilities.json
+abil_js = [{'k': a['key'], 's': a['slot'], 'zh': a['zh'], 'en': a['en'], 'ja': a['ja'], 'url': _b64(os.path.join(SRC, 'abilities', a['file']))} for a in json.loads(read('abilities.json'))['abilities']]
+html = html.replace('/*__ABILITIES__*/[]', dump(abil_js))
 html = html.replace('/*__DOODLE__*/[]', dump(gen_ink.DOODLE))
 with io.open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8') as f:
     f.write(html)

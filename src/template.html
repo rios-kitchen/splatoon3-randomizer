@@ -239,6 +239,18 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
 .mcard img{width:40px;height:40px;object-fit:contain;flex:none}
+/* 装备技能：圆形深色底 + 图标（和游戏里一样，深浅模式都用深色底） */
+.ab{display:block;flex:none;width:30px;height:30px;border-radius:50%;background-color:#1b1d22;background-position:center;background-size:88%;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.pc-ab{display:flex;gap:4px;flex:none;padding:0;margin:-3px 0 0;border:0;background:none;cursor:pointer;border-radius:999px}
+.pc-ab:hover .ab{box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* 宽屏：技能图标紧跟在武器名右边（左对齐），重抽按钮仍靠右 */
+.pc-wline .pc-wname{flex:0 1 auto}
+.pc-wline .pc-ab{margin-left:6px}
+.pc-wline>.icon-btn{margin-left:auto}
+.ab-h{margin:16px 0 0;font-size:13px;color:var(--muted);font-weight:600}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:8px}
+.acard .ab{width:40px;height:40px}
+.wcard.dim .ab{opacity:.4}
 .scard{flex-direction:column;align-items:stretch;padding:6px}
 .scard img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;display:block}
 .scard .wc-text{padding:2px 4px 0}
@@ -307,6 +319,11 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   .pc-main{grid-template-columns:38px 1fr;column-gap:6px;row-gap:3px}
   .pc-main .wicon{--s:38px;grid-row:auto;border-radius:7px}
   .pc-main .pc-tline{grid-column:1 / -1}
+  .pc-wline{flex-wrap:wrap}
+  .pc-wline .pc-wname{flex:1 1 calc(100% - 26px)}
+  .pc-wline .pc-ab{order:3;flex-basis:100%;margin:1px 0 0;gap:3px}
+  .pc-ab .ab{width:22px;height:22px}
+  .agrid{grid-template-columns:repeat(2,1fr)}
   .pc-wname{font-size:12.5px;line-height:1.3}
   .pc-task{font-size:11.5px;line-height:1.45}
   .pc-task::before{display:none}
@@ -364,12 +381,16 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
         <label class="switch"><span data-i18n="drawMap">抽地图</span><input type="checkbox" id="mapOn" onchange="setMatchOpt('map',this.checked)"></label>
         <label class="switch"><span data-i18n="drawMode">抽模式</span><input type="checkbox" id="modeOn" onchange="setMatchOpt('mode',this.checked)"></label>
       </div>
+      <div class="field"><span data-i18n="abF">装备技能</span>
+        <label class="switch"><span data-i18n="drawAb">抽技能</span><input type="checkbox" id="abOn" onchange="setAbOn(this.checked)"></label>
+      </div>
     </div>
     <p class="hint" id="mirrorHint" style="display:none"></p>
     <div class="btns">
       <button class="btn primary" type="button" onclick="rerollAll()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="15.5" cy="8.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="8.5" cy="15.5" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/></svg><span data-i18n="rerollAll">全部重抽</span></button>
       <button class="btn" type="button" onclick="rerollKind('w')" data-i18n="onlyW">只换武器</button>
       <button class="btn" type="button" onclick="rerollKind('t')" data-i18n="onlyT">只换任务</button>
+      <button class="btn" type="button" id="onlyABtn" onclick="rerollKind('a')" data-i18n="onlyA">只换技能</button>
       <button class="btn accent" type="button" onclick="openResult()" data-i18n="copyRes">复制抽取结果</button>
       <button class="btn ghost" type="button" onclick="clearCards()" data-i18n="clear">清空</button>
     </div>
@@ -451,6 +472,21 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
       <button class="btn sm ghost" type="button" onclick="poolAll('map', false)" data-i18n="selNone">全不选</button>
     </div>
     <div class="sgrid" id="stageGrid"></div>
+  </div>
+</section>
+
+<!-- ============ 技能库 ============ -->
+<section id="abSec" class="fold closed">
+  <div class="sec-head">
+    <div><h2 class="fold-title" onclick="toggleFold('abSec')"><span data-i18n="secAb">技能库</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2><p class="sub" data-i18n="secAbSub">勾选参与随机抽取的装备主技能。每人抽 3 个：帽子、衣服、鞋子的主技能各一个，专属技能只会出现在对应部位。</p></div>
+  </div>
+  <div class="panel">
+    <div class="bulk" style="margin-top:0">
+      <span class="count" id="abCount"></span>
+      <button class="btn sm" type="button" onclick="abAll(true)" data-i18n="selAll">全选</button>
+      <button class="btn sm ghost" type="button" onclick="abAll(false)" data-i18n="selNone">全不选</button>
+    </div>
+    <div id="abGroups"></div>
   </div>
 </section>
 
@@ -556,6 +592,12 @@ const taskCatName = (c) => c < 0 ? t('customTasks') : (TASK_CATS[c][LANG] || TAS
 /* 地图和模式（图片来自 Inkipedia）：{zh, en, url} / {key, zh, url} */
 const STAGES = /*__STAGES__*/[];
 const MODES = /*__MODES__*/[];
+/* 装备主技能 {k, s, zh, en, ja, url}：s = any（帽子、衣服、鞋子都可能出现）/ head / body / shoes（该部位独有） */
+const ABILITIES = /*__ABILITIES__*/[];
+const AB = ABILITIES.reduce((o, a) => { o[a.k] = a; return o; }, {});
+const SLOTS = ['head', 'body', 'shoes'];
+const abFits = (a, slot) => a.s === 'any' || a.s === slot;
+const AB_DEFAULT_OFF = ['ExSkillDouble'];   // 追加装备能力增倍只出现在祭典 T 恤上，默认不抽
 /* 贴纸风格武器雪碧图、结果图用的涂鸦纹理（由 build.py 注入） */
 const SPRITE_DATA = "__SPRITE__";
 /* 高清武器图的数据有 2MB 多，超过浏览器对单个 CSS 值的长度上限，直接塞进 CSS 变量会被丢弃。
@@ -615,6 +657,11 @@ const STR = {
   players: ['人数', 'Players', '人数'], nP: ['{n} 人', '{n} players', '{n}人'],
   pool: ['武器池', 'Weapon pool', 'ブキの範囲'], mirror: ['对位镜像', 'Mirror', 'ミラー'],
   sameW: ['武器相同', 'Same weapon', '同じブキ'], sameT: ['任务相同', 'Same task', '同じお題'],
+  abF: ['装备技能', 'Abilities', 'ギアパワー'], drawAb: ['抽技能', 'Abilities', 'ギアパワー'], onlyA: ['只换技能', 'Abilities only', 'ギアパワーだけ'],
+  rerollA: ['重抽技能', 'Reroll abilities', 'ギアパワーを引き直す'], abil: ['技能', 'Abilities', 'ギアパワー'],
+  slot_head: ['帽子', 'Headgear', 'アタマ'], slot_body: ['衣服', 'Clothing', 'フク'], slot_shoes: ['鞋子', 'Shoes', 'クツ'],
+  secAb: ['技能库', 'Abilities', 'ギアパワー'], secAbSub: ['勾选参与随机抽取的装备主技能。每人抽 3 个：帽子、衣服、鞋子的主技能各一个，专属技能只会出现在对应部位。', 'Choose which main abilities can be drawn. Each player gets 3: one main ability each for headgear, clothing and shoes. Gear-exclusive abilities only appear on their own gear.', '抽選に使うメインギアパワーを選びます。1人3つ：アタマ・フク・クツのメインギアパワーを1つずつ。専用ギアパワーはその部位にだけ出ます。'],
+  abG_any: ['通用（任意部位）', 'Any gear', '共通（どの部位でも）'], abG_head: ['帽子专属', 'Headgear only', 'アタマ専用'], abG_body: ['衣服专属', 'Clothing only', 'フク専用'], abG_shoes: ['鞋子专属', 'Shoes only', 'クツ専用'],
   mm: ['地图 / 模式', 'Stage / mode', 'ステージ / ルール'], drawMap: ['抽地图', 'Stage', 'ステージ'], drawMode: ['抽模式', 'Mode', 'ルール'],
   rerollAll: ['全部重抽', 'Reroll all', '全部引き直す'], onlyW: ['只换武器', 'Weapons only', 'ブキだけ'], onlyT: ['只换任务', 'Tasks only', 'お題だけ'],
   copyRes: ['复制抽取结果', 'Copy results', '結果をコピー'], clear: ['清空', 'Clear', 'クリア'],
@@ -731,7 +778,7 @@ const nm = (o) => (LANG === 'zh' ? (o.zh || o.n) : (o[LANG] || o.zh || o.n));
 const wn = (id) => nm(W(id));
 const catName = (i) => nm(CATS[i]);
 /* 地图 / 模式的副标题：中文、日文界面显示英文名，英文界面不显示 */
-const subName = (o) => (LANG === 'en' ? '' : o.en || '');
+const subName = (o) => (LANG === 'ja' ? o.en || '' : '');   // 日文界面在地图、模式、技能名下附英文；中文和英文界面不显示
 /* 任务：默认任务按语言显示译文；自己添加的任务原样显示。内部仍用中文原文作为 ID */
 const taskShow = (s) => { if (LANG === 'zh') return s; const tr = TASK_I18N[s]; return tr ? tr[LANG === 'en' ? 0 : 1] : s; };
 const taskKey = (s) => { if (LANG === 'zh') return s; const i = LANG === 'en' ? 0 : 1; for (const zh in TASK_I18N) if (TASK_I18N[zh][i] === s) return zh; return s; };
@@ -752,7 +799,7 @@ function toggleLangMenu(open) {
 }
 function setLang(l) {
   LANG = l; store.set('lang', l); toggleLangMenu(false);
-  applyStatic(); renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch(); renderStagePools();
+  applyStatic(); renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch(); renderStagePools(); renderAbPool();
   if ($('adminModal').classList.contains('show')) openAdmin();
   if ($('resultModal').classList.contains('show')) closeModal('resultModal');
 }
@@ -815,6 +862,9 @@ const cfg = (() => {
     custom: Array.isArray(d.custom) ? [...new Set(d.custom.filter(okId))] : DEFAULT_POOL.slice(),
     mirror: {w: !!(d.mirror && d.mirror.w), t: !!(d.mirror && d.mirror.t)},
     mapOn: !!d.mapOn, modeOn: !!d.modeOn,
+    // 装备技能：每人抽帽子、衣服、鞋子的主技能各一个；abPool = 参与抽取的技能
+    abOn: d.abOn === undefined ? true : !!d.abOn,
+    abPool: Array.isArray(d.abPool) ? [...new Set(d.abPool.filter((k) => typeof k === 'string' && own(AB, k)))] : ABILITIES.map((a) => a.k).filter((k) => !AB_DEFAULT_OFF.includes(k)),
     // 地图 / 模式的抽取范围（下标列表），默认全部
     mapPool: Array.isArray(d.mapPool) ? [...new Set(d.mapPool.filter((v) => Number.isInteger(v) && v >= 0 && v < STAGES.length))] : STAGES.map((_, i) => i),
     modePool: Array.isArray(d.modePool) ? [...new Set(d.modePool.filter((v) => Number.isInteger(v) && v >= 0 && v < MODES.length))] : MODES.map((_, i) => i),
@@ -843,11 +893,12 @@ const cfg = (() => {
 })();
 pruneBPTasks();
 
+const validAb = (a) => (Array.isArray(a) && a.length === 3 && a.every((k, j) => typeof k === 'string' && own(AB, k) && abFits(AB[k], SLOTS[j])) ? a.slice() : null);
 let players = (() => {
   const ps = store.get('players', null);
   if (!Array.isArray(ps) || ps.length !== cfg.count) return [];
   const ok = ps.every((p) => p && Number.isInteger(p.weapon) && p.weapon >= 1 && p.weapon <= WEAPONS.length && typeof p.task === 'string');
-  return ok ? ps.map((p) => ({weapon: p.weapon, task: renTask(p.task), locked: !!p.locked, wPick: ['A', 'B'].includes(p.wPick) ? p.wPick : false, tPick: ['A', 'B'].includes(p.tPick) ? p.tPick : false, ink: validInk(p.ink) ? p.ink : randInk()})) : [];
+  return ok ? ps.map((p) => ({weapon: p.weapon, task: renTask(p.task), locked: !!p.locked, wPick: ['A', 'B'].includes(p.wPick) ? p.wPick : false, tPick: ['A', 'B'].includes(p.tPick) ? p.tPick : false, ink: validInk(p.ink) ? p.ink : randInk(), ab: validAb(p.ab)})) : [];
 })();
 
 /* 本局地图和模式（两队共用）：map / mode 为下标；mapSrc / modeSrc 为指定它的队伍（随机则为 false） */
@@ -1154,7 +1205,7 @@ function pickToggle(v) {
 }
 
 /* ================= 抽签 ================= */
-function newPlayer() { return {weapon: null, task: null, locked: false, wPick: false, tPick: false, ink: randInk()}; }
+function newPlayer() { return {weapon: null, task: null, locked: false, wPick: false, tPick: false, ink: randInk(), ab: null}; }
 function ensurePlayers() {
   cfg.count = +$('playerSelect').value;
   if (players.length !== cfg.count) players = Array.from({length: cfg.count}, newPlayer);
@@ -1263,18 +1314,42 @@ function canDrawTasks() {
   if (!TASKS.length) { toast(t('emptyTasks')); return false; }
   return true;
 }
+/* 装备技能：帽子、衣服、鞋子各抽一个主技能（专属技能只在对应部位出现），同一人尽量不重复 */
+function drawAbilities(p) {
+  const pool = new Set(cfg.abPool), used = new Set();
+  p.ab = SLOTS.map((slot) => {
+    let cand = ABILITIES.filter((a) => abFits(a, slot) && pool.has(a.k));
+    if (!cand.length) cand = ABILITIES.filter((a) => abFits(a, slot) && !AB_DEFAULT_OFF.includes(a.k));
+    const fresh = cand.filter((a) => !used.has(a.k));
+    const k = pickOne(fresh.length ? fresh : cand).k;
+    used.add(k); return k;
+  });
+}
+const fillMissingAb = () => { if (cfg.abOn) players.forEach((p) => { if (!p.ab) drawAbilities(p); }); };
+function setAbOn(on) {
+  cfg.abOn = on; saveCfg();
+  fillMissingAb(); renderAbOpt(); renderPlayers(); savePlayers();
+}
+function renderAbOpt() { $('abOn').checked = cfg.abOn; $('onlyABtn').style.display = cfg.abOn ? '' : 'none'; }
 function rerollAll() {
   if (!canDrawWeapons() || !canDrawTasks()) return;
   ensurePlayers();
   const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
   if (!idxs.length) { toast(t('allLocked')); return; }
   report([['w', assign('w', idxs)], ['t', assign('t', idxs)]]);
-  idxs.forEach((i) => { players[i].ink = randInk(); });
+  idxs.forEach((i) => { players[i].ink = randInk(); if (cfg.abOn) drawAbilities(players[i]); });
+  fillMissingAb();
   drawMatch(['map', 'mode']);
   renderPlayers(); savePlayers();
 }
 function rerollKind(kind) {
   if (!players.length) { rerollAll(); return; }
+  if (kind === 'a') {
+    const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
+    if (!idxs.length) { toast(t('allLocked')); return; }
+    idxs.forEach((i) => drawAbilities(players[i]));
+    renderPlayers(); savePlayers(); return;
+  }
   if (kind === 'w' ? !canDrawWeapons() : !canDrawTasks()) return;
   const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
   if (!idxs.length) { toast(t('allLocked')); return; }
@@ -1284,6 +1359,7 @@ function rerollKind(kind) {
 }
 function rerollOne(i, kind) {
   if (!players[i]) return;
+  if (kind === 'a') { drawAbilities(players[i]); renderPlayers(); savePlayers(); return; }
   if (kind === 'w' ? !canDrawWeapons() : !canDrawTasks()) return;
   const n = players.length;
   const key = kind === 'w' ? 'weapon' : 'task';
@@ -1305,6 +1381,7 @@ function resetSingle(i) {
   if (!players[i]) return;
   players[i].locked = false;
   rerollOne(i, 'w'); rerollOne(i, 't');
+  if (cfg.abOn) rerollOne(i, 'a');
 }
 const mirrorOn = () => cfg.mirror.w || cfg.mirror.t;
 const mirrorText = () => [cfg.mirror.w && t('Wht_w'), cfg.mirror.t && t('Wht_t')].filter(Boolean).join(' + ');
@@ -1365,6 +1442,27 @@ function renderStagePools() {
   $('modeCount').textContent = t('selN', {n: cfg.modePool.length, lim: MODES.length});
   $('mapCount').textContent = t('selN', {n: cfg.mapPool.length, lim: STAGES.length});
 }
+function toggleAb(k) {
+  const s = new Set(cfg.abPool); s.has(k) ? s.delete(k) : s.add(k);
+  cfg.abPool = ABILITIES.map((a) => a.k).filter((x) => s.has(x)); saveCfg(); renderAbPool();
+}
+function abAll(on) { cfg.abPool = on ? ABILITIES.map((a) => a.k) : []; saveCfg(); renderAbPool(); }
+function renderAbPool() {
+  const card = (a) => {
+    const on = cfg.abPool.includes(a.k);
+    return `<label class="wcard acard ${on ? 'on' : 'dim'}" title="${esc(nm(a))}">
+      <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleAb('${a.k}')">
+      <i class="ab ab-${a.k}"></i>
+      <div class="wc-text"><div class="wc-name">${esc(nm(a))}</div>${subName(a) ? `<span class="wc-index">${esc(subName(a))}</span>` : ''}</div>
+      <span class="check">✓</span>
+    </label>`;
+  };
+  $('abGroups').innerHTML = ['any', ...SLOTS].map((s) => `<h3 class="ab-h">${t('abG_' + s)}</h3><div class="agrid">${ABILITIES.filter((a) => a.s === s).map(card).join('')}</div>`).join('');
+  $('abCount').textContent = t('selN', {n: cfg.abPool.length, lim: ABILITIES.length});
+}
+/* 技能图标：每个技能一条 CSS 规则，卡片里只用 class，避免重复嵌入图片 */
+(() => { const st = document.createElement('style'); st.textContent = ABILITIES.map((a) => `.ab-${a.k}{background-image:url("${a.url}")}`).join('\n'); document.head.appendChild(st); })();
+const abHTML = (p, i) => (cfg.abOn && p.ab ? `<button class="pc-ab" type="button" title="${t('rerollA')}" onclick="rerollOne(${i},'a')">${p.ab.map((k, j) => `<i class="ab ab-${k}" role="img" aria-label="${esc(t('slot_' + SLOTS[j]) + t('colon') + nm(AB[k]))}" title="${esc(t('slot_' + SLOTS[j]) + t('colon') + nm(AB[k]))}"></i>`).join('')}</button>` : '');
 function setMatchOpt(kind, on) {
   cfg[kind + 'On'] = on; saveCfg();
   if (players.length) drawMatch([kind]); else renderMatch();
@@ -1448,7 +1546,7 @@ function playerCard(p, i) {
     </div>
     <div class="pc-main">
       ${iconHTML(p.weapon)}
-      <div class="pc-line"><div class="pc-wname">${esc(nm(w))}${p.wPick ? ` <span class="tag pick">${pickTag(p.wPick, T)}</span>` : ''}</div>
+      <div class="pc-line pc-wline"><div class="pc-wname">${esc(nm(w))}${p.wPick ? ` <span class="tag pick">${pickTag(p.wPick, T)}</span>` : ''}</div>${abHTML(p, i)}
         <button class="icon-btn" type="button" title="${t('rerollW')}" onclick="rerollOne(${i},'w')">↻</button></div>
       <div class="pc-line pc-tline"><p class="pc-task" data-tl="${t('Wht_t')}">${esc(taskShow(p.task))}${p.tPick ? ` <span class="tag pick">${pickTag(p.tPick, T)}</span>` : ''}</p>
         <button class="icon-btn" type="button" title="${t('rerollT')}" onclick="rerollOne(${i},'t')">↻</button></div>
@@ -1739,9 +1837,15 @@ async function drawResult(maxScale = 2) {
   ctx.font = `500 25px ${FONT}`;
   const taskW = colW - PAD * 2 - 28;
   const taskH = (lines) => 14 + 18 + 12 + lines.length * LH + 8;
+  // 技能图标排在武器名下方一行；名称两行时卡片相应加高
+  const AB_D = 48, AB_G = 10, nameW = colW - (PAD + 6 + ICON + 20) - PAD;
   const measured = players.map((p) => {
     const lines = wrap(ctx, taskShow(p.task), taskW);
-    return {lines, h: PAD + 30 + 14 + ICON + 16 + taskH(lines) + PAD};
+    ctx.font = `900 34px ${FONT}`;
+    const nl = Math.min(2, wrap(ctx, nm(W(p.weapon)), nameW).length);
+    ctx.font = `500 25px ${FONT}`;
+    const extra = cfg.abOn && p.ab ? Math.max(0, 92 + (nl - 1) * 38 + 16 + AB_D - ICON) : 0;
+    return {lines, nl, extra, h: PAD + 30 + 14 + ICON + extra + 16 + taskH(lines) + PAD};
   });
   const cols = {A: [], B: []};
   players.forEach((_, i) => cols[teamOf(i, n)].push(i));
@@ -1753,6 +1857,15 @@ async function drawResult(maxScale = 2) {
   const HEADER = 150 + MATCH_H;
   const loadImg = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
   const [mapImg, modeImg] = await Promise.all([showMap ? loadImg(STAGES[match.map].url) : null, showMode ? loadImg(MODES[match.mode].url) : null]);
+  const abKeys = cfg.abOn ? [...new Set(players.flatMap((p) => p.ab || []))] : [];
+  const abImg = {}; (await Promise.all(abKeys.map((k) => loadImg(AB[k].url)))).forEach((im, j) => { abImg[abKeys[j]] = im; });
+  // 技能图标：深色圆底 + 图标；x 为第一个圆的左边，cy 为圆心高度
+  const drawAbs = (ab, x, cy, D, G) => ab.forEach((k, j) => {
+    const cx = x + D / 2 + j * (D + G);
+    ctx.fillStyle = '#1b1d22'; ctx.beginPath(); ctx.arc(cx, cy, D / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, D / 2 - .75, 0, Math.PI * 2); ctx.stroke();
+    const im = abImg[k]; if (im) { const s = D * .88; ctx.drawImage(im, cx - s / 2, cy - s / 2, s, s); }
+  });
   ctx.font = `400 20px ${FONT}`;
   const bpLines = bpSummary().flatMap((l) => wrap(ctx, l, Wd - M * 2 - 44));
   const BP_H = bpLines.length ? 22 + 30 + bpLines.length * 30 + 22 + 16 : 0;
@@ -1855,7 +1968,8 @@ async function drawResult(maxScale = 2) {
       ctx.fillStyle = C.text; ctx.font = `900 34px ${FONT}`;
       const wl = wrap(ctx, nm(w), colW - (tx - x) - PAD);
       wl.slice(0, 2).forEach((l, j) => ctx.fillText(l, tx, cy + 92 + j * 38));
-      cy += ICON + 16;
+      if (cfg.abOn && p.ab) drawAbs(p.ab, tx, cy + 92 + (m.nl - 1) * 38 + 16 + AB_D / 2, AB_D, AB_G);
+      cy += ICON + m.extra + 16;
       const th = taskH(m.lines);
       ctx.fillStyle = C.taskBg; rr(ctx, lx, cy, colW - (lx - x) - PAD, th, 12); ctx.fill();
       ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText(t('resTask'), lx + 14, cy + 14 + 18);
@@ -1967,7 +2081,9 @@ function resultText() {
     out.push('', t('bracket', {x: tn(T)}));
     players.forEach((p, i) => {
       if (teamOf(i, n) !== T) return;
-      out.push(`P${i + 1}  ${t('Wht_w')}${C2}${wn(p.weapon)}${p.wPick ? P(pickTag(p.wPick, T)) : ''}`, `    ${t('Wht_t')}${C2}${taskShow(p.task)}${p.tPick ? P(pickTag(p.tPick, T)) : ''}`);
+      out.push(`P${i + 1}  ${t('Wht_w')}${C2}${wn(p.weapon)}${p.wPick ? P(pickTag(p.wPick, T)) : ''}`);
+      if (cfg.abOn && p.ab) out.push(`    ${t('abil')}${C2}${p.ab.map((k, j) => t('slot_' + SLOTS[j]) + ' ' + nm(AB[k])).join(' / ')}`);
+      out.push(`    ${t('Wht_t')}${C2}${taskShow(p.task)}${p.tPick ? P(pickTag(p.tPick, T)) : ''}`);
     });
   }
   const bp = bpSummary();
@@ -1996,7 +2112,8 @@ document.querySelectorAll('[data-lim]').forEach((el) => el.addEventListener('cha
 $('playerSelect').value = cfg.count;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ['pickerModal', 'resultModal', 'adminModal'].forEach(closeModal); toggleLangMenu(false); } });
 addEventListener('scroll', () => $('toTop').classList.toggle('show', scrollY > 500), {passive: true});
-applyStatic(); renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch(); renderStagePools();
+fillMissingAb(); savePlayers();
+applyStatic(); renderThemeBtn(); renderCats(); renderAll(); renderMirror(); renderTasks(); renderPlayers(); renderMatch(); renderStagePools(); renderAbPool(); renderAbOpt();
 randomizeSideInk();
 // 右上角跳到武器池 / 任务库时自动展开
 document.querySelectorAll('.top nav a[href="#weapons"], .top nav a[href="#stagesSec"], .top nav a[href="#tasks"]').forEach((a) =>
