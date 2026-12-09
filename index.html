@@ -241,9 +241,12 @@ input[type=number]{width:58px;padding:5px 6px;text-align:center}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
 .mcard img{width:40px;height:40px;object-fit:contain;flex:none}
 /* 装备技能：圆形深色底 + 图标（和游戏里一样，深浅模式都用深色底） */
-.ab{display:block;flex:none;width:30px;height:30px;border-radius:50%;background-color:#1b1d22;background-position:center;background-size:88%;background-repeat:no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.ab{display:block;flex:none;box-sizing:border-box;width:30px;height:30px;border-radius:50%;border:2px solid transparent;
+  /* 贴纸效果（和武器图一致）：图标 + 深色圆底 + 白色贴纸边 + 柔和投影 */
+  background:var(--ab) center/86% no-repeat padding-box,radial-gradient(circle at 50% 35%,#2b2e35,#15171b) padding-box,#fff border-box;
+  box-shadow:0 1px 1.5px rgba(0,0,0,.45),0 0 1px rgba(0,0,0,.3)}
 .pc-ab{display:flex;gap:4px;flex:none;padding:0;margin:-3px 0 0;border:0;background:none;cursor:pointer;border-radius:999px}
-.pc-ab:hover .ab{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pc-ab:hover .ab{filter:brightness(1.15)}
 /* 宽屏：技能图标紧跟在武器名右边（左对齐），重抽按钮仍靠右 */
 .pc-wline .pc-wname{flex:0 1 auto}
 .pc-wline .pc-ab{margin-left:6px}
@@ -323,7 +326,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
   .pc-wline{flex-wrap:wrap}
   .pc-wline .pc-wname{flex:1 1 calc(100% - 26px)}
   .pc-wline .pc-ab{order:3;flex-basis:100%;margin:1px 0 0;gap:3px}
-  .pc-ab .ab{width:22px;height:22px}
+  .pc-ab .ab{width:23px;height:23px;border-width:1.5px}
   .agrid{grid-template-columns:repeat(2,1fr)}
   .pc-wname{font-size:12.5px;line-height:1.3}
   .pc-task{font-size:11.5px;line-height:1.45}
@@ -384,6 +387,7 @@ footer{padding:36px 0 48px;color:var(--faint);font-size:12px;text-align:center}
       </div>
       <div class="field"><span data-i18n="abF">装备技能</span>
         <label class="switch"><span data-i18n="drawAb">抽技能</span><input type="checkbox" id="abOn" onchange="setAbOn(this.checked)"></label>
+        <label class="switch" id="abSameSw"><span data-i18n="abSame">三个相同</span><input type="checkbox" id="abSame" onchange="setAbSame(this.checked)"></label>
       </div>
     </div>
     <p class="hint" id="mirrorHint" style="display:none"></p>
@@ -766,6 +770,7 @@ const STR = {
   customTasks: ['自定义任务', 'Custom tasks', 'カスタムのお題'],
   tcountQ: ['{n} / {all} 条', '{n} / {all}', '{n} / {all}件'], tcount: ['共 {n} 条', '{n} tasks', '全{n}件'],
   kind_wb: ['禁用武器', 'Ban weapons', 'ブキをBan'], kind_wp: ['指定武器', 'Pick weapons', 'ブキをPick'], kind_tb: ['禁用任务', 'Ban tasks', 'お題をBan'], kind_tp: ['指定任务', 'Pick tasks', 'お題をPick'],
+  wht_a: ['技能', 'abilities', 'ギアパワー'], abSame: ['三个相同', 'All 3 same', '3つ同じ'],
   wht_w: ['武器', 'weapon', 'ブキ'], wht_t: ['任务', 'task', 'お題'], Wht_w: ['武器', 'Weapon', 'ブキ'], Wht_t: ['任务', 'Task', 'お題'],
   teamA: ['Alpha 队', 'Team Alpha', 'アルファチーム'], teamB: ['Bravo 队', 'Team Bravo', 'ブラボーチーム'], bothTeams: ['Alpha、Bravo 两队', 'both teams', '両チーム'],
   cfPick: ['已被 {t} Pick', 'Already picked by {t}', '{t}がPick済み'], cfBan: ['已被 {t} Ban', 'Already banned by {t}', '{t}がBan済み'], cfPickFor: ['已被 {t} Pick 给 {o}', 'Picked by {t} for {o}', '{t}が{o}にPick済み'],
@@ -927,7 +932,7 @@ const cfg = (() => {
     mirror: {w: !!(d.mirror && d.mirror.w), t: !!(d.mirror && d.mirror.t)},
     mapOn: !!d.mapOn, modeOn: !!d.modeOn,
     // 装备技能：每人抽帽子、衣服、鞋子的主技能各一个；abPool = 参与抽取的技能
-    abOn: d.abOn === undefined ? true : !!d.abOn,
+    abOn: d.abOn === undefined ? true : !!d.abOn, abSame: !!d.abSame,
     abPool: Array.isArray(d.abPool) ? [...new Set(d.abPool.filter((k) => typeof k === 'string' && own(AB, k)))] : ABILITIES.map((a) => a.k).filter((k) => !AB_DEFAULT_OFF.includes(k)),
     // 地图 / 模式的抽取范围（下标列表），默认全部
     mapPool: Array.isArray(d.mapPool) ? [...new Set(d.mapPool.filter((v) => Number.isInteger(v) && v >= 0 && v < STAGES.length))] : STAGES.map((_, i) => i),
@@ -1379,9 +1384,17 @@ function canDrawTasks() {
   return true;
 }
 /* 装备技能：帽子、衣服、鞋子各抽一个主技能（专属技能只在对应部位出现），同一人尽量不重复 */
-function drawAbilities(p) {
-  const pool = new Set(cfg.abPool), used = new Set();
-  p.ab = SLOTS.map((slot) => {
+function drawAb() {
+  const pool = new Set(cfg.abPool);
+  // 三个相同：只能用帽子、衣服、鞋子都能出现的通用技能
+  if (cfg.abSame) {
+    let cand = ABILITIES.filter((a) => a.s === 'any' && pool.has(a.k));
+    if (!cand.length) cand = ABILITIES.filter((a) => a.s === 'any');
+    const k = pickOne(cand).k;
+    return [k, k, k];
+  }
+  const used = new Set();
+  return SLOTS.map((slot) => {
     let cand = ABILITIES.filter((a) => abFits(a, slot) && pool.has(a.k));
     if (!cand.length) cand = ABILITIES.filter((a) => abFits(a, slot) && !AB_DEFAULT_OFF.includes(a.k));
     const fresh = cand.filter((a) => !used.has(a.k));
@@ -1389,19 +1402,35 @@ function drawAbilities(p) {
     used.add(k); return k;
   });
 }
-const fillMissingAb = () => { if (cfg.abOn) players.forEach((p) => { if (!p.ab) drawAbilities(p); }); };
+/* 给 idxs 这些玩家抽技能；对位镜像“武器相同”时，对位两人技能也相同（一方不在 idxs 里时跟随对方） */
+function assignAb(idxs) {
+  const fill = new Set(idxs);
+  for (const u of unitsFor('w', players.length)) {
+    if (!u.some((i) => fill.has(i))) continue;
+    const keep = u.find((i) => !fill.has(i) && players[i].ab);
+    const ab = keep !== undefined ? players[keep].ab : drawAb();
+    u.forEach((i) => { if (fill.has(i)) players[i].ab = ab.slice(); });
+  }
+}
+const fillMissingAb = () => { if (cfg.abOn) assignAb(players.map((_, i) => i).filter((i) => !players[i].ab)); };
+function setAbSame(on) {
+  cfg.abSame = on; saveCfg(); renderAbOpt();
+  const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
+  if (idxs.length) { assignAb(idxs); renderPlayers(); savePlayers(); }
+}
 function setAbOn(on) {
   cfg.abOn = on; saveCfg();
   fillMissingAb(); renderAbOpt(); renderPlayers(); savePlayers();
 }
-function renderAbOpt() { $('abOn').checked = cfg.abOn; $('onlyABtn').style.display = cfg.abOn ? '' : 'none'; }
+function renderAbOpt() { $('abOn').checked = cfg.abOn; $('abSame').checked = cfg.abSame; $('abSameSw').style.display = cfg.abOn ? '' : 'none'; $('onlyABtn').style.display = cfg.abOn ? '' : 'none'; }
 function rerollAll() {
   if (!canDrawWeapons() || !canDrawTasks()) return;
   ensurePlayers();
   const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
   if (!idxs.length) { toast(t('allLocked')); return; }
   report([['w', assign('w', idxs)], ['t', assign('t', idxs)]]);
-  idxs.forEach((i) => { players[i].ink = randInk(); if (cfg.abOn) drawAbilities(players[i]); });
+  idxs.forEach((i) => { players[i].ink = randInk(); });
+  if (cfg.abOn) assignAb(idxs);
   fillMissingAb();
   drawMatch(['map', 'mode']);
   renderPlayers(); savePlayers();
@@ -1411,7 +1440,7 @@ function rerollKind(kind) {
   if (kind === 'a') {
     const idxs = players.map((_, i) => i).filter((i) => !players[i].locked);
     if (!idxs.length) { toast(t('allLocked')); return; }
-    idxs.forEach((i) => drawAbilities(players[i]));
+    assignAb(idxs);
     renderPlayers(); savePlayers(); return;
   }
   if (kind === 'w' ? !canDrawWeapons() : !canDrawTasks()) return;
@@ -1423,7 +1452,11 @@ function rerollKind(kind) {
 }
 function rerollOne(i, kind) {
   if (!players[i]) return;
-  if (kind === 'a') { drawAbilities(players[i]); renderPlayers(); savePlayers(); return; }
+  if (kind === 'a') {
+    const j = cfg.mirror.w ? partnerOf(i, players.length) : -1;
+    if (j >= 0 && players[j].locked) { toast(t('mateLocked', {p: j + 1, w: t('wht_a')})); return; }
+    assignAb(j >= 0 ? [i, j] : [i]); renderPlayers(); savePlayers(); return;
+  }
   if (kind === 'w' ? !canDrawWeapons() : !canDrawTasks()) return;
   const n = players.length;
   const key = kind === 'w' ? 'weapon' : 'task';
@@ -1525,7 +1558,7 @@ function renderAbPool() {
   $('abCount').textContent = t('selN', {n: cfg.abPool.length, lim: ABILITIES.length});
 }
 /* 技能图标：每个技能一条 CSS 规则，卡片里只用 class，避免重复嵌入图片 */
-(() => { const st = document.createElement('style'); st.textContent = ABILITIES.map((a) => `.ab-${a.k}{background-image:url("${a.url}")}`).join('\n'); document.head.appendChild(st); })();
+(() => { const st = document.createElement('style'); st.textContent = ABILITIES.map((a) => `.ab-${a.k}{--ab:url("${a.url}")}`).join('\n'); document.head.appendChild(st); })();
 const abHTML = (p, i) => (cfg.abOn && p.ab ? `<button class="pc-ab" type="button" title="${t('rerollA')}" onclick="rerollOne(${i},'a')">${p.ab.map((k, j) => `<i class="ab ab-${k}" role="img" aria-label="${esc(t('slot_' + SLOTS[j]) + t('colon') + nm(AB[k]))}" title="${esc(t('slot_' + SLOTS[j]) + t('colon') + nm(AB[k]))}"></i>`).join('')}</button>` : '');
 function setMatchOpt(kind, on) {
   cfg[kind + 'On'] = on; saveCfg();
@@ -1908,7 +1941,8 @@ async function drawResult(maxScale = 2) {
     ctx.font = `900 34px ${FONT}`;
     const nl = Math.min(2, wrap(ctx, nm(W(p.weapon)), nameW).length);
     ctx.font = `500 25px ${FONT}`;
-    const extra = cfg.abOn && p.ab ? Math.max(0, 92 + (nl - 1) * 38 + 16 + AB_D - ICON) : 0;
+    // 有技能时：“武器”和武器图顶部对齐，技能图标底边和武器图底边对齐；名称两行放不下时卡片加高
+    const extra = cfg.abOn && p.ab ? Math.max(0, 60 + (nl - 1) * 38 + 10 + 10 + AB_D - ICON) : 0;
     return {lines, nl, extra, h: PAD + 30 + 14 + ICON + extra + 16 + taskH(lines) + PAD};
   });
   const cols = {A: [], B: []};
@@ -1925,10 +1959,15 @@ async function drawResult(maxScale = 2) {
   const abImg = {}; (await Promise.all(abKeys.map((k) => loadImg(AB[k].url)))).forEach((im, j) => { abImg[abKeys[j]] = im; });
   // 技能图标：深色圆底 + 图标；x 为第一个圆的左边，cy 为圆心高度
   const drawAbs = (ab, x, cy, D, G) => ab.forEach((k, j) => {
-    const cx = x + D / 2 + j * (D + G);
-    ctx.fillStyle = '#1b1d22'; ctx.beginPath(); ctx.arc(cx, cy, D / 2, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, D / 2 - .75, 0, Math.PI * 2); ctx.stroke();
-    const im = abImg[k]; if (im) { const s = D * .88; ctx.drawImage(im, cx - s / 2, cy - s / 2, s, s); }
+    const cx = x + D / 2 + j * (D + G), R = D / 2, ring = Math.max(2, D * .075), r = R - ring;
+    // 白色贴纸边 + 柔和投影（和武器图的贴纸效果一致）
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = D * .06; ctx.shadowOffsetY = D * .04;
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    // 深色圆底
+    const bg = ctx.createRadialGradient(cx, cy - r * .3, 0, cx, cy, r);
+    bg.addColorStop(0, '#2b2e35'); bg.addColorStop(1, '#15171b');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    const im = abImg[k]; if (im) { const s = r * 2 * .9; ctx.drawImage(im, cx - s / 2, cy - s / 2, s, s); }
   });
   ctx.font = `400 20px ${FONT}`;
   const bpLines = bpSummary().flatMap((l) => wrap(ctx, l, Wd - M * 2 - 44));
@@ -2026,13 +2065,14 @@ async function drawResult(maxScale = 2) {
       ctx.fillStyle = C.tile; rr(ctx, lx, cy, ICON, ICON, 16); ctx.fill();
       ctx.drawImage(img, w.c * 256, w.r * 256, 256, 256, lx, cy, ICON, ICON);
       const tx = lx + ICON + 20;
-      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText(t('Wht_w'), tx, cy + 48);
+      const hasAb = cfg.abOn && p.ab, labelY = hasAb ? cy + 16 : cy + 48, nameY = hasAb ? cy + 60 : cy + 92;
+      ctx.fillStyle = C.faint; ctx.font = `500 18px ${FONT}`; ctx.fillText(t('Wht_w'), tx, labelY);
       const wlw = ctx.measureText(t('Wht_w')).width;
-      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.wPick, T), tx + wlw + 14, cy + 48); }
+      if (p.wPick) { ctx.fillStyle = C.pick; ctx.font = `700 18px ${FONT}`; ctx.fillText(pickTag(p.wPick, T), tx + wlw + 14, labelY); }
       ctx.fillStyle = C.text; ctx.font = `900 34px ${FONT}`;
       const wl = wrap(ctx, nm(w), colW - (tx - x) - PAD);
-      wl.slice(0, 2).forEach((l, j) => ctx.fillText(l, tx, cy + 92 + j * 38));
-      if (cfg.abOn && p.ab) drawAbs(p.ab, tx, cy + 92 + (m.nl - 1) * 38 + 16 + AB_D / 2, AB_D, AB_G);
+      wl.slice(0, 2).forEach((l, j) => ctx.fillText(l, tx, nameY + j * 38));
+      if (hasAb) drawAbs(p.ab, tx, cy + ICON + m.extra - AB_D / 2, AB_D, AB_G);
       cy += ICON + m.extra + 16;
       const th = taskH(m.lines);
       ctx.fillStyle = C.taskBg; rr(ctx, lx, cy, colW - (lx - x) - PAD, th, 12); ctx.fill();
