@@ -709,7 +709,7 @@ const STR = {
   fbToastOk: ['结果图生成失败，已改为复制结果文字', 'Image failed, copied the text instead', '画像の作成に失敗したため、テキストをコピーしました'],
   fbToastNo: ['结果图生成失败，请手动复制结果文字', 'Image failed, copy the text manually', '画像の作成に失敗しました。テキストを手動でコピーしてください'],
   fileName: ['斯普拉遁3抽签_{d}.png', 'splatoon3-draw_{d}.png', 'スプラ3抽選_{d}.png'],
-  inAppHint: ['当前是微信等 App 内置浏览器，不能直接下载或复制图片：请长按图片，选择保存或发送给朋友。也可以点右上角「···」在浏览器中打开。', "In-app browsers (e.g. WeChat) can't download or copy images. Long-press the image to save or share it, or open this page in your browser from the ··· menu.", 'アプリ内ブラウザ（WeChatなど）では画像の保存・コピーができません。画像を長押しして保存・送信するか、右上の「···」からブラウザで開いてください。'],
+  inAppHint: ['当前是<b>微信</b>等 App <b>内置浏览器</b>，不能直接下载或复制图片：请<b>长按图片保存</b>，或发送给朋友。也可以点右上角「...」在浏览器中打开。', "<b>In-app browsers</b> (e.g. <b>WeChat</b>) can't download or copy images. <b>Long-press the image to save</b> or share it, or open this page in your browser from the ... menu.", '<b>WeChat</b>などの<b>アプリ内ブラウザ</b>では画像の保存・コピーができません。<b>画像を長押しして保存</b>・送信するか、右上の「...」からブラウザで開いてください。'],
   imgCopied: ['图片已复制', 'Image copied', '画像をコピーしました'], imgCopyNo: ['当前浏览器不支持复制图片，请下载 PNG 或长按图片保存', "This browser can't copy images. Download the PNG or long-press to save.", 'このブラウザは画像をコピーできません。PNGを保存するか長押しで保存してください'],
   paren: ['（{x}）', ' ({x})', '（{x}）'], bracket: ['【{x}】', '[{x}]', '【{x}】'], resTextCopied: ['结果文字已复制', 'Result text copied', '結果テキストをコピーしました'],
   toDark: ['切换到深色模式', 'Switch to dark mode', 'ダークモードにする'], toLight: ['切换到浅色模式', 'Switch to light mode', 'ライトモードにする'],
@@ -1932,7 +1932,7 @@ function showResultMode(mode) {
   $('resultTextWrap').style.display = img ? 'none' : '';
   document.querySelectorAll('#resultModal .img-only').forEach((b) => { b.style.display = img && !IN_APP ? '' : 'none'; });
   $('resultImgHint').style.display = img && IN_APP ? '' : 'none';
-  $('resultImgHint').textContent = t('inAppHint');
+  $('resultImgHint').innerHTML = t('inAppHint');
 }
 /* 生成结果图失败：自动复制结果文字，并在弹窗里显示文字版，复制不了也能手动复制 */
 async function resultFallback(reason) {
