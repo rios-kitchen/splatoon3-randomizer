@@ -916,11 +916,28 @@ let match = (() => {
     mapSrc: ['A', 'B'].includes(m.mapSrc) ? m.mapSrc : false, modeSrc: ['A', 'B'].includes(m.modeSrc) ? m.modeSrc : false};
 })();
 /* 抽取冷却（武器、任务、地图、模式、技能各自记录；同一类里所有玩家共用一份记录，谁抽到过都会降低所有人再抽到的概率）：
-   刚抽到的内容下一局出现概率降到最低（COOL_MIN，相对普通内容），之后每抽一局恢复一点，COOL_K 局后和其他内容一样。
-   恢复曲线用三次方：前几局恢复得很慢，后面加速（2% → 2% → 3% → 5% → 8% → 14% → 23% → 36% → 52% → 73% → 100%）。
+   刚抽到的内容下一局出现概率降到最低（COOL_MIN，相对普通内容），之后每抽一局恢复一点，K 局后和其他内容一样。
+   恢复曲线用三次方：前几局恢复得很慢，后面加速（K=10 时 2% → 2% → 3% → 5% → 8% → 14% → 23% → 36% → 52% → 73% → 100%）。
+   冷却局数 K 按情况自动算：K = 候选数 ÷ 每局抽几个 × COOL_RATE，四舍五入，限制在 1 ~ COOL_MAX。
+   候选多时冷却长（避免最近几局再出现），候选刚够一局用时冷却短（否则几乎全部都在冷却中，等于没有冷却）。
+   COOL_RATE、COOL_MAX 是 8 人、各种候选数模拟后选出的最优值。
    规则和概率的说明见 README「抽取规则与概率」
    r = 第几局（「全部重抽」「只换 xx」各算一局；单独重抽一项不算新的一局）；last[内容] = 最近一次抽到它是第几局 */
-const COOL_K = 10, COOL_MIN = 0.02;
+const COOL_MIN = 0.02, COOL_MAX = 10, COOL_RATE = 0.75;
+function coolK(kind) {
+  const units = (k) => unitsFor(k, players.length).length;
+  const mm = (k) => cfg[k + 'Pool'].length || (k === 'map' ? STAGES : MODES).length;
+  const abN = () => {
+    const pool = new Set(cfg.abPool);
+    const ok = (a) => (cfg.abSame ? a.s === 'any' : true);
+    return ABILITIES.filter((a) => ok(a) && pool.has(a.k)).length || ABILITIES.filter(ok).length;
+  };
+  const [size, per] = kind === 'w' ? [poolIds().length, units('w')]
+    : kind === 't' ? [TASKS.length, units('t')]
+    : kind === 'ab' ? [abN(), units('w') * (cfg.abSame ? 1 : 3)]
+    : [mm(kind), 1];
+  return Math.max(1, Math.min(COOL_MAX, Math.round(size / Math.max(1, per) * COOL_RATE)));
+}
 const HIST_KINDS = ['w', 't', 'map', 'mode', 'ab'];
 const drawHist = (() => {
   const d = store.get('drawHist', null) || {}, out = {};
@@ -941,13 +958,13 @@ function coolWeight(kind, x) {
   const h = drawHist[kind], l = h.last[String(x)];
   if (!Number.isInteger(l)) return 1;
   const age = h.r - 1 - l;   // 抽到之后又过了几局（上一局刚抽到 = 0）
-  return Math.max(COOL_MIN, Math.min(1, COOL_MIN + (1 - COOL_MIN) * Math.pow(Math.max(0, age) / COOL_K, 3)));
+  return Math.max(COOL_MIN, Math.min(1, COOL_MIN + (1 - COOL_MIN) * Math.pow(Math.max(0, age) / coolK(kind), 3)));
 }
 const newRound = (kind) => { drawHist[kind].r++; };
 function markDrawn(kind, list) {
   const h = drawHist[kind];
   list.forEach((x) => { if (x !== null && x !== undefined) h.last[String(x)] = h.r; });
-  for (const x in h.last) if (h.r - h.last[x] > COOL_K + 1) delete h.last[x];
+  for (const x in h.last) if (h.r - h.last[x] > COOL_MAX + 1) delete h.last[x];
   store.set('drawHist', drawHist);
 }
 const taskWeight = (x) => coolWeight('t', x);
@@ -1341,7 +1358,7 @@ function canDrawTasks() {
   if (!TASKS.length) { toast(t('emptyTasks')); return false; }
   return true;
 }
-/* 装备技能：帽子、衣服、鞋子各抽一个主技能（专属技能只在对应部位出现），同一人尽量不重复。
+/* 装备技能：帽子、衣服、鞋子各抽一个主技能（专属技能只在对应部位出现），同一人的三个位置、不同的人之间都可以相同。
    概率按冷却权重：最近几局任何人在任何部位抽到过的技能，本局所有人在所有部位抽到的概率都降低 */
 function drawAb() {
   const pool = new Set(cfg.abPool);
@@ -1353,13 +1370,10 @@ function drawAb() {
     const k = weightedPick(cand, w).k;
     return [k, k, k];
   }
-  const used = new Set();
   return SLOTS.map((slot) => {
     let cand = ABILITIES.filter((a) => abFits(a, slot) && pool.has(a.k));
     if (!cand.length) cand = ABILITIES.filter((a) => abFits(a, slot) && !AB_DEFAULT_OFF.includes(a.k));
-    const fresh = cand.filter((a) => !used.has(a.k));
-    const k = weightedPick(fresh.length ? fresh : cand, w).k;
-    used.add(k); return k;
+    return weightedPick(cand, w).k;
   });
 }
 /* 给 idxs 这些玩家抽技能；对位镜像“武器相同”时，对位两人技能也相同（一方不在 idxs 里时跟随对方）。

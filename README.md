@@ -26,35 +26,48 @@
 
 **防重复（冷却）**
 - 武器、任务、地图、模式、技能各有一份抽取记录，所有玩家共用：前几次抽取里**任何人**抽到过的内容，这次**所有人**抽到的概率都会降低。技能不分帽子、衣服、鞋子，在任何位置抽到过都算。
-- 被抽到之后，接下来 10 次抽取里的权重如下，第 11 次起恢复为 100%（权重 = 2% + 98% × ((n − 1) / 10)³，n 为抽到之后的第几次抽取）：
+- 被抽到之后权重降到 2%，之后每次抽取恢复一点，K 次之后恢复为 100%：**权重 = 2% + 98% × ((n − 1) / K)³**，n 为抽到之后的第几次抽取。
 
-| 第 1 次 | 第 2 次 | 第 3 次 | 第 4 次 | 第 5 次 | 第 6 次 | 第 7 次 | 第 8 次 | 第 9 次 | 第 10 次 | 第 11 次起 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 2% | 2.1% | 2.8% | 4.6% | 8.3% | 14.2% | 23.2% | 35.6% | 52.2% | 73.4% | 100% |
+  ![冷却曲线](docs/cooldown_zh.svg)
+
+- 冷却次数 K 按情况自动算：**K = 候选数 ÷ 每次抽几个 × 0.75**，四舍五入，最少 1、最多 10。候选多时冷却长，最近几把抽到的很少再出现；候选刚够一次用时冷却短，否则几乎所有内容都在冷却中，等于没有冷却。0.75 和 10 是模拟各种候选数后选出的最优值。
+  - 每次抽几个：武器、任务 = 人数（对位镜像时减半）；技能 = 人数 × 3（「三个相同」时 × 1，对位镜像「武器相同」时人数减半）；地图、模式 = 1。
+  - 候选数：当前武器池、任务库、技能库（「三个相同」时只算通用技能）、勾选的地图和模式。
+  - 8 人时的例子：
+
+| 项目 | 候选数 | 每次抽几个 | K |
+|---|---|---|---|
+| 武器（全部） | 160 | 8 | 10 |
+| 武器（默认池） | 11 | 8 | 1 |
+| 任务 | 62 | 8 | 6 |
+| 地图 | 25 | 1 | 10 |
+| 模式 | 5 | 1 | 4 |
+| 技能 | 25 | 24 | 1 |
 
   例：上一把抽到的任务权重是 2%，从没抽过的任务是 100%，所以前者被抽到的概率约为后者的 1/50。
 - 「全部重抽」和「只换武器 / 只换任务 / 只换技能」各算对应项目的一次抽取；单独重抽某个人的一项、地图和模式的「换一个」不算新的一次，但抽到的内容同样会记录。
 - 记录只保存在当前浏览器。
 
 **其他规则**
-- 同一把里武器、任务不会有两个人相同（候选不够时才允许重复）；技能同一个人的三个位置尽量不同，不同的人之间可以相同。
+- 同一把里武器、任务不会有两个人相同（候选不够时才允许重复）；技能同一个人的三个位置可以相同，不同的人之间也可以相同。
 - 技能：帽子、衣服、鞋子各抽一个主技能，专属技能只出现在对应部位；「三个相同」只从三个部位都能出现的通用技能里抽；「追加装备能力增倍」默认不在抽取范围内。
 - 地图和模式：两队共用，不会和当前这把相同（抽取范围只有一个时除外）。
 - 对位镜像：对位的两人拿到同一个结果；「武器相同」时技能也相同。对位一方锁定时，另一方跟随锁定方。
 - Ban & Pick：被 Ban 的不会被抽到（全部候选都被 Ban 时才放开）；Pick 的先分给目标队伍里未锁定的队员；对方 Pick 的本队一定抽不到（Pick 作用于两队时除外）。
 - 锁定的玩家在「全部重抽」「只换 xx」时保持不变；锁定后点技能图标也不会重抽。
 
-**模拟结果**（8 人、全部武器、打开地图 / 模式 / 技能，各 600 把的平均值）
+**模拟结果**（8 人、打开地图 / 模式 / 技能，各 4000 把的平均值）。每格是 **和上一把重复 / 和最近 3 把重复** 的个数，地图和模式是概率：
 
-| 项目 | 完全随机 | 现在 |
-|---|---|---|
-| 任务：和上一把重复的个数 | 1.03 | 0.13 |
-| 任务：和最近 3 把重复的个数 | 2.64 | 0.48 |
-| 武器：和上一把重复的个数 | 0.40 | 0.015 |
-| 地图：和最近 3 把重复的概率 | 7.2% | 0.3% |
-| 技能：和上一把重复的种类数 | 9.96 | 9.31 |
+| 项目 | 完全随机 | 固定冷却 10 次 | 自动（现在） |
+|---|---|---|---|
+| 武器（全部） | 0.40 / 1.14 | 0.011 / 0.042 | 0.011 / 0.046 |
+| 武器（默认池） | 5.8 / 7.8 | 5.7 / 7.9 | 5.0 / 8.0 |
+| 任务 | 1.04 / 2.71 | 0.15 / 0.50 | 0.057 / 0.28 |
+| 地图 | 0% / 8.0% | 0% / 0.2% | 0% / 0.2% |
+| 模式 | 0% / 44% | 0% / 20% | 0% / 11% |
+| 技能 | 9.97 / 13.9 | 9.31 / 14.0 | 0.47 / 10.6 |
 
-技能效果有限：8 人每把要抽 24 个技能，技能库只有 25 个，几乎每把都会用到大部分技能，大多数技能一直在冷却中。默认武器池（11 把）同理：8 人每把要抽 8 把，必然有一部分和上一把重复。
+地图和模式不会和当前这把相同，所以和上一把重复一直是 0。默认武器池 11 把、每把抽 8 把，至少 5 把和上一把重复，已经是最少；技能同理，每把要从 25 个里抽 24 个，最近 3 把里难免出现过。
 
 ### 修改默认数据
 1. 默认任务：编辑 `src/tasks.txt`（每行一条，`# 中文 | English | 日本語` 开头的行是分类标题），英文和日文译文分别在 `src/tasks_en.txt`、`src/tasks_ja.txt`，逐行对应
@@ -85,35 +98,48 @@ Every draw is a weighted random pick: **the chance of an item = its weight ÷ th
 
 **Avoiding repeats (cooldown)**
 - Weapons, tasks, stages, modes and abilities each keep one shared history for all players: anything **anyone** drew in recent draws is less likely for **everyone** this time. Abilities count across headgear, clothing and shoes.
-- After an item is drawn, its weight over the next 10 draws is as below, back to 100% from the 11th (weight = 2% + 98% × ((n − 1) / 10)³, where n is the draw number after it was drawn):
+- After an item is drawn its weight drops to 2%, then recovers a little each draw and is back to 100% after K draws: **weight = 2% + 98% × ((n − 1) / K)³**, where n is the draw number after it was drawn.
 
-| 1st | 2nd | 3rd | 4th | 5th | 6th | 7th | 8th | 9th | 10th | 11th+ |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 2% | 2.1% | 2.8% | 4.6% | 8.3% | 14.2% | 23.2% | 35.6% | 52.2% | 73.4% | 100% |
+  ![Cooldown curve](docs/cooldown_en.svg)
+
+- The cooldown length K is set automatically: **K = pool size ÷ items per draw × 0.75**, rounded, at least 1 and at most 10. A large pool gets a long cooldown, so recent items rarely come back; a pool that barely covers one draw gets a short one, because otherwise almost everything is on cooldown and it has no effect. 0.75 and 10 are the best values found by simulating many pool sizes.
+  - Items per draw: weapons and tasks = player count (halved with mirror mode); abilities = players × 3 (× 1 with "All 3 same", players halved with mirrored "Same weapon"); stage and mode = 1.
+  - Pool size: the current weapon pool, task list, ability pool (only all-slot abilities with "All 3 same"), and the selected stages and modes.
+  - Examples for 8 players:
+
+| Item | Pool | Per draw | K |
+|---|---|---|---|
+| Weapons (all) | 160 | 8 | 10 |
+| Weapons (default pool) | 11 | 8 | 1 |
+| Tasks | 62 | 8 | 6 |
+| Stages | 25 | 1 | 10 |
+| Modes | 5 | 1 | 4 |
+| Abilities | 25 | 24 | 1 |
 
   Example: a task drawn last round has 2% weight vs 100% for a never-drawn task, so it is about 1/50 as likely.
 - "Reroll all" and "Weapons / Tasks / Abilities only" each count as one draw for those items. Rerolling one item for one player, or "Change" on the stage or mode, doesn't start a new draw, but the result is still recorded.
 - The history is saved only in your browser.
 
 **Other rules**
-- Within one round no two players get the same weapon or task (only allowed when there aren't enough candidates). One player's three abilities differ when possible; different players may share abilities.
+- Within one round no two players get the same weapon or task (only allowed when there aren't enough candidates). Abilities may repeat, both across one player's three slots and between players.
 - Abilities: one main ability each for headgear, clothing and shoes; gear-exclusive abilities only appear on their own gear. "All 3 same" only uses abilities that fit every slot. Ability Doubler is excluded by default.
 - Stage and mode are shared by both teams and never the same as the current one (unless the pool has only one).
 - Mirror mode: paired players get the same result; with "Same weapon" they also share abilities. If one of the pair is locked, the other follows them.
 - Ban & Pick: banned items are never drawn (unless every candidate is banned); picks go to unlocked players on the target team first; your team never draws what the other team picked (unless picks apply to both teams).
 - Locked players keep everything on "Reroll all" and "… only", and clicking their ability icons does nothing.
 
-**Simulation** (8 players, all weapons, stages / modes / abilities on, average over 600 rounds)
+**Simulation** (8 players, stages / modes / abilities on, average over 4000 rounds). Each cell is **repeats from the last round / from the last 3 rounds**; stage and mode are probabilities:
 
-| Item | Pure random | Now |
-|---|---|---|
-| Tasks repeated from the last round | 1.03 | 0.13 |
-| Tasks repeated from the last 3 rounds | 2.64 | 0.48 |
-| Weapons repeated from the last round | 0.40 | 0.015 |
-| Stage repeated from the last 3 rounds | 7.2% | 0.3% |
-| Abilities repeated from the last round | 9.96 | 9.31 |
+| Item | Pure random | Fixed 10 | Automatic (now) |
+|---|---|---|---|
+| Weapons (all) | 0.40 / 1.14 | 0.011 / 0.042 | 0.011 / 0.046 |
+| Weapons (default pool) | 5.8 / 7.8 | 5.7 / 7.9 | 5.0 / 8.0 |
+| Tasks | 1.04 / 2.71 | 0.15 / 0.50 | 0.057 / 0.28 |
+| Stage | 0% / 8.0% | 0% / 0.2% | 0% / 0.2% |
+| Mode | 0% / 44% | 0% / 20% | 0% / 11% |
+| Abilities | 9.97 / 13.9 | 9.31 / 14.0 | 0.47 / 10.6 |
 
-The effect on abilities is limited: 8 players need 24 abilities per round from only 25, so most abilities are always on cooldown. The default weapon pool (11) is similar: 8 weapons per round means some must repeat.
+Stage and mode never match the current one, so repeats from the last round are always 0. The default pool has 11 weapons and 8 are drawn each round, so at least 5 must repeat; abilities are similar, with 24 of 25 drawn each round.
 
 ### Changing the defaults
 1. Default tasks: edit `src/tasks.txt` (one per line; lines like `# 中文 | English | 日本語` start a category); English and Japanese translations are in `src/tasks_en.txt` and `src/tasks_ja.txt`, line by line
@@ -144,35 +170,48 @@ Weapon, stage and mode names use the official in-game English and Japanese names
 
 **かぶり防止（クールダウン）**
 - ブキ・お題・ステージ・ルール・ギアパワーはそれぞれ全員共通の履歴を持ちます。直近の抽選で**誰か**が引いたものは、今回**全員**が引きにくくなります。ギアパワーはアタマ・フク・クツの区別なく数えます。
-- 引かれた後の 10 回の抽選での重みは下表のとおりで、11 回目から 100% に戻ります（重み = 2% + 98% × ((n − 1) / 10)³、n は引かれてから何回目の抽選か）：
+- 引かれた後、重みは 2% に下がり、抽選のたびに少しずつ回復して K 回後に 100% に戻ります：**重み = 2% + 98% × ((n − 1) / K)³**（n は引かれてから何回目の抽選か）。
 
-| 1回目 | 2回目 | 3回目 | 4回目 | 5回目 | 6回目 | 7回目 | 8回目 | 9回目 | 10回目 | 11回目以降 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 2% | 2.1% | 2.8% | 4.6% | 8.3% | 14.2% | 23.2% | 35.6% | 52.2% | 73.4% | 100% |
+  ![クールダウン曲線](docs/cooldown_ja.svg)
+
+- クールダウン回数 K は自動で決まります：**K = 候補数 ÷ 1回に引く数 × 0.75**、四捨五入、最小 1・最大 10。候補が多いほど長く、直近で引かれたものはほとんど出ません。候補が 1 回分ぎりぎりなら短くします。長いとほぼ全部がクールダウン中になり、効果がなくなるためです。0.75 と 10 はさまざまな候補数でシミュレーションして選んだ最適値です。
+  - 1回に引く数：ブキ・お題 = 人数（ミラー時は半分）、ギアパワー = 人数 × 3（「3つ同じ」は × 1、ミラー「同じブキ」では人数が半分）、ステージ・ルール = 1。
+  - 候補数：現在のブキ・お題・ギアパワーの範囲（「3つ同じ」は全部位共通のみ）、選択中のステージ・ルール。
+  - 8 人の場合の例：
+
+| 項目 | 候補数 | 1回に引く数 | K |
+|---|---|---|---|
+| ブキ（すべて） | 160 | 8 | 10 |
+| ブキ（デフォルト） | 11 | 8 | 1 |
+| お題 | 62 | 8 | 6 |
+| ステージ | 25 | 1 | 10 |
+| ルール | 5 | 1 | 4 |
+| ギアパワー | 25 | 24 | 1 |
 
   例：前回引かれたお題の重みは 2%、一度も引かれていないお題は 100% なので、引かれる確率は約 1/50 です。
 - 「全部引き直す」と「ブキだけ／お題だけ／ギアパワーだけ」はそれぞれ対象の 1 回の抽選として数えます。1 人の 1 項目だけの引き直しや、ステージ・ルールの「変更」は新しい回になりませんが、結果は記録されます。
 - 履歴はこのブラウザにのみ保存されます。
 
 **その他のルール**
-- 同じ回でブキ・お題が 2 人かぶることはありません（候補が足りない場合のみ）。1 人の 3 つのギアパワーはなるべく別々で、別の人とはかぶることがあります。
+- 同じ回でブキ・お題が 2 人かぶることはありません（候補が足りない場合のみ）。ギアパワーは 1 人の 3 部位の間でも、別の人との間でもかぶることがあります。
 - ギアパワー：アタマ・フク・クツのメインを 1 つずつ。専用ギアパワーはその部位のみ。「3つ同じ」はすべての部位に付くギアパワーからのみ。追加ギアパワー倍化は初期設定で対象外です。
 - ステージとルールは両チーム共通で、今のものと同じにはなりません（範囲が 1 つだけの場合を除く）。
 - ミラー：ペアの 2 人は同じ結果になり、「同じブキ」ではギアパワーも同じになります。片方がロック中ならもう片方が合わせます。
 - Ban & Pick：Ban されたものは引かれません（全候補が Ban の場合を除く）。Pick は対象チームのロックされていないメンバーに先に割り当てます。相手が Pick したものは自チームでは引かれません（Pick が両チーム対象の場合を除く）。
 - ロック中のプレイヤーは「全部引き直す」「〜だけ」でも変わらず、ギアパワーのアイコンを押しても引き直しません。
 
-**シミュレーション**（8 人・すべてのブキ・ステージ／ルール／ギアパワーあり、600 回の平均）
+**シミュレーション**（8 人・ステージ／ルール／ギアパワーあり、4000 回の平均）。各欄は **前回とかぶった数 / 直近 3 回とかぶった数**、ステージ・ルールは確率です：
 
-| 項目 | 完全ランダム | 現在 |
-|---|---|---|
-| 前回とかぶったお題の数 | 1.03 | 0.13 |
-| 直近 3 回とかぶったお題の数 | 2.64 | 0.48 |
-| 前回とかぶったブキの数 | 0.40 | 0.015 |
-| 直近 3 回とステージがかぶる確率 | 7.2% | 0.3% |
-| 前回とかぶったギアパワーの種類数 | 9.96 | 9.31 |
+| 項目 | 完全ランダム | 固定 10 回 | 自動（現在） |
+|---|---|---|---|
+| ブキ（すべて） | 0.40 / 1.14 | 0.011 / 0.042 | 0.011 / 0.046 |
+| ブキ（デフォルト） | 5.8 / 7.8 | 5.7 / 7.9 | 5.0 / 8.0 |
+| お題 | 1.04 / 2.71 | 0.15 / 0.50 | 0.057 / 0.28 |
+| ステージ | 0% / 8.0% | 0% / 0.2% | 0% / 0.2% |
+| ルール | 0% / 44% | 0% / 20% | 0% / 11% |
+| ギアパワー | 9.97 / 13.9 | 9.31 / 14.0 | 0.47 / 10.6 |
 
-ギアパワーへの効果は限定的です：8 人で毎回 24 個を 25 個の中から引くため、ほとんどのギアパワーが常にクールダウン中になります。デフォルトのブキ（11 種）も同様で、毎回 8 つ引くと一部は必ずかぶります。
+ステージ・ルールは今のものと同じにならないため、前回とのかぶりは常に 0 です。デフォルトのブキは 11 種から毎回 8 つ引くので、最低 5 つは前回とかぶります。ギアパワーも 25 個中 24 個を毎回引くため同様です。
 
 ### デフォルトの変更
 1. デフォルトのお題：`src/tasks.txt` を編集（1行に1件。`# 中文 | English | 日本語` の行はカテゴリ見出し）。英語・日本語訳は `src/tasks_en.txt`、`src/tasks_ja.txt` に行ごとに対応
