@@ -44,6 +44,8 @@
 | 模式 | 5 | 1 | 4 |
 | 技能 | 25 | 24 | 1 |
 
+![冷却次数怎么算](docs/cooldown_k_zh.svg)
+
   例：上一把抽到的任务权重是 2%，从没抽过的任务是 100%，所以前者被抽到的概率约为后者的 1/50。
 - 「全部重抽」和「只换武器 / 只换任务 / 只换技能」各算对应项目的一次抽取；单独重抽某个人的一项、地图和模式的「换一个」不算新的一次，但抽到的内容同样会记录。
 - 记录只保存在当前浏览器。
@@ -65,7 +67,7 @@
 | 任务 | 1.04 / 2.71 | 0.15 / 0.50 | 0.057 / 0.28 |
 | 地图 | 0% / 8.0% | 0% / 0.2% | 0% / 0.2% |
 | 模式 | 0% / 44% | 0% / 20% | 0% / 11% |
-| 技能 | 9.97 / 13.9 | 9.31 / 14.0 | 0.47 / 10.6 |
+| 技能 | 9.53 / 13.5 | 8.89 / 13.6 | 0.44 / 10.2 |
 
 地图和模式不会和当前这把相同，所以和上一把重复一直是 0。默认武器池 11 把、每把抽 8 把，至少 5 把和上一把重复，已经是最少；技能同理，每把要从 25 个里抽 24 个，最近 3 把里难免出现过。
 
@@ -116,6 +118,8 @@ Every draw is a weighted random pick: **the chance of an item = its weight ÷ th
 | Modes | 5 | 1 | 4 |
 | Abilities | 25 | 24 | 1 |
 
+![How the cooldown length is set](docs/cooldown_k_en.svg)
+
   Example: a task drawn last round has 2% weight vs 100% for a never-drawn task, so it is about 1/50 as likely.
 - "Reroll all" and "Weapons / Tasks / Abilities only" each count as one draw for those items. Rerolling one item for one player, or "Change" on the stage or mode, doesn't start a new draw, but the result is still recorded.
 - The history is saved only in your browser.
@@ -137,7 +141,7 @@ Every draw is a weighted random pick: **the chance of an item = its weight ÷ th
 | Tasks | 1.04 / 2.71 | 0.15 / 0.50 | 0.057 / 0.28 |
 | Stage | 0% / 8.0% | 0% / 0.2% | 0% / 0.2% |
 | Mode | 0% / 44% | 0% / 20% | 0% / 11% |
-| Abilities | 9.97 / 13.9 | 9.31 / 14.0 | 0.47 / 10.6 |
+| Abilities | 9.53 / 13.5 | 8.89 / 13.6 | 0.44 / 10.2 |
 
 Stage and mode never match the current one, so repeats from the last round are always 0. The default pool has 11 weapons and 8 are drawn each round, so at least 5 must repeat; abilities are similar, with 24 of 25 drawn each round.
 
@@ -188,6 +192,8 @@ Weapon, stage and mode names use the official in-game English and Japanese names
 | ルール | 5 | 1 | 4 |
 | ギアパワー | 25 | 24 | 1 |
 
+![クールダウン回数の決め方](docs/cooldown_k_ja.svg)
+
   例：前回引かれたお題の重みは 2%、一度も引かれていないお題は 100% なので、引かれる確率は約 1/50 です。
 - 「全部引き直す」と「ブキだけ／お題だけ／ギアパワーだけ」はそれぞれ対象の 1 回の抽選として数えます。1 人の 1 項目だけの引き直しや、ステージ・ルールの「変更」は新しい回になりませんが、結果は記録されます。
 - 履歴はこのブラウザにのみ保存されます。
@@ -209,7 +215,7 @@ Weapon, stage and mode names use the official in-game English and Japanese names
 | お題 | 1.04 / 2.71 | 0.15 / 0.50 | 0.057 / 0.28 |
 | ステージ | 0% / 8.0% | 0% / 0.2% | 0% / 0.2% |
 | ルール | 0% / 44% | 0% / 20% | 0% / 11% |
-| ギアパワー | 9.97 / 13.9 | 9.31 / 14.0 | 0.47 / 10.6 |
+| ギアパワー | 9.53 / 13.5 | 8.89 / 13.6 | 0.44 / 10.2 |
 
 ステージ・ルールは今のものと同じにならないため、前回とのかぶりは常に 0 です。デフォルトのブキは 11 種から毎回 8 つ引くので、最低 5 つは前回とかぶります。ギアパワーも 25 個中 24 個を毎回引くため同様です。
 

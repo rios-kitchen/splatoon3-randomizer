@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans','Noto Sans CJK SC',sans-serif">
+<style>.bg{fill:#fff}.t1{fill:#191919}.t2{fill:#666}.grid{stroke:#e6e6e6}.axis{stroke:#bdbdbd}.halo{stroke:#fff}.raw{stroke:#bdbdbd}.s{stroke:#2370cd}.f{fill:#2370cd}@media (prefers-color-scheme:dark){.bg{fill:#191919}.t1{fill:#efefef}.t2{fill:#9c9c9c}.grid{stroke:#333}.axis{stroke:#555}.halo{stroke:#191919}.raw{stroke:#666}.s{stroke:#519ced}.f{fill:#519ced}}</style>
+<rect class="bg" width="760" height="420" rx="8"/>
+<text class="t1" x="24" y="34" font-size="18" font-weight="600">冷却次数怎么算</text>
+<text class="t2" x="24" y="56" font-size="13">K = 候选数 ÷ 每次抽几个 × 0.75，四舍五入，限制在 1～10。点是 8 人时的例子</text>
+<line class="axis" x1="70" x2="720" y1="350.0" y2="350.0" stroke-width="1"/>
+<text class="t2" x="60" y="354.0" font-size="12" text-anchor="end">0</text>
+<line class="grid" x1="70" x2="720" y1="306.4" y2="306.4" stroke-width="1"/>
+<text class="t2" x="60" y="310.4" font-size="12" text-anchor="end">2</text>
+<line class="grid" x1="70" x2="720" y1="262.7" y2="262.7" stroke-width="1"/>
+<text class="t2" x="60" y="266.7" font-size="12" text-anchor="end">4</text>
+<line class="grid" x1="70" x2="720" y1="219.1" y2="219.1" stroke-width="1"/>
+<text class="t2" x="60" y="223.1" font-size="12" text-anchor="end">6</text>
+<line class="grid" x1="70" x2="720" y1="175.5" y2="175.5" stroke-width="1"/>
+<text class="t2" x="60" y="179.5" font-size="12" text-anchor="end">8</text>
+<line class="grid" x1="70" x2="720" y1="131.8" y2="131.8" stroke-width="1"/>
+<text class="t2" x="60" y="135.8" font-size="12" text-anchor="end">10</text>
+<text class="t2" x="70.0" y="370" font-size="12" text-anchor="middle">0</text>
+<text class="t2" x="120.0" y="370" font-size="12" text-anchor="middle">2</text>
+<text class="t2" x="170.0" y="370" font-size="12" text-anchor="middle">4</text>
+<text class="t2" x="220.0" y="370" font-size="12" text-anchor="middle">6</text>
+<text class="t2" x="270.0" y="370" font-size="12" text-anchor="middle">8</text>
+<text class="t2" x="320.0" y="370" font-size="12" text-anchor="middle">10</text>
+<text class="t2" x="370.0" y="370" font-size="12" text-anchor="middle">12</text>
+<text class="t2" x="420.0" y="370" font-size="12" text-anchor="middle">14</text>
+<text class="t2" x="470.0" y="370" font-size="12" text-anchor="middle">16</text>
+<text class="t2" x="520.0" y="370" font-size="12" text-anchor="middle">18</text>
+<text class="t2" x="570.0" y="370" font-size="12" text-anchor="middle">20</text>
+<text class="t2" x="620.0" y="370" font-size="12" text-anchor="middle">22</text>
+<text class="t2" x="670.0" y="370" font-size="12" text-anchor="middle">24</text>
+<text class="t2" x="720.0" y="370" font-size="12" text-anchor="middle">26</text>
+<text class="t2" x="395.0" y="394" font-size="13" text-anchor="middle">候选数 ÷ 每次抽几个</text>
+<text class="t2" x="18" y="230.0" font-size="13" text-anchor="middle" transform="rotate(-90 18 230.0)">冷却次数 K</text>
+<line class="raw" x1="70.0" y1="350.0" x2="403.3" y2="131.8" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text class="t2" x="385.3" y="123.8" font-size="12" text-anchor="end">未取整</text>
+<polyline class="s" points="70.0,328.2 120.0,328.2 120.0,306.4 153.5,306.4 153.5,284.5 186.8,284.5 186.8,262.7 220.0,262.7 220.0,240.9 253.5,240.9 253.5,219.1 286.8,219.1 286.8,197.3 320.0,197.3 320.0,175.5 353.5,175.5 353.5,153.6 386.8,153.6 386.8,131.8 720.0,131.8" fill="none" stroke-width="2" stroke-linejoin="round"/>
+<line class="raw" x1="96.0" y1="328.2" x2="141.0" y2="329.3" stroke-width="1"/>
+<circle class="f halo" cx="96.0" cy="328.2" r="5" stroke-width="2"/>
+<text class="t1" x="145.0" y="333.3" font-size="12" text-anchor="start">技能 25÷24 → 1</text>
+<line class="raw" x1="104.4" y1="328.2" x2="141.0" y2="343.5" stroke-width="1"/>
+<circle class="f halo" cx="104.4" cy="328.2" r="5" stroke-width="2"/>
+<text class="t1" x="145.0" y="347.5" font-size="12" text-anchor="start">武器（默认池） 11÷8 → 1</text>
+<circle class="f halo" cx="195.0" cy="262.7" r="5" stroke-width="2"/>
+<text class="t1" x="205.0" y="278.7" font-size="12" text-anchor="start">模式 5÷1 → 4</text>
+<circle class="f halo" cx="263.8" cy="219.1" r="5" stroke-width="2"/>
+<text class="t1" x="253.8" y="207.1" font-size="12" text-anchor="end">任务 62÷8 → 6</text>
+<circle class="f halo" cx="570.0" cy="131.8" r="5" stroke-width="2"/>
+<text class="t1" x="570.0" y="119.8" font-size="12" text-anchor="middle">武器（全部） 160÷8 → 10</text>
+<circle class="f halo" cx="695.0" cy="131.8" r="5" stroke-width="2"/>
+<text class="t1" x="695.0" y="153.8" font-size="12" text-anchor="end">地图 25÷1 → 10</text>
+</svg>
