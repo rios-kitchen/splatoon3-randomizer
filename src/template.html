@@ -915,16 +915,22 @@ let match = (() => {
   return {map: ok(m.map, STAGES.length), mode: ok(m.mode, MODES.length),
     mapSrc: ['A', 'B'].includes(m.mapSrc) ? m.mapSrc : false, modeSrc: ['A', 'B'].includes(m.modeSrc) ? m.modeSrc : false};
 })();
-/* 抽取冷却（武器、任务、地图、模式、帽子 / 衣服 / 鞋子技能各自独立记录）：
+/* 抽取冷却（武器、任务、地图、模式、技能各自记录；同一类里所有玩家共用一份记录，谁抽到过都会降低所有人再抽到的概率）：
    刚抽到的内容下一局出现概率降到最低（COOL_MIN，相对普通内容），之后每抽一局恢复一点，COOL_K 局后和其他内容一样。
-   恢复曲线用三次方：前几局恢复得很慢，后面加速（2% → 3% → 8% → 23% → 52% → 100%），让最近 3 局抽到的很少再出现。
+   恢复曲线用三次方：前几局恢复得很慢，后面加速（2% → 2% → 3% → 5% → 8% → 14% → 23% → 36% → 52% → 73% → 100%）。
+   规则和概率的说明见 README「抽取规则与概率」
    r = 第几局（「全部重抽」「只换 xx」各算一局；单独重抽一项不算新的一局）；last[内容] = 最近一次抽到它是第几局 */
-const COOL_K = 5, COOL_MIN = 0.02;
-const HIST_KINDS = ['w', 't', 'map', 'mode', 'head', 'body', 'shoes'];
+const COOL_K = 10, COOL_MIN = 0.02;
+const HIST_KINDS = ['w', 't', 'map', 'mode', 'ab'];
 const drawHist = (() => {
   const d = store.get('drawHist', null) || {}, out = {};
   const ok = (h) => h && Number.isInteger(h.r) && h.last && typeof h.last === 'object';
   for (const k of HIST_KINDS) out[k] = ok(d[k]) ? {r: d[k].r, last: {...d[k].last}} : {r: 0, last: {}};
+  // 技能旧版按帽子 / 衣服 / 鞋子分开记录：合并成一份，取最近一次
+  if (!ok(d.ab)) for (const s of ['head', 'body', 'shoes']) if (ok(d[s])) {
+    out.ab.r = Math.max(out.ab.r, d[s].r);
+    for (const x in d[s].last) out.ab.last[x] = Math.max(x in out.ab.last ? out.ab.last[x] : -1, d[s].last[x]);
+  }
   // 旧版只记录任务（taskHist）
   const old = store.get('taskHist', null);
   if (!ok(d.t) && ok(old)) out.t = {r: old.r, last: {...old.last}};
@@ -1335,14 +1341,16 @@ function canDrawTasks() {
   if (!TASKS.length) { toast(t('emptyTasks')); return false; }
   return true;
 }
-/* 装备技能：帽子、衣服、鞋子各抽一个主技能（专属技能只在对应部位出现），同一人尽量不重复 */
+/* 装备技能：帽子、衣服、鞋子各抽一个主技能（专属技能只在对应部位出现），同一人尽量不重复。
+   概率按冷却权重：最近几局任何人在任何部位抽到过的技能，本局所有人在所有部位抽到的概率都降低 */
 function drawAb() {
   const pool = new Set(cfg.abPool);
+  const w = (a) => coolWeight('ab', a.k);
   // 三个相同：只能用帽子、衣服、鞋子都能出现的通用技能
   if (cfg.abSame) {
     let cand = ABILITIES.filter((a) => a.s === 'any' && pool.has(a.k));
     if (!cand.length) cand = ABILITIES.filter((a) => a.s === 'any');
-    const k = weightedPick(cand, (a) => Math.min(...SLOTS.map((s) => coolWeight(s, a.k)))).k;
+    const k = weightedPick(cand, w).k;
     return [k, k, k];
   }
   const used = new Set();
@@ -1350,21 +1358,22 @@ function drawAb() {
     let cand = ABILITIES.filter((a) => abFits(a, slot) && pool.has(a.k));
     if (!cand.length) cand = ABILITIES.filter((a) => abFits(a, slot) && !AB_DEFAULT_OFF.includes(a.k));
     const fresh = cand.filter((a) => !used.has(a.k));
-    const k = weightedPick(fresh.length ? fresh : cand, (a) => coolWeight(slot, a.k)).k;
+    const k = weightedPick(fresh.length ? fresh : cand, w).k;
     used.add(k); return k;
   });
 }
-/* 给 idxs 这些玩家抽技能；对位镜像“武器相同”时，对位两人技能也相同（一方不在 idxs 里时跟随对方） */
+/* 给 idxs 这些玩家抽技能；对位镜像“武器相同”时，对位两人技能也相同（一方不在 idxs 里时跟随对方）。
+   round=false：单独重抽，不算新的一局 */
 function assignAb(idxs, round = true) {
   const fill = new Set(idxs);
-  if (round) SLOTS.forEach(newRound);
+  if (round) newRound('ab');
   for (const u of unitsFor('w', players.length)) {
     if (!u.some((i) => fill.has(i))) continue;
     const keep = u.find((i) => !fill.has(i) && players[i].ab);
     const ab = keep !== undefined ? players[keep].ab : drawAb();
     u.forEach((i) => { if (fill.has(i)) players[i].ab = ab.slice(); });
   }
-  SLOTS.forEach((s, j) => markDrawn(s, idxs.map((i) => players[i].ab && players[i].ab[j])));
+  markDrawn('ab', idxs.flatMap((i) => players[i].ab || []));
 }
 const fillMissingAb = () => { if (!cfg.abOn) return; const m = players.map((_, i) => i).filter((i) => !players[i].ab); if (m.length) assignAb(m, false); };
 function setAbSame(on) {
